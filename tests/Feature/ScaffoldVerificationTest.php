@@ -50,4 +50,8 @@ test('perintah artisan admin:create membuat akun administrator secara interaktif
     expect($user)->not->toBeNull()
         ->and($user?->name)->toBe('Admin Pusat Uji')
         ->and(Hash::check('SandiKu4t#2026!', (string) $user?->password))->toBeTrue();
+
+    $this->actingAs($user)
+        ->get('/admin')
+        ->assertOk();
 });
