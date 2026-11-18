@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Prototipe Visual — Portal Informasi Kantor Cabang & Panduan Santunan</title>
+    <title>Prototipe Desain UI/UX — Portal Informasi Kantor Cabang & Konsultasi Santunan</title>
     <style>
         :root {
             --color-canvas: #F8FAFC;
@@ -23,12 +23,15 @@
             --color-warning-bg: #FFFBEB;
             --color-warning-border: #D97706;
             --color-warning-ink: #78350F;
+            --color-danger-bg: #FEF2F2;
+            --color-danger-border: #DC2626;
+            --color-danger-ink: #991B1B;
             --color-success-bg: #F0FDF4;
             --color-success-border: #16A34A;
             --color-success-ink: #14532D;
             --radius-control: 8px;
             --radius-card: 12px;
-            --shadow-card: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+            --shadow-card: 0 1px 3px 0 rgba(15, 23, 42, 0.06);
         }
 
         * {
@@ -38,11 +41,30 @@
         }
 
         body {
-            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             font-size: 16px;
             line-height: 1.6;
             color: var(--color-ink);
+            background-color: #CBD5E1;
+        }
+
+        /* Viewport Simulator Wrapper */
+        .viewport-frame {
             background-color: var(--color-canvas);
+            min-height: 100vh;
+            margin: 0 auto;
+            transition: max-width 0.2s ease;
+            box-shadow: 0 0 24px rgba(15, 23, 42, 0.15);
+        }
+
+        .viewport-frame.mode-mobile {
+            max-width: 390px;
+            border-left: 2px solid #334155;
+            border-right: 2px solid #334155;
+        }
+
+        .viewport-frame.mode-desktop {
+            max-width: 100%;
         }
 
         a {
@@ -51,26 +73,85 @@
             text-underline-offset: 3px;
         }
 
-        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
             outline: 3px solid var(--color-brand-primary);
             outline-offset: 2px;
         }
 
-        .skip-link {
-            position: absolute;
-            left: -9999px;
-            top: 8px;
-            background: var(--color-brand-primary);
-            color: #FFFFFF;
+        /* Top Prototype Controls Bar */
+        .proto-toolbar {
+            background-color: #0F172A;
+            color: #F8FAFC;
             padding: 10px 16px;
-            border-radius: var(--radius-control);
-            z-index: 1000;
-            text-decoration: none;
-            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 2px solid #334155;
         }
 
-        .skip-link:focus {
-            left: 16px;
+        .proto-toolbar-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .proto-screens {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .proto-btn {
+            min-height: 38px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid #475569;
+            background-color: #1E293B;
+            color: #E2E8F0;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .proto-btn:hover {
+            background-color: #334155;
+        }
+
+        .proto-btn[aria-selected="true"] {
+            background-color: #0284C7;
+            border-color: #38BDF8;
+            color: #FFFFFF;
+        }
+
+        .viewport-toggle {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #1E293B;
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+        }
+
+        .vp-btn {
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: none;
+            background: transparent;
+            color: #CBD5E1;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .vp-btn.active {
+            background-color: #F8FAFC;
+            color: #0F172A;
         }
 
         /* Banner Prototipe Penelitian */
@@ -79,21 +160,14 @@
             border-bottom: 1px solid var(--color-warning-border);
             color: var(--color-warning-ink);
             padding: 10px 16px;
-            font-size: 14px;
+            font-size: 13px;
             text-align: center;
         }
 
-        .prototype-banner strong {
-            font-weight: 700;
-        }
-
-        /* Header */
+        /* Header Situs */
         .site-header {
             background-color: var(--color-surface);
             border-bottom: 1px solid var(--color-border-default);
-            position: sticky;
-            top: 0;
-            z-index: 50;
         }
 
         .container {
@@ -107,9 +181,9 @@
             align-items: center;
             justify-content: space-between;
             min-height: 68px;
-            gap: 16px;
+            gap: 12px;
             flex-wrap: wrap;
-            padding: 8px 0;
+            padding: 10px 0;
         }
 
         .brand {
@@ -132,62 +206,42 @@
             border-radius: var(--radius-control);
             color: var(--color-brand-primary);
             font-weight: 700;
-            font-size: 13px;
+            font-size: 12px;
+            letter-spacing: 0.04em;
         }
 
         .brand-title {
             font-weight: 700;
             font-size: 16px;
-            line-height: 1.3;
+            line-height: 1.25;
+            display: block;
         }
 
         .brand-subtitle {
             display: block;
             font-size: 12px;
             color: var(--color-ink-secondary);
-            font-weight: 400;
         }
 
-        /* Tab Switcher Prototipe */
-        .proto-switcher {
-            background-color: #E2E8F0;
-            padding: 10px 16px;
-            border-bottom: 1px solid var(--color-border-default);
-        }
-
-        .proto-switcher-inner {
+        .nav-links {
             display: flex;
-            align-items: center;
-            gap: 8px;
+            gap: 14px;
             flex-wrap: wrap;
-        }
-
-        .proto-switcher-label {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--color-ink-secondary);
-            margin-right: 4px;
-        }
-
-        .tab-btn {
-            min-height: 44px;
-            padding: 8px 16px;
-            border-radius: var(--radius-control);
-            border: 1px solid var(--color-border-strong);
-            background-color: var(--color-surface);
-            color: var(--color-ink);
             font-size: 14px;
             font-weight: 600;
-            cursor: pointer;
         }
 
-        .tab-btn[aria-selected="true"] {
-            background-color: var(--color-brand-primary);
-            border-color: var(--color-brand-primary);
-            color: #FFFFFF;
+        .nav-links a {
+            text-decoration: none;
+            color: var(--color-ink-secondary);
+            padding: 6px 4px;
         }
 
-        /* Section View */
+        .nav-links a:hover {
+            color: var(--color-brand-primary);
+        }
+
+        /* Screen Views */
         .screen-view {
             display: none;
             padding: 28px 0 48px;
@@ -201,7 +255,7 @@
             font-size: 26px;
             line-height: 1.3;
             font-weight: 700;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             color: var(--color-ink);
         }
 
@@ -213,10 +267,10 @@
         }
 
         h3 {
-            font-size: 18px;
+            font-size: 17px;
             line-height: 1.4;
             font-weight: 600;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
 
         .lead {
@@ -226,42 +280,95 @@
             margin-bottom: 24px;
         }
 
-        /* Kotak Informasi Umum (Penafian) */
-        .info-box {
+        /* Alerts / Kotak Informasi */
+        .alert-box {
+            padding: 16px;
+            border-radius: var(--radius-card);
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+
+        .alert-info {
             background-color: var(--color-info-bg);
             border: 1px solid var(--color-info-border);
             border-left: 5px solid var(--color-brand-primary);
             color: var(--color-info-ink);
-            padding: 16px;
-            border-radius: var(--radius-card);
-            margin-bottom: 24px;
         }
 
-        .info-box-title {
+        .alert-warning {
+            background-color: var(--color-warning-bg);
+            border: 1px solid var(--color-warning-border);
+            border-left: 5px solid var(--color-warning-border);
+            color: var(--color-warning-ink);
+        }
+
+        .alert-danger {
+            background-color: var(--color-danger-bg);
+            border: 1px solid var(--color-danger-border);
+            border-left: 5px solid var(--color-danger-border);
+            color: var(--color-danger-ink);
+        }
+
+        .alert-title {
             font-weight: 700;
-            margin-bottom: 4px;
             display: block;
+            margin-bottom: 4px;
         }
 
-        /* Search Box */
-        .search-card {
+        /* Cards & Grids */
+        .card {
             background-color: var(--color-surface);
             border: 1px solid var(--color-border-default);
             border-radius: var(--radius-card);
             padding: 20px;
-            margin-bottom: 24px;
             box-shadow: var(--shadow-card);
+            margin-bottom: 16px;
         }
 
-        .search-row {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-top: 8px;
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .grid-sidebar {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .mode-desktop .grid-sidebar {
+            grid-template-columns: 280px 1fr;
+        }
+
+        .mode-desktop .grid-detail {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        /* Forms & Buttons */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .form-hint {
+            display: block;
+            font-size: 13px;
+            color: var(--color-ink-secondary);
+            margin-bottom: 6px;
         }
 
         .input-control {
-            min-height: 48px;
+            min-height: 46px;
             padding: 10px 14px;
             font-size: 16px;
             border: 1px solid var(--color-border-strong);
@@ -269,17 +376,18 @@
             width: 100%;
             background-color: #FFFFFF;
             color: var(--color-ink);
+            font-family: inherit;
         }
 
         .btn-primary {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-height: 48px;
+            min-height: 46px;
             padding: 10px 20px;
             background-color: var(--color-brand-primary);
             color: #FFFFFF;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 600;
             border: none;
             border-radius: var(--radius-control);
@@ -299,7 +407,7 @@
             padding: 8px 16px;
             background-color: var(--color-surface);
             color: var(--color-brand-primary);
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 600;
             border: 1px solid var(--color-brand-primary);
             border-radius: var(--radius-control);
@@ -307,72 +415,20 @@
             text-decoration: none;
         }
 
-        /* Grid 3 Jalur Utama */
-        .grid-3 {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 16px;
-            margin-bottom: 24px;
-        }
-
-        .grid-2-asym {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 20px;
-        }
-
-        .card {
-            background-color: var(--color-surface);
-            border: 1px solid var(--color-border-default);
-            border-radius: var(--radius-card);
-            padding: 20px;
-            box-shadow: var(--shadow-card);
-        }
-
         .badge {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             padding: 4px 10px;
             border-radius: 999px;
             font-size: 12px;
             font-weight: 600;
         }
 
-        .badge-info {
-            background-color: var(--color-info-bg);
-            color: var(--color-info-ink);
-            border: 1px solid var(--color-info-border);
-        }
-
-        .badge-warning {
-            background-color: var(--color-warning-bg);
-            color: var(--color-warning-ink);
-            border: 1px solid var(--color-warning-border);
-        }
-
-        .badge-success {
-            background-color: var(--color-success-bg);
-            color: var(--color-success-ink);
-            border: 1px solid var(--color-success-border);
-        }
-
-        .meta-list {
-            list-style: none;
-            margin: 16px 0;
-        }
-
-        .meta-list li {
-            padding: 10px 0;
-            border-bottom: 1px solid #E2E8F0;
-        }
-
-        .meta-label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--color-ink-secondary);
-        }
+        .badge-info { background: var(--color-info-bg); color: var(--color-info-ink); border: 1px solid var(--color-info-border); }
+        .badge-warning { background: var(--color-warning-bg); color: var(--color-warning-ink); border: 1px solid var(--color-warning-border); }
+        .badge-success { background: var(--color-success-bg); color: var(--color-success-ink); border: 1px solid var(--color-success-border); }
+        .badge-danger { background: var(--color-danger-bg); color: var(--color-danger-ink); border: 1px solid var(--color-danger-border); }
 
         .checklist-item {
             display: flex;
@@ -382,21 +438,77 @@
             border: 1px solid var(--color-border-default);
             border-radius: var(--radius-control);
             margin-bottom: 10px;
-            min-height: 48px;
+            cursor: pointer;
         }
 
-        .checklist-item input[type="checkbox"] {
+        .checklist-item input {
             width: 20px;
             height: 20px;
             margin-top: 3px;
             flex-shrink: 0;
         }
 
-        .action-bar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin: 16px 0 24px;
+        .code-box {
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            padding: 14px;
+            background-color: var(--color-surface-muted);
+            border: 2px dashed var(--color-brand-primary);
+            border-radius: var(--radius-control);
+            text-align: center;
+            margin: 8px 0 12px;
+        }
+
+        /* Bubble Percakapan */
+        .bubble {
+            padding: 14px 16px;
+            border-radius: var(--radius-card);
+            margin-bottom: 12px;
+            max-width: 85%;
+        }
+
+        .bubble-requester {
+            background-color: var(--color-info-bg);
+            border: 1px solid var(--color-info-border);
+            margin-left: auto;
+        }
+
+        .bubble-officer {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border-default);
+            margin-right: auto;
+        }
+
+        .bubble-internal {
+            background-color: var(--color-warning-bg);
+            border: 2px dashed var(--color-warning-border);
+            color: var(--color-warning-ink);
+            max-width: 100%;
+        }
+
+        /* Tabel Admin */
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table.admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        table.admin-table th, table.admin-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--color-border-default);
+            text-align: left;
+        }
+
+        table.admin-table th {
+            background-color: var(--color-surface-muted);
+            font-weight: 700;
+            color: var(--color-ink-secondary);
         }
 
         .site-footer {
@@ -407,316 +519,471 @@
             font-size: 14px;
             color: var(--color-ink-secondary);
         }
-
-        @media (min-width: 768px) {
-            h1 {
-                font-size: 32px;
-            }
-            .search-row {
-                flex-direction: row;
-            }
-            .search-row .btn-primary {
-                width: auto;
-                white-space: nowrap;
-            }
-            .grid-3 {
-                grid-template-columns: repeat(3, 1fr);
-            }
-            .grid-2-asym {
-                grid-template-columns: 2fr 1fr;
-            }
-        }
     </style>
 </head>
 <body>
-    <a href="#main-content" class="skip-link">Lompat ke konten utama</a>
-
-    <div class="prototype-banner" role="region" aria-label="Status prototipe penelitian">
-        <strong>Prototipe penelitian</strong> — Portal informasi umum &amp; konsultasi akademik, bukan situs atau kanal klaim resmi PT Jasa Raharja. Seluruh data di halaman ini bertanda <strong>(contoh)</strong>.
-    </div>
-
-    <header class="site-header">
-        <div class="container header-inner">
-            <a href="#beranda" class="brand" onclick="showScreen('beranda'); return false;">
-                <span class="logo-slot" aria-label="Slot logo identifikasi penelitian">LOGO</span>
-                <span>
-                    <span class="brand-title">Portal Informasi Kantor Cabang</span>
-                    <span class="brand-subtitle">Layanan Informasi &amp; Konsultasi Santunan (Prototipe)</span>
-                </span>
-            </a>
-            <nav aria-label="Navigasi utama">
-                <a href="#beranda" onclick="showScreen('beranda'); return false;" style="margin-right: 12px;">Beranda</a>
-                <a href="#detail-kantor" onclick="showScreen('detail-kantor'); return false;" style="margin-right: 12px;">Detail Kantor</a>
-                <a href="#hasil-wizard" onclick="showScreen('hasil-wizard'); return false;">Panduan Santunan</a>
-            </nav>
-        </div>
-    </header>
-
-    <div class="proto-switcher" role=" navigation" aria-label="Pemilih layar prototipe">
-        <div class="container proto-switcher-inner">
-            <span class="proto-switcher-label">Layar Prototipe (Tahap 2.5):</span>
-            <button type="button" id="btn-beranda" class="tab-btn" aria-selected="true" onclick="showScreen('beranda')">1. Beranda</button>
-            <button type="button" id="btn-detail-kantor" class="tab-btn" aria-selected="false" onclick="showScreen('detail-kantor')">2. Detail Kantor (Contoh)</button>
-            <button type="button" id="btn-hasil-wizard" class="tab-btn" aria-selected="false" onclick="showScreen('hasil-wizard')">3. Hasil Panduan Santunan (Kondisi A)</button>
+    <!-- TOOLBAR SIMULATOR PROTOTIPE -->
+    <div class="proto-toolbar" role="region" aria-label="Panel kontrol prototipe">
+        <div class="proto-toolbar-inner">
+            <div class="proto-screens" role="tablist" aria-label="Pilih layar desain">
+                <button type="button" class="proto-btn" id="tab-beranda" aria-selected="true" onclick="switchScreen('beranda')">1. Beranda</button>
+                <button type="button" class="proto-btn" id="tab-direktori" aria-selected="false" onclick="switchScreen('direktori')">2. Direktori Kantor</button>
+                <button type="button" class="proto-btn" id="tab-detail" aria-selected="false" onclick="switchScreen('detail')">3. Detail Kantor</button>
+                <button type="button" class="proto-btn" id="tab-wizard" aria-selected="false" onclick="switchScreen('wizard')">4. Wizard Panduan</button>
+                <button type="button" class="proto-btn" id="tab-konsultasi" aria-selected="false" onclick="switchScreen('konsultasi')">5. Form &amp; Kode PIN</button>
+                <button type="button" class="proto-btn" id="tab-lacak" aria-selected="false" onclick="switchScreen('lacak')">6. Lacak Tiket</button>
+                <button type="button" class="proto-btn" id="tab-admin" aria-selected="false" onclick="switchScreen('admin')">7. Admin Inbox</button>
+            </div>
+            <div class="viewport-toggle" aria-label="Ukuran layar">
+                <button type="button" id="vp-desktop" class="vp-btn active" onclick="setViewport('desktop')">Desktop (1280px)</button>
+                <button type="button" id="vp-mobile" class="vp-btn" onclick="setViewport('mobile')">Mobile (390px)</button>
+            </div>
         </div>
     </div>
 
-    <main id="main-content" class="container">
-        <!-- LAYAR 1: BERANDA -->
-        <section id="screen-beranda" class="screen-view active" aria-labelledby="heading-beranda">
-            <h1 id="heading-beranda">Cari kantor cabang dan pahami langkah awal pengajuan santunan</h1>
-            <p class="lead">
-                Informasi umum mengenai lokasi kantor pelayanan, daftar dokumen yang biasanya diperlukan, dan layanan tanya-jawab awal untuk membantu persiapan Anda.
-            </p>
+    <div id="viewport-container" class="viewport-frame mode-desktop">
+        <div class="prototype-banner">
+            <strong>Prototipe penelitian</strong> — Portal informasi umum &amp; konsultasi akademik, bukan situs atau kanal klaim resmi PT Jasa Raharja. Semua data bertanda <strong>(contoh)</strong>.
+        </div>
 
-            <div class="search-card">
-                <label for="input-cari-kantor" style="font-weight: 600; display: block;">Cari kantor menurut kota atau nama kantor</label>
-                <div class="search-row">
-                    <input id="input-cari-kantor" type="search" class="input-control" placeholder="Contoh: Palembang, Surabaya, atau Semarang (contoh)...">
-                    <button type="button" class="btn-primary" onclick="showScreen('detail-kantor')">Cari Kantor</button>
-                </div>
+        <header class="site-header">
+            <div class="container header-inner">
+                <a href="#beranda" class="brand" onclick="switchScreen('beranda'); return false;">
+                    <span class="logo-slot">LOGO JR</span>
+                    <span>
+                        <span class="brand-title">Portal Informasi Kantor Cabang</span>
+                        <span class="brand-subtitle">Panduan Dokumen &amp; Konsultasi Santunan (Prototipe)</span>
+                    </span>
+                </a>
+                <nav class="nav-links" aria-label="Menu utama">
+                    <a href="#beranda" onclick="switchScreen('beranda'); return false;">Beranda</a>
+                    <a href="#direktori" onclick="switchScreen('direktori'); return false;">Cari Kantor</a>
+                    <a href="#wizard" onclick="switchScreen('wizard'); return false;">Panduan Santunan</a>
+                    <a href="#konsultasi" onclick="switchScreen('konsultasi'); return false;">Konsultasi</a>
+                    <a href="#lacak" onclick="switchScreen('lacak'); return false;">Lacak Tiket</a>
+                </nav>
             </div>
+        </header>
 
-            <div class="grid-3">
-                <article class="card">
-                    <span class="badge badge-info">Jalur Utama 1</span>
-                    <h2 style="margin-top: 10px;">Cari Kantor Cabang</h2>
-                    <p style="color: var(--color-ink-secondary); margin-bottom: 16px;">
-                        Temukan alamat, nomor telepon, dan penunjuk rute menuju kantor wilayah atau kantor cabang terdekat.
-                    </p>
-                    <button type="button" class="btn-outline" onclick="showScreen('detail-kantor')">Lihat Contoh Kantor &rarr;</button>
-                </article>
+        <main class="container">
+            <!-- 1. BERANDA -->
+            <section id="screen-beranda" class="screen-view active">
+                <h1>Cari kantor cabang dan pahami langkah awal pengajuan santunan</h1>
+                <p class="lead">Informasi umum mengenai lokasi kantor pelayanan, daftar dokumen yang biasanya diperlukan, dan layanan tanya-jawab awal untuk membantu Anda.</p>
 
-                <article class="card">
-                    <span class="badge badge-info">Jalur Utama 2</span>
-                    <h2 style="margin-top: 10px;">Panduan Santunan</h2>
-                    <p style="color: var(--color-ink-secondary); margin-bottom: 16px;">
-                        Lihat daftar dokumen yang umumnya diminta beserta batas waktu pengajuan sesuai kondisi korban dalam 3 langkah.
-                    </p>
-                    <button type="button" class="btn-outline" onclick="showScreen('hasil-wizard')">Lihat Contoh Hasil Panduan &rarr;</button>
-                </article>
-
-                <article class="card">
-                    <span class="badge badge-info">Jalur Utama 3</span>
-                    <h2 style="margin-top: 10px;">Kirim Konsultasi</h2>
-                    <p style="color: var(--color-ink-secondary); margin-bottom: 16px;">
-                        Tanyakan informasi kelengkapan berkas ke petugas kantor cabang dan lacak balasannya dengan Kode Tiket + PIN.
-                    </p>
-                    <span class="btn-outline" role="note">Tersedia di Tahap 5</span>
-                </article>
-            </div>
-
-            <div class="info-box" role="region" aria-label="Informasi umum bukan keputusan klaim">
-                <span class="info-box-title">Informasi Umum (Bukan Keputusan Klaim)</span>
-                Daftar dokumen, batas waktu, dan batas nominal di portal ini disajikan sebagai panduan awal berdasarkan peraturan yang tercatat. Penentuan keterjaminan dan persetujuan santunan sepenuhnya merupakan kewenangan resmi PT Jasa Raharja melalui kantor pelayanan atau kanal resmi perusahaan.
-            </div>
-
-            <h2>Berita dan Himbauan Terbaru (Data Contoh)</h2>
-            <div class="grid-3">
-                <article class="card">
-                    <span class="badge badge-warning">Himbauan • 18 Nov 2026 (contoh)</span>
-                    <h3 style="margin-top: 8px;">Tips Keselamatan Berkendara Saat Musim Hujan (Contoh)</h3>
-                    <p style="color: var(--color-ink-secondary); font-size: 14px;">Pastikan kondisi ban, pengereman, dan lampu kendaraan berfungsi baik sebelum menempuh perjalanan.</p>
-                </article>
-                <article class="card">
-                    <span class="badge badge-info">Informasi • 12 Nov 2026 (contoh)</span>
-                    <h3 style="margin-top: 8px;">Panduan Menyiapkan Surat Keterangan Kesehatan Rumah Sakit (Contoh)</h3>
-                    <p style="color: var(--color-ink-secondary); font-size: 14px;">Penjelasan umum mengenai kuitansi asli perawatan dan formulir keterangan medis rumah sakit.</p>
-                </article>
-                <article class="card">
-                    <span class="badge badge-info">Informasi • 05 Nov 2026 (contoh)</span>
-                    <h3 style="margin-top: 8px;">Mengenal Kanal Layanan Digital Resmi Perusahaan (Contoh)</h3>
-                    <p style="color: var(--color-ink-secondary); font-size: 14px;">Daftar saluran komunikasi resmi Call Center 1500020 dan aplikasi layanan resmi.</p>
-                </article>
-            </div>
-        </section>
-
-        <!-- LAYAR 2: DETAIL KANTOR -->
-        <section id="screen-detail-kantor" class="screen-view" aria-labelledby="heading-detail-kantor">
-            <p style="font-size: 14px; color: var(--color-ink-secondary); margin-bottom: 8px;">
-                Beranda &rsaquo; Direktori Kantor &rsaquo; <strong>Kantor Wilayah Sumatera Selatan (Contoh)</strong>
-            </p>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
-                <span class="badge badge-info">Kantor Wilayah</span>
-                <span class="badge badge-success">Terakhir diverifikasi: 18 November 2026 (contoh)</span>
-            </div>
-            <h1 id="heading-detail-kantor">Kantor Wilayah Sumatera Selatan (Contoh)</h1>
-
-            <div class="action-bar">
-                <a href="#rute-contoh" class="btn-primary">Konsultasi ke Kantor Ini</a>
-                <a href="tel:0711354040" class="btn-outline">Hubungi Telepon: (0711) 354040 (contoh)</a>
-                <a href="#peta-contoh" class="btn-outline">Buka Rute di Peta</a>
-            </div>
-
-            <div class="grid-2-asym">
                 <div class="card">
-                    <h2>Informasi Profil &amp; Kontak Kantor</h2>
-                    <ul class="meta-list">
-                        <li>
-                            <span class="meta-label">Alamat Lengkap</span>
-                            Jl. Kapten A. Rivai No. 18, Kecamatan Ilir Timur I, Kota Palembang, Sumatera Selatan (contoh — sumber: jasaraharja.co.id)
-                        </li>
-                        <li>
-                            <span class="meta-label">Nomor Telepon</span>
-                            (0711) 354040 (contoh)
-                        </li>
-                        <li>
-                            <span class="meta-label">Jam Layanan Operasional</span>
-                            <span style="color: var(--color-ink-secondary);">Jam layanan belum tersedia di portal ini. Silakan hubungi kantor melalui nomor telepon yang tertera.</span>
-                        </li>
-                        <li>
-                            <span class="meta-label">Wilayah Pelayanan</span>
-                            Provinsi Sumatera Selatan (contoh)
-                        </li>
-                    </ul>
-                </div>
-
-                <aside class="card">
-                    <h2>Jaringan Kantor Terkait</h2>
-                    <p style="font-size: 14px; color: var(--color-ink-secondary); margin-bottom: 12px;">
-                        Struktur organisasi kantor induk dan kantor pelayanan di bawah wilayah ini:
-                    </p>
-                    <ul class="meta-list">
-                        <li>
-                            <span class="meta-label">Kantor Induk</span>
-                            Kantor Pusat Jakarta (contoh)
-                        </li>
-                        <li>
-                            <span class="meta-label">Kantor Cabang / Pelayanan di Bawahnya</span>
-                            &bull; Kantor Cabang Contoh A<br>
-                            &bull; Kantor Pelayanan Contoh B
-                        </li>
-                    </ul>
-                </aside>
-            </div>
-        </section>
-
-        <!-- LAYAR 3: HASIL PANDUAN SANTUNAN (KONDISI A) -->
-        <section id="screen-hasil-wizard" class="screen-view" aria-labelledby="heading-hasil-wizard">
-            <p style="font-size: 14px; font-weight: 600; color: var(--color-brand-primary); margin-bottom: 6px;">
-                Langkah 3 dari 3 (Selesai) &bull; Kondisi A: Luka-luka dan Dirawat &bull; Perlindungan: Kecelakaan Lalu Lintas Jalan
-            </p>
-            <h1 id="heading-hasil-wizard">Ringkasan Informasi Dokumen dan Ketentuan Umum (Contoh)</h1>
-
-            <div class="info-box" role="region" aria-label="Penafian informasi umum">
-                <span class="info-box-title">Informasi Umum (Bukan Keputusan Klaim)</span>
-                Untuk kondisi korban yang menjalani perawatan medis akibat kecelakaan, berikut adalah dokumen yang umumnya perlu disiapkan serta informasi batas maksimum penggantian biaya perawatan menurut peraturan yang tercatat. Nilai di bawah ini bersifat informatif dan bertanda <strong>(contoh)</strong>.
-            </div>
-
-            <div class="grid-2-asym">
-                <div class="card">
-                    <h2>Daftar Dokumen yang Umumnya Diminta</h2>
-                    <p style="font-size: 14px; color: var(--color-ink-secondary); margin-bottom: 16px;">
-                        Anda dapat mencentang kotak di bawah ini untuk membantu memeriksa kelengkapan berkas Anda sendiri (centang hanya disimpan di perangkat Anda):
-                    </p>
-
-                    <label class="checklist-item">
-                        <input type="checkbox">
-                        <span>
-                            <strong>Formulir Pengajuan Santunan &amp; Keterangan Singkat Kecelakaan</strong>
-                            <span class="badge badge-info" style="margin-left: 6px;">Wajib</span><br>
-                            <small style="color: var(--color-ink-secondary);">Formulir standar yang diisi beserta laporan polisi dan sketsa TKP (contoh).</small>
-                        </span>
-                    </label>
-
-                    <label class="checklist-item">
-                        <input type="checkbox">
-                        <span>
-                            <strong>Formulir Keterangan Kesehatan Korban dari Rumah Sakit / Dokter</strong>
-                            <span class="badge badge-info" style="margin-left: 6px;">Wajib</span>
-                        </span>
-                    </label>
-
-                    <label class="checklist-item">
-                        <input type="checkbox">
-                        <span>
-                            <strong>Kuitansi Asli Biaya Perawatan dan Obat-obatan yang Sah</strong>
-                            <span class="badge badge-info" style="margin-left: 6px;">Wajib</span>
-                        </span>
-                    </label>
-
-                    <label class="checklist-item">
-                        <input type="checkbox">
-                        <span>
-                            <strong>Fotokopi Identitas (KTP) Korban</strong>
-                            <span class="badge badge-info" style="margin-left: 6px;">Wajib</span>
-                        </span>
-                    </label>
-
-                    <label class="checklist-item">
-                        <input type="checkbox">
-                        <span>
-                            <strong>Surat Kuasa &amp; Surat Rujukan Rumah Sakit</strong>
-                            <span class="badge badge-warning" style="margin-left: 6px;">Bersyarat (Bila Ada)</span><br>
-                            <small style="color: var(--color-ink-secondary);">Diperlukan apabila pengurusan diwakilkan atau korban sempat pindah rumah sakit (contoh).</small>
-                        </span>
-                    </label>
-
-                    <div class="action-bar" style="margin-top: 20px; margin-bottom: 0;">
-                        <button type="button" class="btn-primary" onclick="window.print()">Cetak / Simpan Daftar Dokumen</button>
-                        <button type="button" class="btn-outline" onclick="showScreen('detail-kantor')">Lihat Kantor Pelayanan</button>
+                    <label for="q-home" class="form-label">Cari kantor menurut kota atau nama kantor</label>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px;">
+                        <input id="q-home" type="search" class="input-control" style="flex: 1; min-width: 220px;" placeholder="Contoh: Palembang, Surabaya, atau Semarang (contoh)...">
+                        <button type="button" class="btn-primary" onclick="switchScreen('direktori')">Cari Kantor</button>
                     </div>
                 </div>
 
-                <aside>
-                    <div class="card" style="margin-bottom: 16px;">
-                        <h2>Batas Waktu Pengajuan</h2>
-                        <p style="font-size: 18px; font-weight: 700; color: var(--color-brand-primary); margin-bottom: 6px;">
-                            Umumnya paling lama 6 bulan sejak kejadian (contoh)
-                        </p>
-                        <p style="font-size: 14px; color: var(--color-ink-secondary); margin-bottom: 8px;">
-                            Rujukan awal: PP No. 18 Tahun 1965 Pasal 18 ayat (1). Rentang perhitungan perawatan medis maksimal 365 hari sejak kecelakaan.
-                        </p>
-                        <span class="badge badge-warning">Informasi sedang diverifikasi terhadap sumber resmi</span>
-                    </div>
+                <div class="grid-3">
+                    <article class="card">
+                        <span class="badge badge-info">Jalur Utama 1</span>
+                        <h2 style="margin-top: 10px;">Cari Kantor Cabang</h2>
+                        <p style="color: var(--color-ink-secondary); margin-bottom: 16px;">Temukan alamat, nomor telepon, dan rute menuju kantor wilayah atau kantor cabang terdekat.</p>
+                        <button type="button" class="btn-outline" onclick="switchScreen('direktori')">Buka Direktori Kantor &rarr;</button>
+                    </article>
+                    <article class="card">
+                        <span class="badge badge-info">Jalur Utama 2</span>
+                        <h2 style="margin-top: 10px;">Panduan Santunan</h2>
+                        <p style="color: var(--color-ink-secondary); margin-bottom: 16px;">Lihat daftar dokumen yang umumnya diminta sesuai kondisi korban dalam 3 langkah mudah.</p>
+                        <button type="button" class="btn-outline" onclick="switchScreen('wizard')">Mulai Panduan &rarr;</button>
+                    </article>
+                    <article class="card">
+                        <span class="badge badge-info">Jalur Utama 3</span>
+                        <h2 style="margin-top: 10px;">Kirim Konsultasi</h2>
+                        <p style="color: var(--color-ink-secondary); margin-bottom: 16px;">Tanyakan informasi syarat atau prosedur ke petugas kantor cabang dan lacak balasannya.</p>
+                        <button type="button" class="btn-outline" onclick="switchScreen('konsultasi')">Buat Pertanyaan &rarr;</button>
+                    </article>
+                </div>
 
+                <div class="alert-box alert-info">
+                    <span class="alert-title">Informasi Umum (Bukan Keputusan Klaim)</span>
+                    Daftar dokumen, batas waktu, dan batas nominal di portal ini disajikan sebagai panduan awal berdasarkan peraturan yang tercatat. Keputusan keterjaminan dan persetujuan klaim sepenuhnya merupakan kewenangan resmi PT Jasa Raharja.
+                </div>
+            </section>
+
+            <!-- 2. DIREKTORI KANTOR -->
+            <section id="screen-direktori" class="screen-view">
+                <p style="font-size: 13px; color: var(--color-ink-secondary); margin-bottom: 6px;">Beranda &rsaquo; Direktori Kantor</p>
+                <h1>Direktori Kantor Pelayanan (Contoh)</h1>
+                <p class="lead">Pencarian mendukung toleransi salah ketik (contoh: ketik "palembng" atau "surabya").</p>
+
+                <div class="grid-sidebar">
+                    <aside class="card">
+                        <h2>Filter Kantor</h2>
+                        <div class="form-group">
+                            <label class="form-label" for="f-prov">Provinsi</label>
+                            <select id="f-prov" class="input-control">
+                                <option>Semua Provinsi</option>
+                                <option selected>Sumatera Selatan (contoh)</option>
+                                <option>Jawa Timur (contoh)</option>
+                                <option>Jawa Tengah (contoh)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="f-type">Jenis Kantor</label>
+                            <select id="f-type" class="input-control">
+                                <option>Semua Jenis</option>
+                                <option>Kantor Pusat</option>
+                                <option>Kantor Wilayah</option>
+                                <option>Kantor Cabang</option>
+                                <option>Kantor Pelayanan</option>
+                            </select>
+                        </div>
+                        <button type="button" class="btn-outline" style="width: 100%;">Atur Ulang Filter</button>
+                    </aside>
+
+                    <div>
+                        <div class="card">
+                            <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+                                <span class="badge badge-info">Kantor Wilayah</span>
+                                <span class="badge badge-success">Terverifikasi: 18 Nov 2026 (contoh)</span>
+                            </div>
+                            <h3>Kantor Wilayah Sumatera Selatan (Contoh)</h3>
+                            <p style="color: var(--color-ink-secondary); font-size: 15px; margin-bottom: 12px;">
+                                Jl. Kapten A. Rivai No. 18, Kecamatan Ilir Timur I, Kota Palembang, Sumatera Selatan &bull; Telp: (0711) 354040
+                            </p>
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                <button type="button" class="btn-primary" onclick="switchScreen('detail')">Lihat Detail Kantor</button>
+                                <button type="button" class="btn-outline" onclick="switchScreen('konsultasi')">Konsultasi ke Kantor Ini</button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+                                <span class="badge badge-info">Kantor Wilayah</span>
+                                <span class="badge badge-success">Terverifikasi: 18 Nov 2026 (contoh)</span>
+                            </div>
+                            <h3>Kantor Wilayah Utama Jawa Timur (Contoh)</h3>
+                            <p style="color: var(--color-ink-secondary); font-size: 15px; margin-bottom: 12px;">
+                                Jl. P. Diponegoro No. 96-98, Surabaya, Jawa Timur &bull; Telp: (031) 5675102
+                            </p>
+                            <button type="button" class="btn-outline" onclick="switchScreen('detail')">Lihat Detail Kantor</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. DETAIL KANTOR -->
+            <section id="screen-detail" class="screen-view">
+                <p style="font-size: 13px; color: var(--color-ink-secondary); margin-bottom: 6px;">Beranda &rsaquo; Direktori Kantor &rsaquo; Kanwil Sumatera Selatan</p>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+                    <span class="badge badge-info">Kantor Wilayah</span>
+                    <span class="badge badge-success">Terakhir diverifikasi: 18 November 2026 (contoh)</span>
+                </div>
+                <h1>Kantor Wilayah Sumatera Selatan (Contoh)</h1>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0 24px;">
+                    <button type="button" class="btn-primary" onclick="switchScreen('konsultasi')">Konsultasi ke Kantor Ini</button>
+                    <a href="tel:0711354040" class="btn-outline">Telepon: (0711) 354040</a>
+                    <a href="#rute" class="btn-outline">Buka Rute di Peta</a>
+                </div>
+
+                <div class="grid-detail">
                     <div class="card">
-                        <h2>Batas Nominal Informatif (Contoh)</h2>
-                        <ul class="meta-list" style="margin-top: 8px;">
-                            <li>
-                                <span class="meta-label">Biaya Perawatan Medis (Darat/Laut)</span>
-                                <strong>Maksimal Rp20.000.000 (contoh)</strong>
-                            </li>
-                            <li>
-                                <span class="meta-label">Pertolongan Pertama (P3K)</span>
-                                <strong>Maksimal Rp1.000.000 (contoh)</strong>
-                            </li>
-                            <li>
-                                <span class="meta-label">Biaya Ambulans</span>
-                                <strong>Maksimal Rp500.000 (contoh)</strong>
-                            </li>
-                        </ul>
-                        <p style="font-size: 13px; color: var(--color-ink-secondary);">
-                            <strong>Dasar Hukum:</strong> PMK No. 16/PMK.010/2017 (Mulai berlaku: 1 Juni 2017 — contoh).<br>
-                            <span class="badge badge-warning" style="margin-top: 6px;">Informasi sedang diverifikasi terhadap sumber resmi</span>
-                        </p>
+                        <h2>Profil dan Saluran Kontak</h2>
+                        <p style="margin-bottom: 12px;"><strong>Alamat:</strong><br>Jl. Kapten A. Rivai No. 18, Kecamatan Ilir Timur I, Kota Palembang, Sumatera Selatan (contoh — sumber: jasaraharja.co.id)</p>
+                        <p style="margin-bottom: 12px;"><strong>Jam Layanan:</strong><br><span style="color: var(--color-ink-secondary);">Jam layanan belum tersedia di portal ini. Silakan hubungi kantor melalui nomor telepon yang tertera. (Varian tanpa status buka/tutup palsu)</span></p>
+                        <p><strong>Kantor Induk:</strong> Kantor Pusat Jakarta (contoh)</p>
                     </div>
-                </aside>
-            </div>
-        </section>
-    </main>
+                    <aside class="card">
+                        <h2>Kantor di Bawah Wilayah Ini</h2>
+                        <p style="color: var(--color-ink-secondary); font-size: 14px; margin-bottom: 10px;">Daftar kantor cabang/pelayanan (contoh):</p>
+                        <ul style="padding-left: 18px; color: var(--color-brand-primary);">
+                            <li>Kantor Cabang Contoh A</li>
+                            <li>Kantor Pelayanan Contoh B</li>
+                        </ul>
+                    </aside>
+                </div>
+            </section>
 
-    <footer class="site-footer">
-        <div class="container">
-            <p><strong>Prototipe Penelitian Tugas Akhir</strong> — Portal Informasi Profil Kantor Cabang dan Layanan Konsultasi Klaim Santunan.</p>
-            <p style="margin-top: 4px;">Portal ini menyediakan informasi umum dan bukan merupakan kanal klaim resmi PT Jasa Raharja (Persero).</p>
-        </div>
-    </footer>
+            <!-- 4. WIZARD PANDUAN SANTUNAN -->
+            <section id="screen-wizard" class="screen-view">
+                <span class="badge badge-info" style="margin-bottom: 8px;">Langkah 3 dari 3 &bull; Kondisi A: Luka-luka dan Dirawat &bull; Lalu Lintas Jalan</span>
+                <h1>Ringkasan Panduan Dokumen &amp; Ketentuan Umum (Contoh)</h1>
+
+                <div class="alert-box alert-info">
+                    <span class="alert-title">Informasi Umum (Bukan Keputusan Klaim)</span>
+                    Daftar dokumen, batas waktu, dan batas nominal di bawah ini bersifat panduan awal menurut peraturan yang tercatat. Nilai bertanda <strong>(contoh)</strong> dan bukan merupakan kepastian persetujuan klaim.
+                </div>
+
+                <div class="grid-detail">
+                    <div class="card">
+                        <h2>Daftar Dokumen Persyaratan (Centang Persiapan)</h2>
+                        <label class="checklist-item">
+                            <input type="checkbox" checked>
+                            <span><strong>Formulir Pengajuan Santunan &amp; Laporan Polisi + Sketsa TKP</strong> <span class="badge badge-info">Wajib</span></span>
+                        </label>
+                        <label class="checklist-item">
+                            <input type="checkbox">
+                            <span><strong>Formulir Keterangan Kesehatan Korban dari RS / Dokter</strong> <span class="badge badge-info">Wajib</span></span>
+                        </label>
+                        <label class="checklist-item">
+                            <input type="checkbox">
+                            <span><strong>Kuitansi Asli Biaya Perawatan dan Obat-obatan yang Sah</strong> <span class="badge badge-info">Wajib</span></span>
+                        </label>
+                        <label class="checklist-item">
+                            <input type="checkbox">
+                            <span><strong>Fotokopi KTP Korban</strong> <span class="badge badge-info">Wajib</span></span>
+                        </label>
+                        <label class="checklist-item">
+                            <input type="checkbox">
+                            <span><strong>Surat Kuasa / Surat Rujukan RS</strong> <span class="badge badge-warning">Bersyarat (Bila Diwakilkan / Pindah RS)</span></span>
+                        </label>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px;">
+                            <button type="button" class="btn-primary" onclick="window.print()">Cetak / Simpan PDF</button>
+                            <button type="button" class="btn-outline" onclick="switchScreen('konsultasi')">Tanyakan via Konsultasi &rarr;</button>
+                        </div>
+                    </div>
+
+                    <aside>
+                        <div class="card">
+                            <h3>Batas Waktu Pengajuan</h3>
+                            <p style="font-weight: 700; color: var(--color-brand-primary); margin: 4px 0;">Umumnya 6 bulan sejak kejadian (contoh)</p>
+                            <p style="font-size: 13px; color: var(--color-ink-secondary); margin-bottom: 8px;">Dasar: PP No. 18 Tahun 1965 Pasal 18 ayat (1).</p>
+                            <span class="badge badge-warning">Informasi sedang diverifikasi terhadap sumber resmi</span>
+                        </div>
+                        <div class="card">
+                            <h3>Batas Nominal Informatif</h3>
+                            <p style="font-size: 14px; margin-bottom: 6px;">&bull; Perawatan (Darat/Laut): <strong>Maks Rp20.000.000 (contoh)</strong></p>
+                            <p style="font-size: 14px; margin-bottom: 6px;">&bull; P3K: <strong>Maks Rp1.000.000 (contoh)</strong></p>
+                            <p style="font-size: 14px; margin-bottom: 8px;">&bull; Ambulans: <strong>Maks Rp500.000 (contoh)</strong></p>
+                            <p style="font-size: 12px; color: var(--color-ink-secondary);">Dasar: PMK No. 16/PMK.010/2017 Pasal 3</p>
+                        </div>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- 5. FORM KONSULTASI & KODE+PIN SEKALI TAMPIL -->
+            <section id="screen-konsultasi" class="screen-view">
+                <h1>Kirim Pertanyaan Konsultasi &amp; Tampilan Kode + PIN</h1>
+                <div class="grid-detail">
+                    <div class="card">
+                        <h2>Formulir Konsultasi Publik (/konsultasi)</h2>
+                        <div class="form-group">
+                            <label class="form-label">Kantor Cabang Tujuan *</label>
+                            <select class="input-control">
+                                <option>Kantor Wilayah Sumatera Selatan (Contoh)</option>
+                                <option>Layanan Pusat (Bila belum tahu kantor cabang)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Topik Pertanyaan *</label>
+                            <select class="input-control">
+                                <option>Kelengkapan Dokumen</option>
+                                <option>Batas Waktu Pengajuan</option>
+                                <option>Prosedur Layanan</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Subjek Pertanyaan *</label>
+                            <input type="text" class="input-control" value="Pertanyaan kelengkapan kuitansi perawatan RS (contoh)">
+                        </div>
+
+                        <div class="alert-box alert-warning">
+                            <span class="alert-title">Penting — Lindungi Data Pribadi Anda:</span>
+                            Mohon <strong>jangan</strong> menuliskan NIK, nomor KK, atau nomor rekening bank di dalam subjek maupun isi pesan.
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Isi Pertanyaan * (115/2000 karakter)</label>
+                            <textarea class="input-control" rows="3">Selamat pagi, apabila korban dirawat di dua rumah sakit berbeda, apakah kuitansi RS pertama tetap dilampirkan? (contoh)</textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Nama Anda *</label>
+                            <input type="text" class="input-control" value="Budi Contoh">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Email atau Nomor Telepon (Wajib minimal salah satu) *</label>
+                            <span class="form-hint">Anda tetap bisa mengirim konsultasi meskipun hanya memiliki nomor telepon tanpa email.</span>
+                            <input type="tel" class="input-control" value="081234567890 (contoh)">
+                        </div>
+
+                        <label class="checklist-item">
+                            <input type="checkbox" checked>
+                            <span style="font-size: 14px;">Saya menyetujui pemrosesan data secara terenkripsi sesuai <a href="#privasi">Kebijakan Privasi (Versi v1)</a>. *</span>
+                        </label>
+
+                        <button type="button" class="btn-primary" style="width: 100%; margin-top: 8px;" onclick="switchScreen('lacak')">Kirim Konsultasi</button>
+                    </div>
+
+                    <aside class="card">
+                        <span class="badge badge-success" style="margin-bottom: 8px;">Pratinjau Layar Setelah Kirim</span>
+                        <h2>Kode Tiket &amp; PIN (Hanya Tampil Sekali)</h2>
+                        <div class="alert-box alert-warning" style="margin-top: 10px;">
+                            <span class="alert-title">Simpan Sekarang!</span>
+                            PIN 6 digit hanya ditampilkan satu kali ini (`Cache-Control: no-store`) dan tidak dikirim lewat email.
+                        </div>
+                        <p class="form-label">Kode Tiket Anda:</p>
+                        <div class="code-box">KS-20261118-7QF4</div>
+                        <p class="form-label">PIN Rahasia (6 Digit):</p>
+                        <div class="code-box">4 8 2 9 1 5</div>
+                        <button type="button" class="btn-primary" style="width: 100%;" onclick="switchScreen('lacak')">Lanjut ke Pelacakan Tiket &rarr;</button>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- 6. PELACAKAN TIKET -->
+            <section id="screen-lacak" class="screen-view">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+                    <div>
+                        <span class="badge badge-success">Status: Sudah Dijawab</span>
+                        <h1 style="margin-top: 6px;">Tiket Konsultasi #KS-20261118-7QF4 (Contoh)</h1>
+                    </div>
+                    <span style="font-size: 14px; color: var(--color-ink-secondary);">Kantor Tujuan: <strong>Kanwil Sumatera Selatan (Contoh)</strong></span>
+                </div>
+
+                <div class="grid-detail">
+                    <div class="card">
+                        <h2>Riwayat Percakapan (Hanya Pesan Publik)</h2>
+                        <div class="bubble bubble-requester">
+                            <div style="font-size: 12px; font-weight: 700; color: var(--color-info-ink); margin-bottom: 4px;">Anda (Penanya) &bull; 18 Nov 2026, 08:15 WIB (contoh)</div>
+                            Selamat pagi, apabila korban dirawat di dua rumah sakit berbeda karena rujukan, apakah kuitansi RS pertama tetap dapat diajukan? (contoh)
+                        </div>
+                        <div class="bubble bubble-officer">
+                            <div style="font-size: 12px; font-weight: 700; color: var(--color-brand-primary); margin-bottom: 4px;">Petugas Layanan Kantor Wilayah &bull; 18 Nov 2026, 09:40 WIB (contoh)</div>
+                            Halo Bapak/Ibu, berdasarkan ketentuan dokumen perawatan, kuitansi asli dari rumah sakit pertama dan kedua umumnya dapat dilampirkan bersama fotokopi surat rujukan pindah rumah sakit. Untuk pemeriksaan berkas resmi, silakan mengunjungi kantor pelayanan terdekat. (contoh)
+                        </div>
+                        <p style="font-size: 13px; color: var(--color-ink-muted); margin: 12px 0;">
+                            * Catatan internal petugas (<code>is_internal = true</code>) dijamin tidak pernah dirender pada layar penanya ini.
+                        </p>
+                        <hr style="border: none; border-top: 1px solid var(--color-border-default); margin: 16px 0;">
+                        <label class="form-label">Kirim Balasan Tambahan</label>
+                        <textarea class="input-control" rows="2" placeholder="Tulis balasan lanjutan bila masih ada yang ingin ditanyakan..."></textarea>
+                        <button type="button" class="btn-primary" style="margin-top: 10px;">Kirim Balasan</button>
+                    </div>
+
+                    <aside>
+                        <div class="card">
+                            <h3>Keamanan Pelacakan (Anti-Enumerasi)</h3>
+                            <div class="alert-box alert-danger" style="margin-top: 8px; margin-bottom: 8px;">
+                                <strong>Contoh Pesan Saat Kode ATAU PIN Salah:</strong><br>
+                                "Kode tiket atau PIN yang Anda masukkan tidak sesuai. Mohon periksa kembali catatan Anda."
+                            </div>
+                            <p style="font-size: 13px; color: var(--color-ink-secondary);">Setelah 5 kali percobaan gagal dalam 15 menit, akses dikunci sementara selama 15 menit.</p>
+                        </div>
+                        <div class="card">
+                            <h3>Beri Penilaian Layanan</h3>
+                            <p style="font-size: 14px; color: var(--color-ink-secondary); margin-bottom: 10px;">Bagaimana kepuasan Anda terhadap kejelasan jawaban petugas?</p>
+                            <select class="input-control" style="margin-bottom: 10px;">
+                                <option>5 - Sangat Membantu</option>
+                                <option>4 - Membantu</option>
+                                <option>3 - Cukup</option>
+                                <option>2 - Kurang</option>
+                                <option>1 - Tidak Membantu</option>
+                            </select>
+                            <button type="button" class="btn-outline" style="width: 100%;">Kirim Penilaian</button>
+                        </div>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- 7. PANEL ADMIN INBOX (FILAMENT ACUAN VISUAL) -->
+            <section id="screen-admin" class="screen-view">
+                <span class="badge badge-info" style="margin-bottom: 6px;">Acuan Visual Panel Admin Filament (/admin)</span>
+                <h1>Kotak Masuk Tiket Petugas &amp; Pemisahan Catatan Internal</h1>
+
+                <div class="card">
+                    <h2>1. Tabel Daftar Tiket (Bebas Data Pribadi di Tabel Daftar)</h2>
+                    <p style="font-size: 14px; color: var(--color-ink-secondary); margin-bottom: 12px;">
+                        Sesuai aturan privasi, tabel daftar tiket di panel admin <strong>tidak menampilkan</strong> nama, email, telepon, subjek, maupun isi pesan.
+                    </p>
+                    <div class="table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Kode Tiket</th>
+                                    <th>Kantor Tujuan</th>
+                                    <th>Topik</th>
+                                    <th>Skenario</th>
+                                    <th>Status</th>
+                                    <th>Petugas</th>
+                                    <th>Status SLA</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>KS-20261118-7QF4</strong></td>
+                                    <td>Kanwil Sumsel (Contoh)</td>
+                                    <td>Kelengkapan Dokumen</td>
+                                    <td>Kondisi A</td>
+                                    <td><span class="badge badge-success">Sudah Dijawab</span></td>
+                                    <td>Petugas Contoh 1</td>
+                                    <td><span class="badge badge-success">Dalam Target SLA</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>KS-20261118-9K2M</strong></td>
+                                    <td>Kanwil Sumsel (Contoh)</td>
+                                    <td>Batas Waktu</td>
+                                    <td>Kondisi C</td>
+                                    <td><span class="badge badge-warning">Baru</span></td>
+                                    <td><em>Belum diambil</em></td>
+                                    <td><span class="badge badge-danger">! Melewati SLA (&gt;1 Hari Kerja)</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>2. Tampilan Detail Tiket Admin: Kontak Dimasker &amp; Catatan Internal Staf</h2>
+                    <p style="font-size: 14px; color: var(--color-ink-secondary); margin-bottom: 12px;">
+                        Setiap pembukaan detail tiket otomatis menulis log audit <code>consultation.viewed</code>. Catatan internal diberi warna kuning bergaris putus-putus dan ikon kunci agar tidak tertukar dengan balasan publik:
+                    </p>
+                    <div class="bubble bubble-internal">
+                        <strong>🔒 CATATAN INTERNAL — HANYA TERLIHAT OLEH STAF KANTOR (CONTOH)</strong><br>
+                        Ditulis oleh Petugas Contoh 1 &bull; 18 Nov 2026, 09:10 WIB:<br>
+                        "Sudah dikonfirmasi ke bagian pelayanan klaim bahwa surat rujukan dari RS pertama cukup fotokopi yang dilegalisir RS."
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <div class="container">
+                <p><strong>Prototipe Penelitian Tugas Akhir</strong> &mdash; Rancang Bangun Portal Informasi Profil Kantor Cabang dan Layanan Konsultasi Klaim Santunan Berbasis Web Menggunakan Laravel 13 dan PostgreSQL.</p>
+            </div>
+        </footer>
+    </div>
 
     <script>
-        function showScreen(screenName) {
-            const screens = ['beranda', 'detail-kantor', 'hasil-wizard'];
-            screens.forEach(function (name) {
-                const section = document.getElementById('screen-' + name);
-                const btn = document.getElementById('btn-' + name);
-                if (name === screenName) {
-                    section.classList.add('active');
-                    btn.setAttribute('aria-selected', 'true');
+        function switchScreen(name) {
+            const list = ['beranda', 'direktori', 'detail', 'wizard', 'konsultasi', 'lacak', 'admin'];
+            list.forEach(function (item) {
+                const el = document.getElementById('screen-' + item);
+                const tab = document.getElementById('tab-' + item);
+                if (item === name) {
+                    el.classList.add('active');
+                    tab.setAttribute('aria-selected', 'true');
                 } else {
-                    section.classList.remove('active');
-                    btn.setAttribute('aria-selected', 'false');
+                    el.classList.remove('active');
+                    tab.setAttribute('aria-selected', 'false');
                 }
             });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setViewport(mode) {
+            const container = document.getElementById('viewport-container');
+            const btnDesktop = document.getElementById('vp-desktop');
+            const btnMobile = document.getElementById('vp-mobile');
+            if (mode === 'mobile') {
+                container.classList.remove('mode-desktop');
+                container.classList.add('mode-mobile');
+                btnMobile.classList.add('active');
+                btnDesktop.classList.remove('active');
+            } else {
+                container.classList.remove('mode-mobile');
+                container.classList.add('mode-desktop');
+                btnDesktop.classList.add('active');
+                btnMobile.classList.remove('active');
+            }
         }
     </script>
 </body>
