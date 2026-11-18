@@ -1,0 +1,33 @@
+---
+trigger: always_on
+description: Aturan wajib proyek Portal Informasi Profil Kantor Cabang dan Layanan Konsultasi Klaim Santunan
+---
+
+# Aturan Proyek (Project Rules)
+
+Dokumen ini adalah pedoman wajib bagi seluruh kontributor dan agen AI yang bekerja pada repositori **Portal Informasi Profil Kantor Cabang dan Layanan Konsultasi Klaim Santunan (Prototipe)**. Sumber acuan tunggal rancangan terdapat pada `docs/00-rancangan-sistem.md`.
+
+---
+
+## Daftar Aturan Wajib (20 Poin)
+
+1. **Konteks Sistem:** Portal ini adalah portal informasi profil kantor cabang dan layanan konsultasi klaim santunan. Portal ini **hanya menyediakan informasi umum dan konsultasi, bukan kanal klaim resmi dan bukan pemberi keputusan klaim**.
+2. **Stack Teknologi:** Laravel 13 (PHP 8.3+), PostgreSQL (ekstensi `pg_trgm`, `unaccent`), Blade + Livewire 4 + Alpine.js + Tailwind CSS 4, Filament 5 untuk panel admin, Pest untuk pengujian, Laravel Pint untuk pemformatan kode, dan Larastan untuk analisis statis. Lingkungan pengembangan lokal mendukung Laravel Sail maupun instalasi native PostgreSQL. Selalu cek dokumentasi resmi untuk perintah dan versi terbaru, jangan mengandalkan ingatan.
+3. **Konvensi Bahasa:** Seluruh teks antarmuka situs menggunakan **Bahasa Indonesia** yang sederhana, empatik, dan tanpa jargon hukum (mengingat pengguna bisa merupakan korban kecelakaan atau keluarga yang sedang berduka). Nama kelas, variabel, tabel, dan kolom database wajib menggunakan **Bahasa Inggris**. Komentar kode ditulis dalam **Bahasa Indonesia** secara singkat dan jelas.
+4. **Sumber Data Hukum:** Nominal santunan, batas waktu, dan daftar dokumen **WAJIB** dibaca dari database (`benefit_rules`, `claim_rules`, `scenario_documents`) dan selalu ditampilkan bersama dasar hukum, tanggal berlaku, dan tanggal verifikasi. **Dilarang keras** menulis nominal atau aturan secara langsung (*hardcode*) di *view*, komponen, atau kode program.
+5. **Larangan Mengarang Data:** Dilarang mengarang data kantor, jam layanan, nama pejabat, target SLA, nominal santunan, aturan hukum, statistik, maupun testimoni. Bila data belum tersedia, simpan sebagai `null` dan catat di `docs/todo-konfirmasi.md`. Nilai kosong (`null`) tidak boleh tampil sebagai teks aneh di layar pengguna.
+6. **Kalimat Terlarang di Halaman Publik:** Dilarang menampilkan frasa *"Anda berhak"*, *"klaim Anda pasti disetujui"*, *"pasti cair"*, atau kalimat apa pun yang menyatakan keputusan/kepastian klaim. Gunakan kata yang bersifat informatif seperti *"biasanya"*, *"umumnya"*, atau *"informasi umum"*.
+7. **Penggunaan Merek & Hak Cipta:** Jangan memakai logo resmi, merek dagang, atau menyalin mentah teks resmi perusahaan tanpa izin tertulis. Gunakan *placeholder*, kutip sumber secara jelas, dan tampilkan label **"Prototipe penelitian"** pada situs sampai izin tertulis diperoleh.
+8. **Representasi Nilai Uang:** Simpan seluruh nilai uang sebagai *integer* rupiah (`bigint`), tidak pernah menggunakan `float` atau `decimal`. Format tampilan di antarmuka menggunakan standar `Rp50.000.000`.
+9. **Zona Waktu & Perhitungan SLA:** Simpan seluruh kolom waktu menggunakan tipe `timestamptz` dalam UTC di database, dan tampilkan dalam zona waktu `Asia/Jakarta` (WIB). Hitung target SLA dalam satuan **hari kerja**.
+10. **Manajemen Skema Database:** Semua perubahan skema database wajib melalui migrasi Laravel yang memiliki metode `down()` yang benar dan teruji. Migrasi yang sudah masuk ke branch `main` **tidak boleh diedit** (perubahan harus membuat migrasi baru). Gunakan *foreign key* dengan aturan hapus eksplisit, `CHECK` constraint, dan indeks pada kolom filter/pencarian. Seeder harus bersifat idempoten (`firstOrCreate`) dan tidak boleh menimpa perubahan yang sudah dilakukan admin.
+11. **Privasi & Perlindungan Data Pribadi:** Kolom data pribadi (`requester_name`, `requester_email`, `requester_phone`, serta `body` pesan konsultasi) wajib memakai *cast* `encrypted`. Dilarang meminta NIK, nomor KK, atau nomor rekening bank. Dilarang mencatat data pribadi ke dalam *log* aplikasi. Alamat IP disimpan hanya sebagai *hash* berkunci (`HMAC`). Persetujuan pengguna disimpan beserta versinya (`consent_version`). Retensi dan anonimisasi dijalankan melalui *job* terjadwal.
+12. **Otorisasi & Kontrol Akses:** Akses terhadap tiket konsultasi dan data kantor wajib selalu melewati Laravel `Policy` dengan pembatasan `office_id`. Setiap perubahan aturan akses wajib disertai pengujian otomatis matriks `peran x kantor`. Menyembunyikan menu di antarmuka **bukan** merupakan otorisasi.
+13. **Keamanan Aplikasi:** Terapkan validasi di sisi server (*Form Request* atau aturan validasi Livewire), definisikan `$fillable` secara eksplisit pada setiap model, gunakan *escaping* standar Blade (`{{ }}`), aktifkan proteksi CSRF, pasang `throttle` pada formulir publik, validasi berkas unggahan dan simpan di *disk* privat, pastikan `APP_DEBUG=false` di lingkungan produksi, dan jangan pernah menyimpan rahasia di repositori.
+14. **Performa & Optimasi Query:** Gunakan *eager loading* untuk relasi, cegah masalah *N+1 query* dengan mengaktifkan `Model::preventLazyLoading()` di lingkungan non-produksi, dan terapkan *cache* pada data publik disertai mekanisme invalidasi otomatis saat admin mengubah data.
+15. **Aksesibilitas (WCAG 2.2 Level AA):** Pastikan rasio kontras warna memadai, setiap elemen input memiliki label, setiap gambar memiliki atribut `alt`, indikator fokus terlihat jelas, area sentuh minimal `44px`, seluruh alur utama dapat dioperasikan menggunakan *keyboard*, dan status informasi tidak hanya dibedakan lewat warna.
+16. **Pendekatan Mobile-First:** Rancang dan uji tampilan pada lebar layar `360px` dan `390px` terlebih dahulu sebelum layar desktop.
+17. **Alur Kerja Git:** Gunakan penamaan branch `feat/*`, `docs/*`, `fix/*`, atau `chore/*`. Jangan melakukan *push* langsung ke branch `main`. Gunakan format *Conventional Commits*. Jangan pernah melakukan *commit* berkas `.env` atau kunci rahasia.
+18. **Definisi Selesai (Definition of Done):** Sebelum menyatakan suatu tugas selesai, wajib menjalankan `composer lint`, `composer test`, `composer analyse`, dan `npm run build`, serta melaporkan hasilnya secara jujur (termasuk apabila ada pengujian yang gagal).
+19. **Mode Perencanaan (Planning Mode):** Gunakan *Planning Mode* untuk setiap perubahan besar dan setiap pembuatan/perubahan migrasi database. Tulis *implementation plan* terlebih dahulu dan tunggu persetujuan sebelum mengeksekusi perubahan.
+20. **Kerahasiaan Kredensial:** Dilarang keras meminta, menampilkan, atau menyimpan kata sandi, kunci SSH, atau token API di dalam ruang obrolan (*chat*) maupun di dalam berkas yang di-*commit* ke repositori.
