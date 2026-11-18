@@ -5,7 +5,7 @@ Dokumen ini mencatat seluruh butir pada Bagian 14 `docs/00-rancangan-sistem.md` 
 | No | Hal yang Harus Dikonfirmasi | Status | Jawaban / Keputusan Sementara | Tanggal |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | Status proyek: prototipe akademik (Tugas Akhir) atau akan dipakai resmi oleh perusahaan? Siapa dosen pembimbing dan pemberi izin? | Belum | Prototipe penelitian Tugas Akhir; menampilkan banner "Prototipe penelitian" | - |
-| 2 | Izin tertulis pemakaian nama resmi, logo, dan konten resmi PT Jasa Raharja | Belum | Menggunakan placeholder logo dan menulis ulang informasi dengan mengutip sumber | - |
+| 2 | Izin penggunaan logo dan foto resmi PT Jasa Raharja (`Mode Merek`) | Sudah (Mode B Akademik) | Memakai **Mode B** sesuai `docs/03b-tahap2-desain-stitch-figma.md`: logo dan foto dari `jasaraharja.co.id` dipakai sebagai identifikasi subjek penelitian di `assets-mentah/merek/` dengan pencatatan sumber di `sumber.md` dan *fallback* otomatis ke *placeholder* bila berkas tidak ada; teks resmi tetap ditulis ulang | 2026-11-18 |
 | 3 | Sumber resmi daftar kantor lengkap (CSV atau data internal) dan penanggung jawab pembaruan | Belum | Menggunakan 3 kantor sampel dari situs resmi (`source_url` tercatat) | - |
 | 4 | Jam layanan resmi tiap kantor dan cakupan wilayah kerja | Belum | Disimpan `null` (belum dikonfirmasi) hingga ada data resmi per kantor | - |
 | 5 | Target SLA resmi (respons pertama & penyelesaian) serta kebijakan eskalasi antar kantor | Belum | Nilai usulan di `settings`: respons pertama = 1 hari kerja, penyelesaian = 3 hari kerja, auto-close = 14 hari | - |

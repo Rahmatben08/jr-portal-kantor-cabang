@@ -13,6 +13,7 @@
 /.phpunit.cache
 /.vscode
 /.zed
+# Folder aset merek mentah (Mode B) diabaikan agar tidak ikut ter-commit bila repositori dibuka ke publik
 /assets-mentah/
 /auth.json
 /node_modules

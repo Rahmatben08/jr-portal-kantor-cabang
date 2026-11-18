@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Versi | 1.1 (revisi pasca-review independen Tahap 1) |
+| Versi | 1.2 (penyelarasan Mode B aturan merek & tambahan data Kanwil Sumsel) |
 | Tanggal | 18 November 2026 |
 | Stack | Laravel 13 (PHP 8.3+), PostgreSQL, Livewire 4, Filament 5, Tailwind CSS 4 |
 | Alat kerja | Antigravity + GitHub |
@@ -51,7 +51,8 @@ Informasi kantor cabang dan tata cara klaim sudah ada di kanal resmi. Portal ini
 ### 1.5 Posisi terhadap kanal resmi (wajib dipatuhi)
 
 - Portal ini **informasi umum dan konsultasi**, bukan keputusan klaim. Setiap halaman yang memuat nominal atau syarat harus menampilkan penafian dan tautan ke kanal resmi.
-- Pakai label **"Prototipe penelitian"** pada situs sampai perusahaan memberi izin tertulis. Jangan memakai logo, merek, atau menyalin teks resmi tanpa izin. Pakai placeholder dan kutip sumber.
+- **Mode Merek B (Identifikasi Subjek Penelitian):** Logo dan foto kantor resmi PT Jasa Raharja dari `jasaraharja.co.id` boleh dipakai sebagai identifikasi objek penelitian dari folder `assets-mentah/merek/` selama berkas `assets-mentah/merek/sumber.md` terisi lengkap (mencatat URL sumber resmi, tanggal unduh, dan dasar penggunaan). Logo tidak boleh diubah warna/proporsinya dan memiliki satu slot di Header/Footer (`config/branding.php`) yang otomatis kembali (*fallback*) ke *placeholder* bila berkas logo atau `sumber.md` tidak tersedia. Teks resmi tetap tidak boleh disalin mentah (ditulis ulang dengan kata sendiri dan dikutip sumbernya).
+- Karena adanya logo identifikasi objek penelitian dapat membuat pengunjung mengira situs ini adalah kanal resmi, label **"Prototipe penelitian"** dan penafian **"Portal ini bukan situs/kanal resmi PT Jasa Raharja"** wajib ditampilkan lebih jelas di Header, Footer, dan Kotak Informasi Umum.
 - Isi hukum (nominal, batas waktu, dokumen) disimpan sebagai **data bertanggal dan bersumber** yang bisa diubah admin pusat, bukan ditulis di kode.
 
 ### 1.6 Metode pengembangan
@@ -124,7 +125,7 @@ Sumber: indonesiabaik.id (sekunder). Cocokkan dengan halaman Layanan Santunan di
 | Aplikasi | JR Care, JR Connect, MyJasfren |
 | Media sosial | Instagram `@pt_jasaraharja`, X `@pt_jasaraharja`, TikTok `@jasaraharja.official`, Facebook JasaRaharja |
 | Jaringan kantor | 29 Kanwil, 63 Cabang, 31 Kantor Pelayanan (hanya jumlah; daftar alamat ada di halaman kantor `jasaraharja.co.id/id/complaint/{n}`) |
-| Contoh kantor | Kanwil Utama Jawa Timur, Jl. P. Diponegoro No. 96-98, Surabaya, (031) 5675102. Kanwil Utama Jawa Tengah, Jl. Sultan Agung No.100, Wonotingal, Candisari, Semarang, (024) 3546140 |
+| Contoh kantor | 1) Kanwil Sumatera Selatan, Jl. Kapten A. Rivai No. 18, Kec. Ilir Timur I, Palembang, Sumatera Selatan, (0711) 354040.<br>2) Kanwil Utama Jawa Timur, Jl. P. Diponegoro No. 96-98, Surabaya, (031) 5675102.<br>3) Kanwil Utama Jawa Tengah, Jl. Sultan Agung No.100, Wonotingal, Candisari, Semarang, (024) 3546140 |
 
 Bentuk data per kantor di situs resmi: nama, jenis (wilayah/cabang/pelayanan), alamat, telepon, email, tautan "Rute", foto, dan kontak pimpinan. **Tidak ada** jam layanan dan koordinat. Karena itu `office_hours` dan koordinat di portal ini diisi manual lewat konfirmasi kantor dan boleh kosong.
 
@@ -707,4 +708,6 @@ Sumber sekunder dipakai hanya sebagai bahan awal. Teks resmi di JDIH Kemenkeu da
 |---|---|---|
 | 1.0 | 18 November 2026 | Rancangan awal sistem |
 | 1.1 | 18 November 2026 | Penerapan rekomendasi review independen Tahap 1 (`R-1` s.d. `R-5` dari `docs/01-review-rancangan.md`): enkripsi dan anonimisasi `subject`, `comment`, dan `original_name`; normalisasi string kosong menjadi `null` pada kontak; indeks non-unik pada `benefit_rules.code` dan `claim_rules.code` untuk versi aturan & multi-rezim; `UNIQUE` parsial pada `posts.slug`; penambahan `from_office_id`/`to_office_id` pada `consultation_status_histories` dan `sla_breached_at` pada `consultations`; penegasan alur "Layanan Pusat" (`head_office`), jeda SLA pada `waiting_requester`, pilihan kota opsional di Wizard Panduan Santunan, dan kolom 2FA Filament 5 pada `users`. |
+| 1.2 | 18 November 2026 | Penyelarasan aturan merek ke Mode B (`Prompt E0` dari `docs/03b-tahap2-desain-stitch-figma.md`): mengizinkan penggunaan logo/foto resmi dari `jasaraharja.co.id` melalui `assets-mentah/merek/` dengan pencatatan sumber di `sumber.md` dan mekanisme *fallback* ke *placeholder* via `config/branding.php`, serta menambahkan data resmi Kantor Wilayah Sumatera Selatan (Palembang) pada Bagian 2.5. |
+
 
