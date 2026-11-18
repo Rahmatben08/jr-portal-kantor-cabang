@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Versi | 1.0 (draf untuk disetujui pembimbing/perusahaan) |
+| Versi | 1.1 (revisi pasca-review independen Tahap 1) |
 | Tanggal | 18 November 2026 |
 | Stack | Laravel 13 (PHP 8.3+), PostgreSQL, Livewire 4, Filament 5, Tailwind CSS 4 |
 | Alat kerja | Antigravity + GitHub |
@@ -35,7 +35,7 @@ Informasi kantor cabang dan tata cara klaim sudah ada di kanal resmi. Portal ini
 1. Membangun portal web publik dengan direktori kantor (pencarian, filter, detail, rute).
 2. Membangun **Panduan Santunan** berbasis aturan: jenis kondisi korban → daftar dokumen, batas waktu, dan batas nominal informatif beserta dasar hukumnya.
 3. Membangun layanan konsultasi berbasis tiket dengan kode pelacakan, balasan petugas, status, dan SLA internal.
-4. Membangun panel admin berperan (pusat, admin cabang, petugas) dengan jejak audit.
+4. Membangun panel admin berperan (pusat, admin kantor, petugas) dengan jejak audit.
 5. Menguji kegunaan (SUS), kecepatan, aksesibilitas, dan keamanan.
 
 ### 1.4 Ruang lingkup
@@ -160,21 +160,20 @@ Peran disimpan di `users.role`. Pembatasan per kantor lewat `users.office_id` da
 | FR-A4 | Penanda "terakhir diverifikasi" pada setiap kantor |
 | FR-A5 | Status buka/tutup hanya bila jam layanan terkonfirmasi; bila tidak, tidak ditampilkan |
 
-**B. Panduan Santunan**
-
+| **B. Panduan Santunan** | |
 | ID | Kebutuhan |
 |---|---|
-| FR-B1 | Wizard 3 langkah: kondisi korban → jenis perlindungan (angkutan umum / lalu lintas jalan / tidak tahu) → hasil |
-| FR-B2 | Hasil: daftar dokumen (centang), batas waktu pengajuan, batas nominal informatif, dasar hukum, kantor yang disarankan, tombol konsultasi |
+| FR-B1 | Wizard 3 langkah: kondisi korban → jenis perlindungan (angkutan umum / lalu lintas jalan / tidak tahu) dan pilihan opsional provinsi/kota → hasil |
+| FR-B2 | Hasil: daftar dokumen (centang), batas waktu pengajuan, batas nominal informatif, dasar hukum, kantor yang disarankan (berdasarkan provinsi/kota bila dipilih, atau ajakan ke direktori kantor), tombol konsultasi |
 | FR-B3 | Daftar dokumen bisa dicetak atau diunduh PDF |
 | FR-B4 | Halaman "Dasar Hukum dan Besaran Santunan" dari database, dengan tanggal berlaku dan tanggal verifikasi |
-| FR-B5 | Penafian jelas di setiap hasil. Tidak ada kalimat "Anda berhak" atau "klaim Anda disetujui" |
+| FR-B5 | Penafian jelas di bagian atas setiap hasil. Tidak ada kalimat "Anda berhak" atau "klaim Anda disetujui" |
 
 **C. Konsultasi**
 
 | ID | Kebutuhan |
 |---|---|
-| FR-C1 | Formulir konsultasi: kantor tujuan (atau "layanan pusat"), topik, subjek, pesan, nama, kontak (email dan/atau telepon), persetujuan data pribadi |
+| FR-C1 | Formulir konsultasi: kantor tujuan (hanya kantor aktif dengan `handles_claims = true`, atau pilihan "Layanan Pusat" yang mengarahkan tiket ke kantor `head_office`), topik, subjek, pesan, nama, kontak (email dan/atau telepon), persetujuan data pribadi |
 | FR-C2 | Sistem membuat kode tiket acak dan PIN 6 digit, ditampilkan sekali dan dikirim lewat email bila ada |
 | FR-C3 | Halaman pelacakan (kode + PIN): status, riwayat percakapan, kolom balasan |
 | FR-C4 | Notifikasi email ke penanya saat petugas membalas, dan ke petugas saat tiket baru |
@@ -275,19 +274,19 @@ Spesifikasi tertulis tiap use case (aktor, prasyarat, alur utama, alur alternati
 
 ```mermaid
 flowchart TD
-  A[Mulai] --> B[Pilih kondisi korban A sampai D]
-  B --> C{Jenis perlindungan?}
-  C -->|Angkutan umum| D[coverage = public_transport]
-  C -->|Lalu lintas jalan| E[coverage = road_traffic]
-  C -->|Tidak tahu| F[coverage = unknown, tampilkan keduanya + saran konsultasi]
-  D --> G[Ambil aturan, dokumen, batas nominal dari database]
+  A["Mulai"] --> B["Pilih kondisi korban A sampai D"]
+  B --> C{"Jenis perlindungan + kota opsional?"}
+  C -->|Angkutan umum| D["coverage = public_transport"]
+  C -->|Lalu lintas jalan| E["coverage = road_traffic"]
+  C -->|Tidak tahu| F["coverage = unknown, tampilkan keduanya + saran konsultasi"]
+  D --> G["Ambil aturan, dokumen, batas nominal, dan saran kantor dari database"]
   E --> G
   F --> G
-  G --> H[Tampilkan hasil + penafian + dasar hukum + tanggal verifikasi]
-  H --> I{Lanjut?}
-  I -->|Cetak/unduh| J[Daftar dokumen PDF]
-  I -->|Konsultasi| K[Form konsultasi terisi skenario]
-  I -->|Cari kantor| L[Direktori kantor]
+  G --> H["Tampilkan Kotak Informasi Umum (penafian) di atas + hasil + dasar hukum + tanggal verifikasi"]
+  H --> I{"Lanjut?"}
+  I -->|Cetak/unduh| J["Daftar dokumen cetak/PDF"]
+  I -->|Konsultasi| K["Form konsultasi terisi skenario & kantor"]
+  I -->|Cari kantor| L["Direktori kantor"]
 ```
 
 ### 6.2 Konsultasi
@@ -343,9 +342,11 @@ stateDiagram-v2
 ### 6.4 SLA dan eskalasi (usulan, harus dikonfirmasi perusahaan)
 
 - Respons pertama: target 1 hari kerja. Penyelesaian: 3 hari kerja. Nilai disimpan di `settings` agar bisa diubah.
-- Tiket `new` lebih dari target respons pertama diberi penanda "melewati SLA" di dasbor.
-- Eskalasi: petugas memindahkan `office_id` ke kantor induk (wilayah/pusat) dengan catatan. Riwayat tersimpan di `consultation_status_histories`.
-- Tiket yang menunggu penanya lebih dari 14 hari ditutup otomatis (nilai usulan).
+- Perhitungan SLA menggunakan hari kerja (Senin–Jumat di luar daftar `settings.holidays`). Arloji SLA penyelesaian **dihentikan sementara (*paused*)** selama tiket berstatus `waiting_requester` (menunggu balasan penanya).
+- Tiket yang melewati target SLA diberi penanda `sla_breached_at` dan ditampilkan sebagai "melewati SLA" di dasbor.
+- Eskalasi: petugas atau admin kantor memindahkan `office_id` ke kantor induk (wilayah/pusat) atau kantor tujuan lain dengan catatan wajib. Kolom `original_office_id` menyimpan kantor tujuan paling awal saat tiket dibuat, sedangkan perpindahan setiap tahap (`from_office_id` → `to_office_id`) tersimpan di `consultation_status_histories`. Setelah dieskalasi, kantor asal tidak lagi memiliki akses ke tiket tersebut.
+- Tiket yang ditujukan ke "Layanan Pusat" (`head_office`) dapat ditangani oleh petugas/admin yang ditempatkan di Kantor Pusat maupun oleh `super_admin`.
+- Tiket yang menunggu penanya (`waiting_requester`) atau sudah dijawab (`answered`) tanpa aktivitas lebih dari 14 hari ditutup otomatis (nilai usulan di `settings.auto_close_days`).
 
 ---
 
@@ -479,7 +480,7 @@ erDiagram
   CONSULTATIONS ||--o{ CONSULTATION_STATUS_HISTORIES : "riwayat"
   CONSULTATIONS ||--o| CONSULTATION_FEEDBACKS : "dinilai"
   CONSULTATION_MESSAGES ||--o{ CONSULTATION_ATTACHMENTS : "melampirkan"
-  CLAIM_SCENARIOS ||--o{ CONSULTATIONS : "topik"
+  CLAIM_SCENARIOS ||--o{ CONSULTATIONS : "skenario kondisi"
   CLAIM_SCENARIOS ||--o{ SCENARIO_DOCUMENTS : "butuh"
   DOCUMENTS ||--o{ SCENARIO_DOCUMENTS : "dipakai"
   CLAIM_SCENARIOS ||--o{ SCENARIO_BENEFITS : "mencakup"
@@ -521,13 +522,13 @@ Aturan umum: kunci `bigint` identity; waktu `timestamptz` (simpan UTC, tampil As
 
 **`office_hours`**: `office_id`, `day_of_week` (0 sampai 6), `open_time` time null, `close_time` time null, `is_closed`. UNIQUE (`office_id`, `day_of_week`). Kosong berarti jam belum terkonfirmasi.
 
-**`users`**: kolom standar + `role` (CHECK in `super_admin`,`branch_admin`,`officer`), `office_id` null (wajib untuk non-super_admin), `is_active`, `last_login_at`, kolom 2FA bila dipakai.
+**`users`**: kolom standar + `role` (CHECK in `super_admin`,`branch_admin`,`officer`), `office_id` null (wajib untuk non-super_admin), `is_active`, `last_login_at`, kolom 2FA Filament 5 (`app_authentication_secret` text terenkripsi null, `app_authentication_recovery_codes` text terenkripsi null).
 
 **`regulations`**: `id`, `code` (UNIQUE, mis. `PMK-16-2017`), `title`, `type` (`uu`,`pp`,`pmk`,`other`), `number`, `year`, `source_url`, `effective_from` date, `effective_to` date null, `status` (`active`,`superseded`,`unknown`), `verified_at` null, `needs_verification` boolean.
 
-**`benefit_rules`**: `id`, `code` (mis. `DEATH`), `name`, `coverage_type` (`road_traffic`,`public_transport`), `transport_mode` null, `kind` (`fixed`,`max`,`percent_of_max`), `amount` bigint null, `unit_note` text null, `regulation_id` FK, `article_ref` varchar null, `effective_from`, `effective_to` null, `verified_at`, `needs_verification`. CHECK `amount >= 0`.
+**`benefit_rules`**: `id`, `code` (mis. `DEATH`, indeks biasa non-unik agar mendukung multi-rezim, multi-moda, dan pembuatan versi baru), `name`, `coverage_type` (`road_traffic`,`public_transport`), `transport_mode` null, `kind` (`fixed`,`max`,`percent_of_max`), `amount` bigint null, `unit_note` text null, `regulation_id` FK, `article_ref` varchar null, `effective_from`, `effective_to` null, `verified_at`, `needs_verification`. CHECK `amount >= 0`.
 
-**`claim_rules`**: `id`, `code` (mis. `FILING_DEADLINE`), `title`, `value_number` int null, `value_unit` (`day`,`month`) null, `description` text, `regulation_id` FK, `article_ref`, `verified_at`, `needs_verification`.
+**`claim_rules`**: `id`, `code` (mis. `FILING_DEADLINE`, indeks biasa non-unik agar mendukung versi aturan baru dengan `effective_from`/`effective_to`), `title`, `value_number` int null, `value_unit` (`day`,`month`) null, `description` text, `regulation_id` FK, `article_ref`, `effective_from` date null, `effective_to` date null, `verified_at`, `needs_verification`.
 
 **`claim_scenarios`**: `id`, `code` (`A`..`D`), `name`, `description`, `sort`, `is_active`.
 
@@ -545,34 +546,34 @@ Aturan umum: kunci `bigint` identity; waktu `timestamptz` (simpan UTC, tampil As
 | ticket_code | varchar | UNIQUE, format `KS-YYYYMMDD-XXXX` (4 karakter acak), tidak berurutan |
 | pin_hash | varchar | hash dari PIN 6 digit |
 | office_id | bigint FK | kantor tujuan saat ini |
-| original_office_id | bigint FK null | sebelum eskalasi |
+| original_office_id | bigint FK null | kantor tujuan pertama sebelum eskalasi |
 | claim_scenario_id | bigint FK null | |
 | topic | varchar | CHECK in (`documents`,`deadline`,`procedure`,`office_info`,`status_followup`,`other`) |
 | requester_name | text | **terenkripsi** |
 | requester_email | text null | **terenkripsi** |
 | requester_phone | text null | **terenkripsi** |
 | email_hash | varchar null | hash untuk pembatasan laju, bukan untuk pencarian |
-| subject | varchar | |
+| subject | text | **terenkripsi** |
 | accident_date | date null | opsional |
 | status | varchar | CHECK sesuai 6.3 |
 | assigned_to | bigint FK null | |
-| first_response_at, answered_at, closed_at | timestamptz null | |
+| first_response_at, answered_at, closed_at, sla_breached_at | timestamptz null | |
 | consent_version | varchar | |
 | consented_at | timestamptz | |
 | ip_hash | varchar null | hash berkunci, bukan IP mentah |
 | anonymized_at | timestamptz null | |
 
-Wajib: email atau telepon (CHECK di tingkat aplikasi dan constraint tidak keduanya null). Indeks: (`office_id`,`status`,`created_at`), (`assigned_to`,`status`), `ticket_code`.
+Wajib: email atau telepon (string kosong dinormalisasi menjadi `null` sebelum enkripsi; CHECK di tingkat aplikasi dan constraint database `requester_email IS NOT NULL OR requester_phone IS NOT NULL`). Indeks: (`office_id`,`status`,`created_at`), (`assigned_to`,`status`), `ticket_code`.
 
 **`consultation_messages`**: `id`, `consultation_id`, `sender_type` (`requester`,`officer`,`system`), `user_id` null, `body` text **terenkripsi**, `is_internal` boolean (catatan internal tidak pernah tampil ke penanya), `created_at`.
 
-**`consultation_attachments`**: `id`, `message_id`, `disk_path`, `original_name`, `mime`, `size_bytes`, `sha256`, `delete_after` timestamptz.
+**`consultation_attachments`**: `id`, `message_id`, `disk_path`, `original_name` text **terenkripsi**, `mime`, `size_bytes`, `sha256`, `delete_after` timestamptz.
 
-**`consultation_status_histories`**: `consultation_id`, `from_status`, `to_status`, `user_id` null, `note`, `created_at`.
+**`consultation_status_histories`**: `consultation_id`, `from_status`, `to_status`, `from_office_id` bigint FK null, `to_office_id` bigint FK null, `user_id` null, `note`, `created_at`.
 
-**`consultation_feedbacks`**: `consultation_id` UNIQUE, `rating` smallint CHECK 1..5, `comment` text null.
+**`consultation_feedbacks`**: `consultation_id` UNIQUE, `rating` smallint CHECK 1..5, `comment` text null **terenkripsi**.
 
-**`faqs`**: `category`, `question`, `answer`, `sort`, `is_published`. **`posts`**: `type` (`news`,`advisory`), `title`, `slug`, `body`, `office_id` null, `published_at`. **`canned_responses`**: `office_id` null, `title`, `body`. **`settings`**: `key` UNIQUE, `value` jsonb. **`audit_logs`**: `user_id` null, `action`, `subject_type`, `subject_id`, `changes` jsonb (tanpa data pribadi), `ip_hash`, `created_at`.
+**`faqs`**: `category`, `question`, `answer`, `sort`, `is_published`. **`posts`**: `type` (`news`,`advisory`), `title`, `slug` (UNIQUE parsial `WHERE deleted_at IS NULL`), `body`, `office_id` null, `published_at`. **`canned_responses`**: `office_id` null, `title`, `body`. **`settings`**: `key` UNIQUE, `value` jsonb. **`audit_logs`**: `user_id` null, `action`, `subject_type`, `subject_id`, `changes` jsonb (tanpa data pribadi), `ip_hash`, `created_at`.
 
 ### 9.3 Aturan PostgreSQL
 
@@ -612,7 +613,7 @@ Wajib: email atau telepon (CHECK di tingkat aplikasi dan constraint tidak keduan
 - **Minimisasi:** hanya nama, satu kontak, dan isi pertanyaan. Dilarang meminta NIK, nomor KK, atau nomor rekening. Formulir memberi peringatan agar penanya tidak menulis atau mengunggah KTP.
 - **Persetujuan:** kotak persetujuan eksplisit dengan versi teks (`consent_version`), tidak dicentang sebelumnya.
 - **Data kesehatan:** cerita kejadian dapat memuat data kesehatan. Perlakukan sebagai data sensitif: terenkripsi, akses dibatasi, tidak masuk laporan.
-- **Retensi (usulan, konfirmasi ke bagian hukum perusahaan):** lampiran dihapus 30 hari setelah tiket ditutup; data pribadi di-anonimkan 12 bulan setelah ditutup, isi tiket agregat tetap untuk statistik.
+- **Retensi (usulan, konfirmasi ke bagian hukum perusahaan):** lampiran dihapus 30 hari setelah tiket ditutup (atau langsung dihapus saat anonimisasi paksa dijalankan); data pribadi (`requester_name`, `requester_email`, `requester_phone`, `subject`, `accident_date`, `email_hash`, `ip_hash`, `consultation_messages.body`, serta `consultation_feedbacks.comment`) di-anonimkan 12 bulan setelah ditutup, sedangkan data agregat (kantor, topik, skenario, status, waktu respons, nilai `rating`) tetap disimpan untuk statistik.
 - **Hak subjek data:** penanya bisa meminta penghapusan lewat kontak di halaman privasi. Sediakan perintah artisan dan prosedur admin pusat untuk anonimisasi satu tiket, dan catat di jejak audit.
 - **Transparansi:** halaman Kebijakan Privasi yang menjelaskan data apa, untuk apa, berapa lama, dan siapa yang bisa mengakses.
 
@@ -697,3 +698,13 @@ Agent tidak boleh mengarang ini. Kumpulkan dan catat di `docs/todo-konfirmasi.md
 - Persyaratan Filament 5 (PHP 8.2+, Laravel 11.28+, Livewire 4): dari panduan upgrade Filament 5
 
 Sumber sekunder dipakai hanya sebagai bahan awal. Teks resmi di JDIH Kemenkeu dan situs Jasa Raharja yang menjadi acuan akhir.
+
+---
+
+## 16. Riwayat versi
+
+| Versi | Tanggal | Ringkasan perubahan |
+|---|---|---|
+| 1.0 | 18 November 2026 | Rancangan awal sistem |
+| 1.1 | 18 November 2026 | Penerapan rekomendasi review independen Tahap 1 (`R-1` s.d. `R-5` dari `docs/01-review-rancangan.md`): enkripsi dan anonimisasi `subject`, `comment`, dan `original_name`; normalisasi string kosong menjadi `null` pada kontak; indeks non-unik pada `benefit_rules.code` dan `claim_rules.code` untuk versi aturan & multi-rezim; `UNIQUE` parsial pada `posts.slug`; penambahan `from_office_id`/`to_office_id` pada `consultation_status_histories` dan `sla_breached_at` pada `consultations`; penegasan alur "Layanan Pusat" (`head_office`), jeda SLA pada `waiting_requester`, pilihan kota opsional di Wizard Panduan Santunan, dan kolom 2FA Filament 5 pada `users`. |
+
