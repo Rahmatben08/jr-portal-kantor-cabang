@@ -1,0 +1,12 @@
+# Pemetaan Desain Figma & Design System ke Tahap 4 (Portal Publik)
+
+Dokumen ini memetakan frame dan komponen pada file Figma (`https://www.figma.com/design/99UQUwRClEupbAUrZ1VBIt`) serta `prototype/index.html` ke masing-masing prompt pada **Tahap 4**:
+
+| Prompt Tahap 4 | Branch | Frame Figma Acuan (Node ID) | Komponen Figma Terkait | Komponen Blade / Kelas Layanan di Kode |
+| :--- | :--- | :--- | :--- | :--- |
+| **Prompt 4.1:** Layout dan Komponen Dasar | `feat/layout-komponen` | Halaman 1 (`0:1`): `02 Komponen Master & Tokens Specimen` (`4:2`) | `PrototypeBanner` (`4:4`), `KotakInformasi` (`4:6`), `Button/Primary` (`4:10`), `Button/Outline` (`4:12`), `Badge/*` (`4:14`–`4:20`), `OfficeCard` (`4:22`) | `resources/css/app.css` (`@theme`), `layouts/app.blade.php`, `<x-button>`, `<x-input>`, `<x-select>`, `<x-textarea>`, `<x-checkbox>`, `<x-alert>`, `<x-badge>`, `<x-office-card>`, `<x-stepper>`, `<x-breadcrumb>`, `<x-pagination>`, `<x-accordion>` |
+| **Prompt 4.2:** Service Pencarian & GuideResolver | `feat/services-inti` | - (Lapisan Layanan Backend) | - | `App\Services\OfficeSearch`, `App\Services\GuideResolver`, `App\Services\BusinessHours` |
+| **Prompt 4.3:** Direktori & Detail Kantor | `feat/direktori-kantor` | `Mobile — 02 Detail Kantor (390px)` (`6:23`), `OfficeCard` (`4:22`), & `#screen-direktori` / `#screen-detail` di `prototype/index.html` | `OfficeCard` (`4:22`), `Badge/Info` (`4:14`), `Badge/Success` (`4:16`), `Button/Primary` (`4:10`) | `App\Livewire\OfficeDirectory`, `resources/views/offices/show.blade.php` |
+| **Prompt 4.4:** Wizard Panduan Santunan | `feat/panduan-santunan` | `Desktop — 02 Hasil Wizard Panduan Santunan (1280px)` (`5:40`), `Mobile — 03 Wizard Hasil (390px)` (`6:38`) | `KotakInformasi` (`4:6`), `Badge/Warning` (`4:18`), `Button/Primary` (`4:10`) | `App\Livewire\BenefitGuideWizard`, stylesheet `@media print` |
+| **Prompt 4.5:** Beranda, Dasar Hukum, FAQ, Berita, Kanal Resmi, Kebijakan | `feat/halaman-informasi` | `Desktop — 01 Beranda (1280px)` (`5:4`), `Mobile — 01 Beranda (390px)` (`6:4`) | `PrototypeBanner` (`4:4`), `KotakInformasi` (`4:6`), `Button/Primary` (`4:10`), `Button/Outline` (`4:12`) | Rute `/`, `/dasar-hukum`, `/faq`, `/berita`, `/kanal-resmi`, `/privasi`, `/penafian` |
+| **Prompt 4.6:** SEO Dasar & Polishing Responsif | `style/polish-publik` | Seluruh frame Desktop (`3:2`) & Mobile (`3:3`) serta Catatan Aksesibilitas (`6:51`) | Semua komponen | Meta SEO, `robots.txt`, `sitemap.xml`, `docs/13-catatan-polishing.md` |
