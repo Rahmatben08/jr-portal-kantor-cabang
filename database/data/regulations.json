@@ -1,0 +1,74 @@
+[
+  {
+    "code": "UU-33-1964",
+    "title": "Undang-Undang Nomor 33 Tahun 1964 tentang Dana Pertanggungan Wajib Kecelakaan Penumpang",
+    "type": "uu",
+    "number": "33 Tahun 1964",
+    "year": 1964,
+    "source_url": "https://peraturan.bpk.go.id/Details/50849/uu-no-33-tahun-1964",
+    "effective_from": "1964-11-28",
+    "effective_to": null,
+    "status": "active",
+    "needs_verification": true
+  },
+  {
+    "code": "UU-34-1964",
+    "title": "Undang-Undang Nomor 34 Tahun 1964 tentang Dana Kecelakaan Lalu Lintas Jalan",
+    "type": "uu",
+    "number": "34 Tahun 1964",
+    "year": 1964,
+    "source_url": "https://peraturan.bpk.go.id/Details/50850/uu-no-34-tahun-1964",
+    "effective_from": "1964-11-28",
+    "effective_to": null,
+    "status": "active",
+    "needs_verification": true
+  },
+  {
+    "code": "PP-17-1965",
+    "title": "Peraturan Pemerintah Nomor 17 Tahun 1965 tentang Ketentuan-Ketentuan Pelaksanaan Dana Pertanggungan Wajib Kecelakaan Penumpang",
+    "type": "pp",
+    "number": "17 Tahun 1965",
+    "year": 1965,
+    "source_url": "https://peraturan.bpk.go.id/Details/51296/pp-no-17-tahun-1965",
+    "effective_from": "1965-04-06",
+    "effective_to": null,
+    "status": "active",
+    "needs_verification": true
+  },
+  {
+    "code": "PP-18-1965",
+    "title": "Peraturan Pemerintah Nomor 18 Tahun 1965 tentang Ketentuan-Ketentuan Pelaksanaan Dana Kecelakaan Lalu Lintas Jalan",
+    "type": "pp",
+    "number": "18 Tahun 1965",
+    "year": 1965,
+    "source_url": "https://peraturan.bpk.go.id/Details/51297/pp-no-18-tahun-1965",
+    "effective_from": "1965-04-06",
+    "effective_to": null,
+    "status": "active",
+    "needs_verification": true
+  },
+  {
+    "code": "PMK-15-2017",
+    "title": "Peraturan Menteri Keuangan Nomor 15/PMK.010/2017 tentang Besar Santunan dan Iuran Wajib Dana Pertanggungan Wajib Kecelakaan Penumpang Alat Angkutan Penumpang Umum di Darat, Sungai/Danau, Feri/Penyeberangan, Laut, dan Udara",
+    "type": "pmk",
+    "number": "15/PMK.010/2017",
+    "year": 2017,
+    "source_url": "https://jdih.kemenkeu.go.id/download/749aa018-9366-412f-9293-1b91eb0aafe1/15~PMK.010~2017Per.pdf",
+    "effective_from": "2017-06-01",
+    "effective_to": null,
+    "status": "active",
+    "needs_verification": true
+  },
+  {
+    "code": "PMK-16-2017",
+    "title": "Peraturan Menteri Keuangan Nomor 16/PMK.010/2017 tentang Besar Santunan dan Sumbangan Wajib Dana Kecelakaan Lalu Lintas Jalan",
+    "type": "pmk",
+    "number": "16/PMK.010/2017",
+    "year": 2017,
+    "source_url": "https://jdih.kemenkeu.go.id/download/b9bbf977-cfc8-4770-9ee7-76fa563eb6a0/16~PMK.010~2017Per.pdf",
+    "effective_from": "2017-06-01",
+    "effective_to": null,
+    "status": "active",
+    "needs_verification": true
+  }
+]

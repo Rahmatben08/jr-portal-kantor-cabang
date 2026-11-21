@@ -1,6 +1,7 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
     "name": "jr/portal-kantor-cabang",
+    "version": "1.0.0",
     "type": "project",
     "description": "Portal Informasi Profil Kantor Cabang dan Layanan Konsultasi Klaim Santunan (Prototipe Penelitian)",
     "keywords": ["laravel", "postgresql", "filament", "livewire"],

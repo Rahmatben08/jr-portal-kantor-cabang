@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
@@ -66,6 +67,8 @@ class CreateAdminCommand extends Command
             'name' => trim($name),
             'email' => mb_strtolower(trim($email)),
             'password' => Hash::make($plainPassword),
+            'role' => UserRole::SuperAdmin,
+            'is_active' => true,
         ]);
 
         $this->components->info(sprintf(

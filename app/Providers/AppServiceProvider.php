@@ -2,7 +2,14 @@
 
 namespace App\Providers;
 
+use App\Listeners\RecordUserLogin;
+use App\Models\Consultation;
+use App\Models\Office;
+use App\Observers\ConsultationObserver;
+use App\Observers\OfficeObserver;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -23,5 +30,12 @@ class AppServiceProvider extends ServiceProvider
         // Mencegah N+1 query dan pembuangan atribut diam-diam di lingkungan non-produksi
         Model::preventLazyLoading(! $this->app->isProduction());
         Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());
+
+        // Mendaftarkan Observers model bisnis
+        Office::observe(OfficeObserver::class);
+        Consultation::observe(ConsultationObserver::class);
+
+        // Mendaftarkan pencatatan audit saat login staf (AC-E1.1)
+        Event::listen(Login::class, RecordUserLogin::class);
     }
 }

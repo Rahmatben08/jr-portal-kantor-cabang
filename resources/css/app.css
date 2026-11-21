@@ -2,8 +2,63 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    /* Tipografi (Keputusan Final 20 Nov 2026: Public Sans Tunggal) */
+    --font-heading: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* Warna Semantik Latar & Permukaan */
+    --color-canvas: #F8FAFC;
+    --color-surface: #FFFFFF;
+    --color-surface-muted: #F1F5F9;
+
+    /* Warna Semantik Teks */
+    --color-ink: #0F172A;
+    --color-ink-secondary: #475569;
+    --color-ink-muted: #64748B;
+
+    /* Warna Identitas / Aksi Utama */
+    --color-brand-primary: #0B4F8A;
+    --color-brand-primary-hover: #083B66;
+    --color-brand-primary-soft: #E0F2FE;
+    --color-brand-accent: #0284C7;
+
+    /* Warna Garis Batas */
+    --color-border-subtle: #E2E8F0;
+    --color-border-default: #CBD5E1;
+    --color-border-strong: #64748B;
+
+    /* Warna Status Semantik (Lulus Kontras WCAG 2.2 AA) */
+    --color-info-bg: #EFF6FF;
+    --color-info-border: #3B82F6;
+    --color-info-ink: #1E3A8A;
+
+    --color-warning-bg: #FFFBEB;
+    --color-warning-border: #D97706;
+    --color-warning-ink: #78350F;
+
+    --color-danger-bg: #FEF2F2;
+    --color-danger-border: #DC2626;
+    --color-danger-ink: #991B1B;
+
+    --color-success-bg: #F0FDF4;
+    --color-success-border: #16A34A;
+    --color-success-ink: #14532D;
+
+    /* Radius & Bayangan */
+    --radius-control: 0.5rem;
+    --radius-card: 0.75rem;
+    --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.05);
+}
+
+/* Dukungan Aksesibilitas: Gerakan Terkurangi (WCAG 2.2) */
+@media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

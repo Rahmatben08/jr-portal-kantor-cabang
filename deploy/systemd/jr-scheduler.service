@@ -1,0 +1,18 @@
+# Systemd Service Unit: Job Scheduler Laravel
+# Lokasi file di server: /etc/systemd/system/jr-scheduler.service
+
+[Unit]
+Description=Scheduler Terjadwal Laravel Portal PT Jasa Raharja (Persero)
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+User=jr-portal
+Group=www-data
+WorkingDirectory=/var/www/jr-portal
+ExecStart=/usr/bin/php /var/www/jr-portal/artisan schedule:run
+
+# Pembatasan Keamanan
+ProtectSystem=full
+ProtectHome=true
+NoNewPrivileges=true

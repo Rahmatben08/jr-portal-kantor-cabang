@@ -1,0 +1,184 @@
+<?php
+
+use App\Models\Office;
+use App\Models\Post;
+use Database\Seeders\BenefitRuleSeeder;
+use Database\Seeders\ClaimRuleSeeder;
+use Database\Seeders\ClaimScenarioSeeder;
+use Database\Seeders\DocumentSeeder;
+use Database\Seeders\FaqSeeder;
+use Database\Seeders\PostSeeder;
+use Database\Seeders\RegulationSeeder;
+use Database\Seeders\ScenarioMatrixSeeder;
+use Database\Seeders\SettingSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->seed([
+        RegulationSeeder::class,
+        BenefitRuleSeeder::class,
+        ClaimRuleSeeder::class,
+        ClaimScenarioSeeder::class,
+        DocumentSeeder::class,
+        ScenarioMatrixSeeder::class,
+        FaqSeeder::class,
+        SettingSeeder::class,
+        PostSeeder::class,
+    ]);
+
+    // Buat kantor uji
+    Office::query()->create([
+        'name' => 'Kantor Cabang Sumatera Selatan',
+        'slug' => 'kantor-cabang-sumatera-selatan',
+        'type' => 'branch',
+        'address' => 'Jl. Kapten A. Rivai No. 18, Palembang (contoh)',
+        'city' => 'Kota Palembang',
+        'province' => 'Sumatera Selatan',
+        'postal_code' => '30129',
+        'phone' => '(0711) 311342 (contoh)',
+        'latitude' => -2.978120,
+        'longitude' => 104.756380,
+        'hours_source' => 'official',
+        'is_active' => true,
+    ]);
+
+    Office::query()->create([
+        'name' => 'Kantor Perwakilan Nonaktif',
+        'slug' => 'kantor-perwakilan-nonaktif',
+        'type' => 'service_post',
+        'address' => 'Jl. Nonaktif No. 1 (contoh)',
+        'city' => 'Kota Palembang',
+        'province' => 'Sumatera Selatan',
+        'hours_source' => 'unknown',
+        'is_active' => false,
+    ]);
+});
+
+test('beranda publik dapat diakses dan menampilkan konten esensial', function () {
+    $response = $this->get('/');
+
+    $response->assertStatus(200);
+    $response->assertSee('Informasi Kantor Cabang');
+    $response->assertSee('Layanan Informasi Mandiri');
+    $response->assertSee('Direktori Kantor Cabang');
+    $response->assertSee('Panduan Hak Santunan');
+});
+
+test('direktori kantor dapat diakses dan komponen livewire berfungsi', function () {
+    $response = $this->get('/kantor');
+    $response->assertStatus(200);
+    $response->assertSee('Direktori Kantor Cabang');
+
+    Livewire::test(\App\Livewire\OfficeDirectory::class)
+        ->assertSee('Kantor Cabang Sumatera Selatan')
+        ->set('keyword', 'Rivai')
+        ->assertSee('Kantor Cabang Sumatera Selatan')
+        ->set('keyword', 'TidakAdaDiManaMana')
+        ->assertSee('Tidak ada kantor yang cocok dengan kriteria');
+});
+
+test('detail kantor aktif dapat dibuka dan kantor nonaktif mengembalikan 404', function () {
+    $response = $this->get('/kantor/kantor-cabang-sumatera-selatan');
+    $response->assertStatus(200);
+    $response->assertSee('Kantor Cabang Sumatera Selatan');
+    $response->assertSee('Alamat');
+    $response->assertSee('Kontak Resmi');
+
+    // Kantor nonaktif harus 404
+    $responseInactive = $this->get('/kantor/kantor-perwakilan-nonaktif');
+    $responseInactive->assertStatus(404);
+
+    // Slug tidak ada harus 404
+    $responseNotFound = $this->get('/kantor/slug-yang-pasti-tidak-ada');
+    $responseNotFound->assertStatus(404);
+});
+
+test('panduan wizard santunan dapat diakses dan berganti langkah', function () {
+    $response = $this->get('/panduan-santunan');
+    $response->assertStatus(200);
+    $response->assertSee('Panduan Hak Santunan');
+    $response->assertSee('Dokumen Persyaratan');
+
+    Livewire::test(\App\Livewire\ClaimGuideWizard::class)
+        ->assertSee('Pilih Kondisi Korban Akibat Kecelakaan')
+        ->call('selectScenario', 'luka')
+        ->assertSee('Pilih Jenis Kejadian Kecelakaan')
+        ->call('selectCoverage', 'road_traffic')
+        ->assertSee('Hasil Simulasi Panduan Santunan');
+});
+
+test('halaman dasar hukum, faq, berita, kanal resmi, privasi, dan penafian dapat diakses', function () {
+    // 1. Dasar Hukum
+    $resRegulations = $this->get('/dasar-hukum');
+    $resRegulations->assertStatus(200);
+    $resRegulations->assertSee('Dasar Hukum');
+    $resRegulations->assertSee('Besaran Santunan Resmi');
+
+    // 2. FAQ
+    $resFaq = $this->get('/faq');
+    $resFaq->assertStatus(200);
+    $resFaq->assertSee('Tanya Jawab Layanan');
+
+    // 3. Berita
+    $resNews = $this->get('/berita');
+    $resNews->assertStatus(200);
+    $resNews->assertSee('Berita');
+    $resNews->assertSee('Himbauan Keselamatan');
+
+    $post = Post::query()->first();
+    expect($post)->not->toBeNull();
+
+    $resNewsDetail = $this->get('/berita/' . $post->slug);
+    $resNewsDetail->assertStatus(200);
+    $resNewsDetail->assertSee($post->title);
+
+    // 4. Kanal Resmi
+    $resChannels = $this->get('/kanal-resmi');
+    $resChannels->assertStatus(200);
+    $resChannels->assertSee('Direktori Kanal Resmi Jasa Raharja');
+
+    // 5. Privasi
+    $resPrivacy = $this->get('/privasi');
+    $resPrivacy->assertStatus(200);
+    $resPrivacy->assertSee('Kebijakan Privasi');
+    $resPrivacy->assertSee('UU PDP');
+    $resPrivacy->assertSee('Nomor 27 Tahun 2022');
+
+    // 6. Penafian
+    $resDisclaimer = $this->get('/penafian');
+    $resDisclaimer->assertStatus(200);
+    $resDisclaimer->assertSee('Penafian Akademik');
+    $resDisclaimer->assertSee('Ghali Rahmat Ben Bela');
+    $resDisclaimer->assertSee('062440833380');
+    $resDisclaimer->assertSee('Politeknik Negeri Sriwijaya');
+});
+
+test('robots txt dan sitemap xml merespons dengan benar sesuai sakelar indeks', function () {
+    // Default APP_ALLOW_INDEXING=false
+    config(['app.allow_indexing' => false]);
+
+    $resRobots = $this->get('/robots.txt');
+    $resRobots->assertStatus(200);
+    $resRobots->assertHeader('Content-Type', 'text/plain; charset=UTF-8');
+    $resRobots->assertSee('Disallow: /');
+
+    $resSitemap = $this->get('/sitemap.xml');
+    $resSitemap->assertStatus(200);
+    $resSitemap->assertHeader('Content-Type', 'application/xml');
+    $resSitemap->assertSee('<urlset', false);
+    $resSitemap->assertSee(url('/'));
+    $resSitemap->assertSee(route('public.offices'));
+    $resSitemap->assertSee('kantor-cabang-sumatera-selatan');
+
+    // Saat APP_ALLOW_INDEXING=true
+    config(['app.allow_indexing' => true]);
+
+    $resRobotsTrue = $this->get('/robots.txt');
+    $resRobotsTrue->assertStatus(200);
+    $resRobotsTrue->assertSee('Allow: /');
+    $resRobotsTrue->assertSee('Disallow: /admin');
+    $resRobotsTrue->assertSee('Sitemap: ' . url('/sitemap.xml'));
+});

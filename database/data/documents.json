@@ -1,0 +1,90 @@
+[
+  {
+    "code": "LP_POLISI",
+    "name": "Laporan Polisi (LP) Kecelakaan Lalu Lintas",
+    "description": "Laporan kejadian kecelakaan lalu lintas dari Satlantas Polres setempat atau instansi berwenang terkait kronologi kejadian.",
+    "is_original_required": false,
+    "is_conditional": false,
+    "condition_note": null
+  },
+  {
+    "code": "KTP_KORBAN",
+    "name": "Salinan Tanda Pengenal / e-KTP Korban",
+    "description": "Salinan identitas diri sah korban kecelakaan (e-KTP / Kartu Identitas Anak / Paspor).",
+    "is_original_required": false,
+    "is_conditional": false,
+    "condition_note": null
+  },
+  {
+    "code": "KWITANSI_RS",
+    "name": "Kwitansi Asli Biaya Perawatan & Resume Medis",
+    "description": "Kwitansi asli dari rumah sakit/faskes yang merawat, perincian obat, dan resume medis yang ditandatangani dokter.",
+    "is_original_required": true,
+    "is_conditional": false,
+    "condition_note": null
+  },
+  {
+    "code": "SURAT_CACAT",
+    "name": "Surat Keterangan Cacat Tetap dari Dokter",
+    "description": "Surat keterangan resmi dari dokter spesialis atau dokter rumah sakit yang menerangkan tingkat kehilangan fungsi organ.",
+    "is_original_required": true,
+    "is_conditional": false,
+    "condition_note": null
+  },
+  {
+    "code": "SURAT_KEMATIAN",
+    "name": "Surat Kematian dari RS / Kelurahan",
+    "description": "Surat keterangan kematian dari rumah sakit yang merawat atau akta kematian dari instansi kependudukan/kelurahan.",
+    "is_original_required": false,
+    "is_conditional": false,
+    "condition_note": null
+  },
+  {
+    "code": "KK_AHLI_WARIS",
+    "name": "Kartu Keluarga (KK) & Surat Keterangan Ahli Waris",
+    "description": "Kartu keluarga korban dan surat keterangan penetapan ahli waris sah yang diterbitkan oleh pejabat berwenang (kelurahan/desa).",
+    "is_original_required": false,
+    "is_conditional": false,
+    "condition_note": null
+  },
+  {
+    "code": "KTP_AHLI_WARIS",
+    "name": "Salinan e-KTP Ahli Waris",
+    "description": "Salinan identitas diri sah (e-KTP) dari ahli waris yang berhak menerima santunan.",
+    "is_original_required": false,
+    "is_conditional": false,
+    "condition_note": null
+  },
+  {
+    "code": "BUKU_NIKAH",
+    "name": "Buku Nikah / Akta Perkawinan Sah",
+    "description": "Salinan buku nikah atau akta perkawinan sah bila pemohon ahli waris adalah suami atau istri sah dari korban.",
+    "is_original_required": false,
+    "is_conditional": true,
+    "condition_note": "Dibutuhkan jika pihak ahli waris yang mengajukan adalah suami atau istri sah dari korban."
+  },
+  {
+    "code": "AKTA_KELAHIRAN",
+    "name": "Akta Kelahiran Korban",
+    "description": "Salinan akta kelahiran korban bila korban belum menikah dan santunan diajukan oleh orang tua kandung.",
+    "is_original_required": false,
+    "is_conditional": true,
+    "condition_note": "Dibutuhkan jika korban berstatus belum kawin dan ahli waris adalah orang tua kandung."
+  },
+  {
+    "code": "SURAT_KUBUR",
+    "name": "Kuitansi Penguburan & Surat Keterangan Tidak Ada Ahli Waris",
+    "description": "Kuitansi asli biaya penguburan serta surat keterangan resmi dari kelurahan/desa yang menyatakan korban tidak mempunyai ahli waris.",
+    "is_original_required": true,
+    "is_conditional": false,
+    "condition_note": null
+  },
+  {
+    "code": "TIKET_ANGKUTAN",
+    "name": "Tiket / Tiket Elektronik Penumpang Sah",
+    "description": "Tiket penumpang sah atau bukti sah perjalanan angkutan umum (darat, laut, penyeberangan, atau udara).",
+    "is_original_required": false,
+    "is_conditional": true,
+    "condition_note": "Khusus kecelakaan angkutan umum (UU 33/1964) sebagai bukti keabsahan penumpang."
+  }
+]

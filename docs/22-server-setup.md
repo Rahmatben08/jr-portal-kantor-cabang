@@ -1,0 +1,205 @@
+# Runbook Penyiapan Server Produksi & Konfigurasi Nginx/Systemd (BL-8.1)
+
+- **Judul Proyek:** Portal Informasi Profil Kantor Cabang dan Layanan Konsultasi Klaim Santunan PT Jasa Raharja (Persero)
+- **Penyusun:** Ghali Rahmat Ben Bela (NIM: 062440833380)
+- **Kelas:** 5MIO, Program Studi D-IV Manajemen Informatika, Politeknik Negeri Sriwijaya
+- **Tahun:** 2026
+- **Sistem Operasi Target:** Ubuntu 24.04 LTS (Noble Numbat) / Ubuntu 22.04 LTS (Jammy Jellyfish)
+- **Dasar Kebutuhan:** `NFR-3` (Keamanan Infrastruktur), `NFR-5` (Keandalan Operasional & Pemeliharaan)
+
+---
+
+## 1. Ikhtisar Arsitektur Server
+
+Arsitektur produksi dirancang untuk berjalan di atas satu server virtual privat (VPS) atau Dedicated Server dengan prinsip isolasi proses dan hak akses minimal:
+
+```
+[Pengunjung Publik / Staf Petugas]
+              │
+              ▼ HTTPS (Port 443)
+[Firewall UFW (Hanya Port 22, 80, 443)]
+              │
+              ▼
+[Web Server Nginx (Reverse Proxy & Static Cache)]
+              │
+              ▼ Unix Socket (/var/run/php/php8.2-fpm-jr-portal.sock)
+[PHP 8.2-FPM (Pool Khusus Pengguna 'jr-portal')]
+              │
+              ▼ Localhost Socket (Port 5432)
+[Basis Data PostgreSQL (Database: jr_portal)]
+              ▲
+              │
+[Systemd Units: jr-queue-worker.service & jr-scheduler.timer]
+```
+
+---
+
+## 2. Langkah Demi Langkah Penyiapan Server (Runbook)
+
+### Langkah 1: Pembaruan Sistem & Pembuatan User Deployment Terisolasi
+
+```bash
+# 1. Update paket sistem
+sudo apt update && sudo apt upgrade -y
+
+# 2. Buat pengguna sistem terisolasi tanpa akses root (no sudo)
+sudo adduser --system --group --home /var/www/jr-portal jr-portal
+sudo usermod -aG www-data jr-portal
+```
+
+### Langkah 2: Pemasangan Paket Dependensi Dasar & PHP 8.2
+
+```bash
+# 1. Tambahkan repository PHP Ondrej Sury
+sudo apt install -y software-properties-common curl git unzip ufw
+sudo add-apt-repository ppa:ondrej/php -y
+sudo apt update
+
+# 2. Pasang PHP 8.2 dan ekstensi yang diwajibkan
+sudo apt install -y php8.2-fpm php8.2-cli php8.2-pgsql php8.2-mbstring \
+    php8.2-xml php8.2-curl php8.2-zip php8.2-bcmath php8.2-intl \
+    php8.2-gd php8.2-opcache
+
+# 3. Pasang Composer
+curl -sS https://getcomposer.org/installer | sudo php -- --install-dir=/usr/local/bin --filename=composer
+
+# 4. Pasang Node.js LTS (v20+) untuk build aset Vite
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt install -y nodejs
+```
+
+### Langkah 3: Pemasangan & Pengamanan PostgreSQL 16/17/18
+
+```bash
+# 1. Pasang PostgreSQL
+sudo apt install -y postgresql postgresql-contrib
+
+# 2. Buat database produksi dan user khusus (Ganti PASSWORD_AMAN_ANDA)
+sudo -u postgres psql -c "CREATE USER jr_user WITH PASSWORD 'PASSWORD_AMAN_ANDA';"
+sudo -u postgres psql -c "CREATE DATABASE jr_portal OWNER jr_user;"
+sudo -u postgres psql -d jr_portal -c "CREATE EXTENSION IF NOT EXISTS pg_trgm;"
+sudo -u postgres psql -d jr_portal -c "CREATE EXTENSION IF NOT EXISTS unaccent;"
+
+# 3. Pastikan PostgreSQL hanya mendengarkan localhost (Port 5432 tertutup dari internet)
+# Periksa /etc/postgresql/*/main/postgresql.conf: listen_addresses = 'localhost'
+```
+
+### Langkah 4: Konfigurasi Firewall UFW
+
+```bash
+# 1. Buka hanya port yang esensial
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow 22/tcp    # SSH
+sudo ufw allow 80/tcp    # HTTP (Let's Encrypt renewal)
+sudo ufw allow 443/tcp   # HTTPS
+sudo ufw enable
+```
+
+### Langkah 5: Deployment Kode Sumber Aplikasi
+
+```bash
+# 1. Clone repository ke direktori target
+sudo git clone https://github.com/ghalirhb/jr-portal-kantor-cabang.git /var/www/jr-portal
+
+# 2. Set kepemilikan direktori
+sudo chown -R jr-portal:www-data /var/www/jr-portal
+sudo chmod -R 775 /var/www/jr-portal/storage /var/www/jr-portal/bootstrap/cache
+
+# 3. Salin file konfigurasi lingkungan (.env)
+cd /var/www/jr-portal
+sudo -u jr-portal cp .env.example .env
+
+# 4. Konfigurasi .env (diisi manual oleh administrator server):
+# APP_ENV=production
+# APP_DEBUG=false
+# APP_URL=https://portal-cabang.jasaraharja.co.id
+# DB_CONNECTION=pgsql
+# DB_HOST=127.0.0.1
+# DB_PORT=5432
+# DB_DATABASE=jr_portal
+# DB_USERNAME=jr_user
+# DB_PASSWORD=PASSWORD_AMAN_ANDA
+
+# 5. Pasang dependensi dan kompilasi aset frontend
+sudo -u jr-portal composer install --no-dev --optimize-autoloader
+sudo -u jr-portal php artisan key:generate
+sudo -u jr-portal npm ci
+sudo -u jr-portal npm run build
+
+# 6. Migrasi basis data dan seeder awal
+sudo -u jr-portal php artisan migrate --force
+sudo -u jr-portal php artisan db:seed --force
+
+# 7. Buat akun super admin perdana dengan password kuat
+sudo -u jr-portal php artisan admin:create "Super Administrator Pusat" superadmin@jasaraharja.co.id "KATA_SANDI_KUAT_12_KARAKTER"
+
+# 8. Optimasi cache produksi Laravel
+sudo -u jr-portal php artisan config:cache
+sudo -u jr-portal php artisan route:cache
+sudo -u jr-portal php artisan view:cache
+sudo -u jr-portal php artisan storage:link
+```
+
+### Langkah 6: Konfigurasi PHP-FPM Pool Khusus
+
+```bash
+# 1. Salin konfigurasi pool
+sudo cp /var/www/jr-portal/deploy/php-fpm-pool.conf /etc/php/8.2/fpm/pool.d/jr-portal.conf
+
+# 2. Restart layanan PHP-FPM
+sudo systemctl restart php8.2-fpm
+```
+
+### Langkah 7: Konfigurasi Web Server Nginx & Pemasangan SSL Certbot
+
+```bash
+# 1. Pasang Nginx dan Certbot
+sudo apt install -y nginx certbot python3-certbot-nginx
+
+# 2. Salin template konfigurasi Nginx
+sudo cp /var/www/jr-portal/deploy/nginx.conf /etc/nginx/sites-available/jr-portal.conf
+sudo ln -s /etc/nginx/sites-available/jr-portal.conf /etc/nginx/sites-enabled/
+sudo rm -f /etc/nginx/sites-enabled/default
+
+# 3. Terbitkan sertifikat Let's Encrypt otomatis
+sudo certbot --nginx -d portal-cabang.jasaraharja.co.id
+
+# 4. Uji konfigurasi sintaks dan reload Nginx
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+### Langkah 8: Konfigurasi Daemon Systemd untuk Antrean & Penjadwalan
+
+```bash
+# 1. Salin file service dan timer
+sudo cp /var/www/jr-portal/deploy/systemd/jr-queue-worker.service /etc/systemd/system/
+sudo cp /var/www/jr-portal/deploy/systemd/jr-scheduler.service /etc/systemd/system/
+sudo cp /var/www/jr-portal/deploy/systemd/jr-scheduler.timer /etc/systemd/system/
+
+# 2. Reload systemd dan aktifkan daemon
+sudo systemctl daemon-reload
+
+# 3. Aktifkan queue worker
+sudo systemctl enable --now jr-queue-worker.service
+
+# 4. Aktifkan scheduler timer
+sudo systemctl enable --now jr-scheduler.timer
+
+# 5. Periksa status layanan
+sudo systemctl status jr-queue-worker.service
+sudo systemctl status jr-scheduler.timer
+```
+
+---
+
+## 3. Pemeliharaan Rutin & Perintah Cepat (*Quick Operations*)
+
+| Tindakan Operasional | Perintah Bash di Server |
+| :--- | :--- |
+| **Lihat Log Antrean Worker** | `sudo journalctl -u jr-queue-worker.service -f` |
+| **Restart Queue Worker Pasca Update** | `sudo systemctl restart jr-queue-worker.service` atau `php artisan queue:restart` |
+| **Periksa Eksekusi Scheduler** | `sudo systemctl list-timers | grep jr-scheduler` |
+| **Bersihkan Cache Aplikasi** | `sudo -u jr-portal php artisan optimize:clear && sudo -u jr-portal php artisan optimize` |
+| **Cek Kesehatan Sistem** | `curl -i http://localhost/up` |

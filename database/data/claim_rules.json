@@ -1,0 +1,35 @@
+[
+  {
+    "code": "EXPIRATION_LIMIT_ROAD",
+    "title": "Batas Waktu Kedaluwarsa Pengajuan Santunan Lalu Lintas Jalan",
+    "value_number": 6,
+    "value_unit": "month",
+    "description": "Hak santunan menjadi kedaluwarsa jika permohonan tidak diajukan dalam jangka waktu 6 (enam) bulan setelah terjadinya kecelakaan lalu lintas jalan.",
+    "regulation_code": "PP-18-1965",
+    "article_ref": "Pasal 10",
+    "effective_from": "1965-04-06",
+    "needs_verification": true
+  },
+  {
+    "code": "EXPIRATION_LIMIT_PUB",
+    "title": "Batas Waktu Kedaluwarsa Pengajuan Santunan Penumpang Angkutan Umum",
+    "value_number": 6,
+    "value_unit": "month",
+    "description": "Hak santunan menjadi kedaluwarsa jika permohonan tidak diajukan dalam jangka waktu 6 (enam) bulan setelah terjadinya kecelakaan angkutan umum.",
+    "regulation_code": "PP-17-1965",
+    "article_ref": "Pasal 10",
+    "effective_from": "1965-04-06",
+    "needs_verification": true
+  },
+  {
+    "code": "CLAIM_SUBMISSION_EXPIRY",
+    "title": "Batas Waktu Penagihan Setelah Persetujuan",
+    "value_number": 3,
+    "value_unit": "month",
+    "description": "Permintaan pembayaran yang telah disetujui gugur jika tidak ditagih dalam waktu 3 (tiga) bulan setelah tanggal persetujuan.",
+    "regulation_code": "PP-18-1965",
+    "article_ref": "Pasal 10 ayat (2)",
+    "effective_from": "1965-04-06",
+    "needs_verification": true
+  }
+]

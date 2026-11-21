@@ -10,11 +10,21 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Menjalankan seeder awal aplikasi.
+     * Menjalankan seeder awal aplikasi secara idempoten.
      * Sesuai aturan proyek, tidak ada pembuatan akun dengan kata sandi bawaan di seeder.
      */
     public function run(): void
     {
-        // Seeder data hukum, FAQ, dan pengaturan akan dipanggil di Tahap 3.
+        $this->call([
+            RegulationSeeder::class,
+            BenefitRuleSeeder::class,
+            ClaimRuleSeeder::class,
+            ClaimScenarioSeeder::class,
+            DocumentSeeder::class,
+            ScenarioMatrixSeeder::class,
+            FaqSeeder::class,
+            SettingSeeder::class,
+            PostSeeder::class,
+        ]);
     }
 }

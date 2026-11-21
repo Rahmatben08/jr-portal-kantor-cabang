@@ -2,6 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Widgets\StatsOverviewWidget;
+use App\Filament\Widgets\TopicChartWidget;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -28,8 +31,21 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->profile()
+            ->multiFactorAuthentication([
+                AppAuthentication::make(),
+            ])
+            ->brandName('Portal Kantor Cabang — Panel Petugas')
+            ->brandLogo(asset('images/jasa-raharja-logo.png'))
+            ->brandLogoHeight('2.5rem')
+            ->favicon(asset('images/jasa-raharja-logo.png'))
+            ->font('Public Sans')
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::hex('#0B4F8A'),
+                'info' => Color::hex('#3B82F6'),
+                'warning' => Color::hex('#D97706'),
+                'danger' => Color::hex('#DC2626'),
+                'success' => Color::hex('#16A34A'),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -38,8 +54,8 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
-                AccountWidget::class,
-                FilamentInfoWidget::class,
+                StatsOverviewWidget::class,
+                TopicChartWidget::class,
             ])
             ->middleware([
                 EncryptCookies::class,

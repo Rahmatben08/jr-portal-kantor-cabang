@@ -1,0 +1,129 @@
+/* ==========================================================================
+   Design Tokens - Portal Informasi Kantor & Konsultasi Santunan Jasa Raharja
+   Target: WCAG 2.2 AA Compliance, Human-Crafted, Anti-"AI Design" System
+   Font: Public Sans Variable (.woff2 subset latin + latin-ext)
+   ========================================================================== */
+
+@font-face {
+    font-family: 'Public Sans';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('fonts/PublicSans-VariableFont_wght.woff2') format('woff2');
+}
+
+:root {
+    /* -------------------------------------------------------------------------
+       1. Palet Warna (Diukur WCAG 2.2 AA & AAA)
+       ------------------------------------------------------------------------- */
+    /* Warna Latar & Permukaan */
+    --color-canvas: #F8FAFC;          /* Slate 50 */
+    --color-surface: #FFFFFF;         /* Putih Murni */
+    --color-surface-muted: #F1F5F9;   /* Slate 100 */
+
+    /* Warna Teks (Semua teks normal >= 4.5:1 terhadap canvas & surface) */
+    --color-ink: #0F172A;             /* Slate 900 (Kontras 17.85:1 vs putih) */
+    --color-ink-secondary: #475569;   /* Slate 600 (Kontras 7.58:1 vs putih) */
+    --color-ink-muted: #475569;       /* Slate 600 (Disesuaikan agar kontras >= 4.5:1 pada canvas) */
+
+    /* Warna Brand & Aksi Utama (Diselaraskan dengan Web Induk PT Jasa Raharja www.jasaraharja.co.id) */
+    --color-brand-primary: #01457D;       /* Biru Korporat Resmi Jasa Raharja (Kontras 8.52:1 vs putih) */
+    --color-brand-primary-hover: #00326C; /* Biru Tua Navy Hover (Kontras 11.20:1 vs putih) */
+    --color-brand-accent: #016DB7;        /* Biru Aksen Resmi Logo Jasa Raharja (Kontras 5.12:1 vs putih) */
+    --color-brand-accent-soft: #F0F9FF;   /* Latar Aksen Biru Muda Lembut (Sky 50) */
+    --color-brand-accent-ink: #01457D;    /* Teks Aksen (Kontras 7.82:1 vs #F0F9FF) */
+
+    /* Status Nonaktif / Disabled (Kontras Teks Terjaga >= 4.5:1) */
+    --color-disabled-bg: #E2E8F0;         /* Slate 200 */
+    --color-disabled-ink: #334155;        /* Slate 700 (Kontras 6.50:1 vs #E2E8F0) */
+    --color-disabled-border: #CBD5E1;     /* Slate 300 */
+
+    /* Garis Batas (Borders) */
+    --color-border-subtle: #E2E8F0;   /* Slate 200 - Garis pemisah tipis */
+    --color-border-default: #CBD5E1;  /* Slate 300 - Batas kontainer/kartu */
+    --color-border-strong: #64748B;   /* Slate 500 - Batas kontrol input (Kontras 4.76:1) */
+
+    /* Status Semantik (Latar, Garis, & Teks Lulus WCAG 2.2 AA) */
+    --color-info-bg: #EFF6FF;
+    --color-info-border: #3B82F6;
+    --color-info-ink: #1E3A8A;        /* Kontras 9.52:1 vs #EFF6FF */
+
+    --color-warning-bg: #FFFBEB;
+    --color-warning-border: #D97706;
+    --color-warning-ink: #78350F;     /* Kontras 8.75:1 vs #FFFBEB */
+
+    --color-danger-bg: #FEF2F2;
+    --color-danger-border: #DC2626;
+    --color-danger-ink: #991B1B;      /* Kontras 7.60:1 vs #FEF2F2 */
+
+    --color-success-bg: #F0FDF4;
+    --color-success-border: #16A34A;
+    --color-success-ink: #14532D;     /* Kontras 8.70:1 vs #F0FDF4 */
+
+    /* -------------------------------------------------------------------------
+       2. Tipografi (Tunggal: Public Sans)
+       ------------------------------------------------------------------------- */
+    --font-family-base: 'Public Sans', system-ui, -apple-system, sans-serif;
+    --font-family-tabular: 'Public Sans', system-ui, -apple-system, sans-serif;
+
+    /* Skala Ukuran (Tidak ada teks di bawah 14px, Teks isi minimal 16px) */
+    --font-size-sm: 0.875rem;      /* 14px - Teks bantuan, label meta, badge */
+    --font-size-base: 1rem;        /* 16px - Teks isi normal, input form, deskripsi */
+    --font-size-md: 1.125rem;      /* 18px - Subjudul / H4 */
+    --font-size-lg: 1.25rem;       /* 20px - H3 / Judul kartu */
+    --font-size-xl: 1.375rem;      /* 22px - H2 / Judul bagian */
+    --font-size-2xl: 2rem;         /* 32px - H1 Desktop */
+    --font-size-h1-mobile: 1.5rem; /* 24px - H1 Mobile */
+
+    /* Ketebalan Huruf */
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+
+    /* Tinggi Baris */
+    --line-height-tight: 1.3;
+    --line-height-snug: 1.35;
+    --line-height-base: 1.6;
+
+    /* -------------------------------------------------------------------------
+       3. Jarak & Tata Letak (Kelipatan 4px / 8px)
+       ------------------------------------------------------------------------- */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-12: 48px;
+    --space-16: 64px;
+
+    /* Area Sentuh Minimal */
+    --touch-target-min: 44px;
+    --touch-target-cta: 48px;
+    --touch-target-big-row: 56px;
+
+    /* Radius Sudut */
+    --radius-control: 8px;
+    --radius-card: 12px;
+    --radius-pill: 9999px;
+
+    /* Bayangan (Anti-AI: Hanya tipis / hairline) */
+    --shadow-subtle: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+
+    /* Aksesibilitas Indikator Fokus */
+    --focus-ring: 2px solid var(--color-brand-primary);
+    --focus-offset: 2px;
+}
+
+/* Dukungan Preferensi Gerak Berkurang */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

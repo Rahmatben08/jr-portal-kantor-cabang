@@ -1,0 +1,13 @@
+# Systemd Timer Unit: Pemicu Scheduler Tiap Menit (Pengganti Crontab)
+# Lokasi file di server: /etc/systemd/system/jr-scheduler.timer
+
+[Unit]
+Description=Jalankan Laravel Scheduler Setiap Menit
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+Persistent=true
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

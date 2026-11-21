@@ -1,0 +1,24 @@
+# Systemd Service Unit: Antrean Worker Laravel (Queue Worker)
+# Lokasi file di server: /etc/systemd/system/jr-queue-worker.service
+
+[Unit]
+Description=Antrean Worker Laravel Portal PT Jasa Raharja (Persero)
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=jr-portal
+Group=www-data
+WorkingDirectory=/var/www/jr-portal
+ExecStart=/usr/bin/php /var/www/jr-portal/artisan queue:work --sleep=3 --tries=3 --max-time=3600 --timeout=90
+Restart=always
+RestartSec=5s
+KillMode=process
+
+# Pembatasan Keamanan Lingkungan Proses
+ProtectSystem=full
+ProtectHome=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

@@ -54,6 +54,8 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'allow_indexing' => (bool) env('APP_ALLOW_INDEXING', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

@@ -1,0 +1,72 @@
+[
+  {
+    "category": "umum",
+    "question": "Apa itu PT Jasa Raharja dan apa peran utamanya?",
+    "answer": "PT Jasa Raharja adalah Badan Usaha Milik Negara (BUMN) yang ditugaskan oleh Pemerintah Republik Indonesia untuk menyelenggarakan Program Perlindungan Dasar Kecelakaan Penumpang Umum berdasarkan Undang-Undang Nomor 33 Tahun 1964 dan Program Perlindungan Dasar Kecelakaan Lalu Lintas Jalan berdasarkan Undang-Undang Nomor 34 Tahun 1964.",
+    "sort": 1,
+    "is_published": true
+  },
+  {
+    "category": "umum",
+    "question": "Apakah portal ini merupakan situs resmi operasional PT Jasa Raharja?",
+    "answer": "Bukan. Portal ini merupakan prototipe aplikasi akademik yang dikembangkan sebagai bagian dari penelitian Tugas Akhir Program Studi D-IV Manajemen Informatika Politeknik Negeri Sriwijaya tahun 2026. Portal ini bersifat informatif dan konsultatif non-transaksional.",
+    "sort": 2,
+    "is_published": true
+  },
+  {
+    "category": "santunan",
+    "question": "Berapa besar santunan meninggal dunia akibat kecelakaan lalu lintas?",
+    "answer": "Berdasarkan Peraturan Menteri Keuangan Nomor 15/PMK.010/2017 dan Nomor 16/PMK.010/2017 Pasal 3, santunan meninggal dunia untuk korban kecelakaan lalu lintas jalan maupun penumpang angkutan umum darat, laut, dan udara adalah sebesar Rp50.000.000 (lima puluh juta rupiah), yang diserahkan kepada ahli waris yang sah.",
+    "sort": 1,
+    "is_published": true
+  },
+  {
+    "category": "santunan",
+    "question": "Apakah kecelakaan tunggal kendaraan pribadi dijamin oleh Jasa Raharja?",
+    "answer": "Sesuai ketentuan Undang-Undang Nomor 34 Tahun 1964 Pasal 4 ayat (1), kecelakaan tunggal (kecelakaan yang melibatkan satu kendaraan bermotor tanpa melibatkan pihak ketiga atau kendaraan lain) tidak dijamin oleh Jasa Raharja. Korban kecelakaan tunggal kendaraan pribadi dapat memanfaatkan jaminan dari BPJS Kesehatan atau asuransi kesehatan mandiri.",
+    "sort": 2,
+    "is_published": true
+  },
+  {
+    "category": "santunan",
+    "question": "Bagaimana koordinasi manfaat antara Jasa Raharja dan BPJS Kesehatan untuk biaya perawatan luka?",
+    "answer": "Jasa Raharja bertindak sebagai penjamin pertama (first payer) hingga batas plafon biaya perawatan maksimal Rp20.000.000 (atau Rp25.000.000 untuk angkutan udara). Apabila biaya perawatan di rumah sakit melebihi batas plafon tersebut, sisa biaya dapat dialihkan ke BPJS Kesehatan sebagai penjamin kedua (secondary payer) sesuai ketentuan yang berlaku.",
+    "sort": 3,
+    "is_published": true
+  },
+  {
+    "category": "prosedur",
+    "question": "Apa langkah pertama yang harus dilakukan setelah terjadi kecelakaan?",
+    "answer": "Langkah pertama yang paling utama adalah segera melaporkan kejadian kecelakaan kepada unit Satuan Lalu Lintas (Satlantas) Polres setempat untuk diterbitkan Laporan Polisi (LP). Laporan Polisi merupakan dokumen wajib sebagai dasar verifikasi keabsahan kecelakaan oleh petugas Jasa Raharja.",
+    "sort": 1,
+    "is_published": true
+  },
+  {
+    "category": "prosedur",
+    "question": "Bagaimana cara penjaminan biaya rumah sakit korban kecelakaan?",
+    "answer": "PT Jasa Raharja telah terintegrasi dengan rumah sakit di seluruh Indonesia melalui sistem JR Care. Setelah Laporan Polisi terbit dan pihak rumah sakit mengonfirmasi keabsahan kasus ke Jasa Raharja, petugas akan menerbitkan Surat Jaminan (Guarantee Letter) sehingga keluarga korban tidak perlu membayar biaya perawatan hingga batas plafon yang ditentukan.",
+    "sort": 2,
+    "is_published": true
+  },
+  {
+    "category": "persyaratan",
+    "question": "Dokumen apa saja yang diperlukan untuk klaim korban luka-luka?",
+    "answer": "Dokumen utama yang diperlukan antara lain: (1) Laporan Polisi kejadian kecelakaan, (2) Salinan identitas korban (e-KTP/KIA), (3) Kwitansi asli biaya perawatan dan resume medis dari dokter yang merawat (bila tidak ditanggung langsung melalui penjaminan JR Care), dan (4) Tiket sah perjalanan bila merupakan kecelakaan angkutan umum.",
+    "sort": 1,
+    "is_published": true
+  },
+  {
+    "category": "persyaratan",
+    "question": "Siapakah ahli waris yang sah yang berhak menerima santunan meninggal dunia?",
+    "answer": "Sesuai urutan prioritas peraturan perundang-undangan: (1) Janda atau duda yang sah, (2) Anak-anak yang sah bila janda/duda tidak ada, dan (3) Orang tua kandung yang sah bila janda/duda maupun anak tidak ada. Jika korban sama sekali tidak memiliki ahli waris yang sah, hanya diberikan penggantian biaya penguburan sebesar Rp4.000.000 kepada pihak penyelenggara makam.",
+    "sort": 2,
+    "is_published": true
+  },
+  {
+    "category": "batas_waktu",
+    "question": "Berapa lama batas waktu kedaluwarsa pengajuan santunan Jasa Raharja?",
+    "answer": "Sesuai Pasal 10 Peraturan Pemerintah Nomor 17/1965 dan Nomor 18/1965, batas waktu kedaluwarsa pengajuan hak santunan adalah 6 (enam) bulan terhitung sejak tanggal terjadinya kecelakaan. Apabila berkas klaim telah disetujui, hak pembayaran akan gugur jika tidak ditagih dalam waktu 3 (tiga) bulan setelah tanggal persetujuan.",
+    "sort": 1,
+    "is_published": true
+  }
+]

@@ -85,16 +85,28 @@
   - **Tombol:** `Salin Kode Tiket` | `Salin PIN` | `Buka Halaman Pelacakan Tiket`
 
 ### 2.6 Halaman Pelacakan Tiket (`/konsultasi/lacak`)
+- **Struktur Layar Terpisah (Desktop & Mobile):**
+  - **Layar Normal (`10`):** Formulir pelacakan standar untuk memasukkan Kode Tiket dan 6 Digit PIN Rahasia.
+  - **Layar Galat Validasi (`10b`):** Tampil ketika kombinasi Kode Tiket atau PIN tidak cocok di database, tanpa membocorkan bagian mana yang salah (*anti-enumerasi*).
+  - **Layar Terkunci Sistem (`10c`):** Tampil ketika sistem mendeteksi 5 kali percobaan gagal berturut-turut untuk melindungi kerahasiaan percakapan.
 - **Judul Halaman (`H1`):** `Lacak Status dan Balasan Konsultasi`
-- **Label Input:** `Kode Tiket` (`Contoh: KS-20261118-7QF4`) dan `PIN 6 Digit`
-- **Pesan Galat Kode atau PIN Salah (Wajib Identik Anti-Enumerasi):**
-  > `Kode tiket atau PIN yang Anda masukkan tidak sesuai. Mohon periksa kembali catatan Anda.`
-- **Pesan Saat Terkunci (Setelah 5 Kali Gagal):**
-  > `Terlalu banyak percobaan yang belum berhasil untuk kode tiket ini. Demi keamanan data, silakan coba kembali setelah 15 menit.`
+- **Label Input:** `Kode Tiket Konsultasi *` dan `PIN Rahasia (6 Digit Angka) *`
+- **Pesan Galat Kode atau PIN Belum Sesuai (Layar `10b` — Humanis & Anti-Enumerasi):**
+  > **Judul:** `Kode Tiket atau PIN Belum Sesuai`  
+  > **Isi Pesan:** `Kombinasi kode tiket atau PIN yang Anda masukkan belum cocok dengan catatan kami. Coba periksa kembali catatan yang Anda simpan saat mengirim tiket. Jika PIN hilang, Anda dapat membuat tiket baru atau menghubungi kantor cabang.`  
+  > **Tombol Aksi:** `Coba Lacak Lagi` & `Kembali ke Beranda`
+- **Pesan Saat Terkunci Sistem (Layar `10c` — Setelah 5 Kali Gagal):**
+  > **Judul:** `Pelacakan Dijeda Sementara Demi Keamanan`  
+  > **Isi Pesan:** `Sistem mendeteksi 5 kali percobaan kode tiket atau PIN yang tidak cocok. Untuk melindungi kerahasiaan percakapan dan data pribadi pemohon, akses pelacakan ditangguhkan selama 15 menit.`  
+  > **Penghitung Waktu:** `Waktu Tunggu Tersisa: 14 menit 52 detik`  
+  > **Langkah Bantuan:** `Butuh bantuan segera mengenai santunan? Hubungi petugas resmi melalui Contact Center atau kunjungi kantor cabang terdekat.`  
+  > **Tombol Aksi:** `Hubungi Contact Center 1500020` & `Kembali ke Beranda`
 - **Pesan Saat Tiket Sudah Ditutup (`closed`):**
   > `Tiket konsultasi ini telah selesai dan ditutup. Apabila Anda masih memiliki pertanyaan lanjutan, silakan buat tiket konsultasi baru dengan menyebutkan kode tiket ini sebagai rujukan.`
 - **Pesan Saat Tiket Sudah Dianonimkan (`anonymized_at IS NOT NULL`):**
   > `Data pribadi dan isi percakapan pada tiket ini telah dihapus secara permanen sesuai kebijakan masa simpan (retensi) perlindungan data pribadi.`
+- **Ketentuan Tanda Simulasi Riset:**
+  > Teks antarmuka, label form, dan placeholder bersih murni dari kata `(contoh)`. Penandaan simulasi diwadahi melalui tautan `Penafian Penelitian` pada footer dan satu catatan netral per layar riset.
 
 ---
 

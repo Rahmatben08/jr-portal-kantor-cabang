@@ -58,9 +58,9 @@ Palet warna berikut dirancang bernuansa biru korporat yang tenang (*trustworthy 
 
 ## 4. Tipografi
 
-Menggunakan maksimal **2 keluarga font** (di-host sendiri dalam format `.woff2` dengan `font-display: swap` dan dukungan penuh karakter Bahasa Indonesia):
-1. **Font Judul & Antarmuka:** `Plus Jakarta Sans` (Weights: `600 SemiBold`, `700 Bold`) — tegas, modern, dan memiliki keterbacaan angka yang sangat jelas.
-2. **Font Teks Isi & Formulir:** `Inter` (Weights: `400 Regular`, `500 Medium`, `600 SemiBold`) — nyaman dibaca pada layar HP berukuran kecil. *(Untuk kode tiket dan PIN 6 digit digunakan font monospace sistem `JetBrains Mono` / `ui-monospace` agar setiap digit terpisah jelas).*
+Sesuai Keputusan Final Revisi Audit (20 November 2026), sistem antarmuka menggunakan **1 keluarga font tunggal** yaitu **`Public Sans`** untuk seluruh teks judul, antarmuka, teks isi, dan formulir (di-host sendiri dalam format `.woff2` dengan `font-display: swap` dan dukungan penuh karakter Bahasa Indonesia):
+1. **Font Judul, Antarmuka, Teks Isi & Formulir:** `Public Sans` (Weights: `400 Regular`, `500 Medium`, `600 SemiBold`, `700 Bold`) — netral, tegas, sangat mudah dibaca pada berbagai ukuran layar ponsel dan desktop, serta mempermudah pemeliharaan aset web.
+*(Untuk kode tiket dan PIN 6 digit digunakan font monospace sistem `JetBrains Mono` / `ui-monospace` agar setiap digit terpisah jelas).*
 
 ### Skala Ukuran Tipografi (Mobile 390px vs Desktop 1280px)
 

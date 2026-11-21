@@ -1,0 +1,30 @@
+[
+  {
+    "code": "luka",
+    "name": "Luka-luka (Perawatan Rumah Sakit)",
+    "description": "Korban kecelakaan mengalami luka-luka dan membutuhkan penjaminan atau penggantian biaya perawatan fasilitas kesehatan, obat-obatan, ambulans, dan P3K.",
+    "sort": 1,
+    "is_active": true
+  },
+  {
+    "code": "cacat",
+    "name": "Cacat Tetap",
+    "description": "Korban kecelakaan mengalami kehilangan atau gangguan fungsi organ tubuh secara permanen yang ditetapkan oleh dokter berwenang.",
+    "sort": 2,
+    "is_active": true
+  },
+  {
+    "code": "meninggal",
+    "name": "Meninggal Dunia",
+    "description": "Korban meninggal dunia seketika di lokasi kejadian atau meninggal dalam masa perawatan medis akibat kecelakaan lalu lintas.",
+    "sort": 3,
+    "is_active": true
+  },
+  {
+    "code": "kubur",
+    "name": "Biaya Penguburan (Tanpa Ahli Waris)",
+    "description": "Penggantian biaya penyelenggaraan pemakaman atau penguburan untuk korban meninggal dunia yang terbukti tidak memiliki ahli waris yang sah.",
+    "sort": 4,
+    "is_active": true
+  }
+]

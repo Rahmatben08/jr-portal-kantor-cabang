@@ -79,3 +79,16 @@ composer test
 # 4. Bangun aset produksi (Vite + Tailwind CSS 4)
 npm run build
 ```
+
+---
+
+## Deployment & CI/CD Otomatis
+
+Proyek ini telah dikonfigurasi dengan alur otomatisasi rilis berbasis GitHub Actions:
+- **Continuous Integration (`.github/workflows/ci.yml`):** Memvalidasi setiap Pull Request dan push ke `main` dengan menjalankan suite pengujian Pest di atas layanan PostgreSQL containerized. Pull Request diblokir jika terdapat tes yang gagal.
+- **Continuous Deployment (`.github/workflows/deploy.yml`):** Menerapkan rilis produksi ke server Ubuntu LTS via SSH, memperbarui dependensi, menjalankan migrasi, membangun aset Vite, dan memverifikasi kesehatan endpoint `/up`.
+- **Mekanisme Rollback Otomatis:** Apabila endpoint `/up` gagal merespons `HTTP 200 OK` setelah deployment, skrip GitHub Actions seketika mengeksekusi `git reset --hard $PREV_COMMIT` dan mengembalikan sistem ke kondisi stabil sebelumnya.
+
+Panduan operasional server lengkap tersedia di [`docs/22-server-setup.md`](docs/22-server-setup.md).
+Prosedur backup dan pemulihan data terenkripsi tersedia di [`docs/23-backup-restore.md`](docs/23-backup-restore.md).
+

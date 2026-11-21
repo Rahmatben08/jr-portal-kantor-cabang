@@ -11,9 +11,9 @@
 
 ```css
 @theme {
-    /* Tipografi */
-    --font-heading: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    /* Tipografi (Keputusan Final 20 Nov 2026: Public Sans Tunggal) */
+    --font-heading: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
     /* Warna Semantik Latar & Permukaan */
@@ -74,7 +74,7 @@ Seluruh komponen interaktif wajib memiliki indikator fokus keyboard yang jelas: 
 | **3** | `Select` (`<x-select>`) | Standar | Tinggi minimal `44px`, ukuran font `16px`, mendukung `default`, `focus`, `disabled`, dan `error`. |
 | **4** | `Textarea` (`<x-textarea>`) | Standar + Penghitung Karakter | Ukuran font `16px`, baris minimal 4, dilengkapi penghitung karakter (`misal 120/2000`) untuk pesan konsultasi. |
 | **5** | `Checkbox` (`<x-checkbox>`) | Standar & Kartu Dokumen | Kotak `20px x 20px` di dalam area sentuh label minimal `44px`. Wajib tidak tercentang secara bawaan untuk persetujuan data pribadi. |
-| **6** | `Alert / KotakInformasi` (`<x-alert>`) | `info` (Penafian), `warning` (Peringatan NIK/Verifikasi), `danger` (Galat), `success` | Garis kiri `4px`, ikon SVG + judul tebal + isi penjelasan. Varian `danger` menggunakan `role="alert"` sedangkan `info` menggunakan `role="region"` dengan `aria-label="Informasi umum"`. |
+| **6** | `Alert / KotakInformasi` (`<x-alert>`) | `info` (Penafian/Bantuan), `warning` (Peringatan/Terkunci), `danger` (Galat Validasi), `success` | Kartu putih bersih (`#FFFFFF`) dengan border halus (`#E2E8F0`), sudut membulat `8px` (`--radius-control`), dan garis penegas kiri solid `4px` (`#DC2626` danger, `#D97706` warning, `#0B4F8A` info). Menghindari latar pastel pekat agar antarmuka tidak terkesan artifisial/AI. Memuat ikon status SVG semantik + judul tebal + penjelasan solutif. Varian `danger` menggunakan `role="alert"`. |
 | **7** | `Badge` (`<x-badge>`) | Status Tiket (`new`, `in_progress`, `waiting_requester`, `answered`, `closed`), Jenis Kantor, Verifikasi | Selalu menampilkan **ikon/titik bentuk + teks label Bahasa Indonesia** (tidak pernah hanya warna). |
 | **8** | `OfficeCard` (`<x-office-card>`) | Daftar Direktori & Saran Kantor Wizard | Menampilkan lencana jenis kantor, nama kantor (`H3`), alamat, kota/provinsi, telepon, lencana tanggal verifikasi, dan tombol `"Lihat Detail"`. Menyembunyikan bagian kosong (`null`) secara rapi. |
 | **9** | `OfficeFilter` | Baris Desktop & Panel Lipat Mobile | Mencakup input pencarian (`wire:model.live.debounce.300ms`), pemilih Provinsi, Kota, dan Jenis Kantor, serta tombol `"Atur Ulang Filter"`. |

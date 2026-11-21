@@ -1,0 +1,64 @@
+{
+  "luka": {
+    "documents": [
+      { "code": "LP_POLISI", "is_required": true, "note": "Wajib untuk seluruh klaim", "sort": 1 },
+      { "code": "KTP_KORBAN", "is_required": true, "note": "Identitas korban", "sort": 2 },
+      { "code": "KWITANSI_RS", "is_required": true, "note": "Kwitansi asli dan resume medis", "sort": 3 },
+      { "code": "TIKET_ANGKUTAN", "is_required": false, "note": "Khusus penumpang angkutan umum", "sort": 4 }
+    ],
+    "benefit_rule_codes": [
+      "MEDICAL_ROAD", "AMBULANCE_ROAD", "FIRST_AID_ROAD",
+      "MEDICAL_PUB_LAND", "AMBULANCE_PUB_LAND", "FIRST_AID_PUB_LAND",
+      "MEDICAL_PUB_SEA", "AMBULANCE_PUB_SEA", "FIRST_AID_PUB_SEA",
+      "MEDICAL_PUB_AIR", "AMBULANCE_PUB_AIR", "FIRST_AID_PUB_AIR"
+    ]
+  },
+  "cacat": {
+    "documents": [
+      { "code": "LP_POLISI", "is_required": true, "note": "Wajib untuk seluruh klaim", "sort": 1 },
+      { "code": "KTP_KORBAN", "is_required": true, "note": "Identitas korban", "sort": 2 },
+      { "code": "SURAT_CACAT", "is_required": true, "note": "Keterangan derajat cacat dari dokter", "sort": 3 },
+      { "code": "KWITANSI_RS", "is_required": true, "note": "Biaya perawatan selama dirawat", "sort": 4 },
+      { "code": "TIKET_ANGKUTAN", "is_required": false, "note": "Khusus penumpang angkutan umum", "sort": 5 }
+    ],
+    "benefit_rule_codes": [
+      "PERM_DISABILITY_ROAD", "MEDICAL_ROAD", "AMBULANCE_ROAD", "FIRST_AID_ROAD",
+      "PERM_DISABILITY_PUB_LAND", "MEDICAL_PUB_LAND",
+      "PERM_DISABILITY_PUB_SEA", "MEDICAL_PUB_SEA",
+      "PERM_DISABILITY_PUB_AIR", "MEDICAL_PUB_AIR"
+    ]
+  },
+  "meninggal": {
+    "documents": [
+      { "code": "LP_POLISI", "is_required": true, "note": "Wajib untuk seluruh klaim", "sort": 1 },
+      { "code": "KTP_KORBAN", "is_required": true, "note": "Identitas korban", "sort": 2 },
+      { "code": "SURAT_KEMATIAN", "is_required": true, "note": "Keterangan kematian resmi", "sort": 3 },
+      { "code": "KK_AHLI_WARIS", "is_required": true, "note": "Keterangan ahli waris", "sort": 4 },
+      { "code": "KTP_AHLI_WARIS", "is_required": true, "note": "Identitas ahli waris penerima hak", "sort": 5 },
+      { "code": "BUKU_NIKAH", "is_required": false, "note": "Jika ahli waris adalah suami/istri", "sort": 6 },
+      { "code": "AKTA_KELAHIRAN", "is_required": false, "note": "Jika korban belum kawin (ahli waris orang tua)", "sort": 7 },
+      { "code": "TIKET_ANGKUTAN", "is_required": false, "note": "Khusus penumpang angkutan umum", "sort": 8 }
+    ],
+    "benefit_rule_codes": [
+      "DEATH_ROAD", "AMBULANCE_ROAD", "FIRST_AID_ROAD",
+      "DEATH_PUB_LAND", "AMBULANCE_PUB_LAND", "FIRST_AID_PUB_LAND",
+      "DEATH_PUB_SEA", "AMBULANCE_PUB_SEA", "FIRST_AID_PUB_SEA",
+      "DEATH_PUB_AIR", "AMBULANCE_PUB_AIR", "FIRST_AID_PUB_AIR"
+    ]
+  },
+  "kubur": {
+    "documents": [
+      { "code": "LP_POLISI", "is_required": true, "note": "Wajib untuk seluruh klaim", "sort": 1 },
+      { "code": "KTP_KORBAN", "is_required": true, "note": "Identitas korban", "sort": 2 },
+      { "code": "SURAT_KEMATIAN", "is_required": true, "note": "Keterangan kematian resmi", "sort": 3 },
+      { "code": "SURAT_KUBUR", "is_required": true, "note": "Kuitansi dan surat tanpa ahli waris", "sort": 4 },
+      { "code": "TIKET_ANGKUTAN", "is_required": false, "note": "Khusus penumpang angkutan umum", "sort": 5 }
+    ],
+    "benefit_rule_codes": [
+      "BURIAL_ROAD",
+      "BURIAL_PUB_LAND",
+      "BURIAL_PUB_SEA",
+      "BURIAL_PUB_AIR"
+    ]
+  }
+}

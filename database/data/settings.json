@@ -1,0 +1,30 @@
+[
+  {
+    "key": "sla_first_response_hours",
+    "value": 24
+  },
+  {
+    "key": "sla_resolution_hours",
+    "value": 72
+  },
+  {
+    "key": "auto_close_days",
+    "value": 14
+  },
+  {
+    "key": "anonymization_months",
+    "value": 12
+  },
+  {
+    "key": "consent_version",
+    "value": "v1.0"
+  },
+  {
+    "key": "app_allow_indexing",
+    "value": false
+  },
+  {
+    "key": "app_show_official_logo",
+    "value": false
+  }
+]

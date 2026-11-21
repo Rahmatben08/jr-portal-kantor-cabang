@@ -1,0 +1,71 @@
+name: Continuous Deployment (CD) - Production Release & Healthcheck
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*.*.*' ]
+
+jobs:
+  deploy:
+    name: Deploy to Production Ubuntu Server
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Eksekusi Deployment Melalui SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.PROD_SERVER_HOST }}
+          username: ${{ secrets.PROD_SERVER_USER }}
+          key: ${{ secrets.PROD_SSH_PRIVATE_KEY }}
+          port: ${{ secrets.PROD_SSH_PORT || 22 }}
+          script_stop: true
+          script: |
+            echo "=== Memulai Proses Deployment Portal PT Jasa Raharja ==="
+            cd /var/www/jr-portal
+
+            # 1. Simpan commit sebelum pembaruan (untuk rollback otomatis bila gagal)
+            PREV_COMMIT=$(git rev-parse HEAD)
+            echo "Commit Sebelumnya: $PREV_COMMIT"
+
+            # 2. Ambil perubahan terbaru dari git
+            git fetch origin main
+            git reset --hard origin/main
+
+            # 3. Pasang dependensi PHP produksi
+            composer install --no-dev --optimize-autoloader --no-interaction
+
+            # 4. Bangun aset frontend produksi
+            npm ci
+            npm run build
+
+            # 5. Jalankan migrasi basis data
+            php artisan migrate --force
+
+            # 6. Bersihkan dan perbarui cache aplikasi
+            php artisan optimize:clear
+            php artisan config:cache
+            php artisan route:cache
+            php artisan view:cache
+
+            # 7. Restart antrean queue worker
+            php artisan queue:restart
+
+            # 8. Verifikasi Kesehatan Sistem (/up)
+            echo "Memeriksa Endpoint Kesehatan Sistem..."
+            HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost/up)
+
+            if [ "$HTTP_STATUS" -eq 200 ]; then
+                echo "=== Deployment BERHASIL! Endpoint /up merespons HTTP 200 OK ==="
+            else
+                echo "=== PERINGATAN: Endpoint /up merespons HTTP $HTTP_STATUS! Menjalankan Rollback Otomatis... ==="
+                git reset --hard $PREV_COMMIT
+                composer install --no-dev --optimize-autoloader --no-interaction
+                npm ci
+                npm run build
+                php artisan optimize:clear
+                php artisan config:cache
+                php artisan route:cache
+                php artisan view:cache
+                php artisan queue:restart
+                echo "=== Rollback Selesai. Sistem dikembalikan ke versi sebelumnya ==="
+                exit 1
+            fi

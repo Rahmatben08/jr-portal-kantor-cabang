@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beranda — Portal Jasa Raharja</title>
+    <link rel="stylesheet" href="prototype-base.css">
+</head>
+<body>
+    
+    <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
+
+    <!-- Prototype Banner Resmi -->
+    <aside class="prototype-banner" role="complementary" aria-label="Penafian status prototipe">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>Prototipe penelitian — Bukan situs resmi PT Jasa Raharja</span>
+    </aside>
+
+    <!-- Header Publik -->
+    <header class="site-header">
+        <div class="site-header-inner">
+            <a href="01-beranda.html" class="header-brand">
+                <img src="images/jasa-raharja-logo.png" alt="Logo Resmi PT Jasa Raharja (Persero)" class="brand-logo-img" width="44" height="40">
+                <div class="header-title-text">
+                    <span class="header-title-main">Portal Informasi Kantor</span>
+                    <span class="header-title-sub">PT Jasa Raharja (Persero) (contoh)</span>
+                </div>
+            </a>
+
+            <nav class="nav-desktop" aria-label="Navigasi Utama">
+                <a href="02-direktori-kantor.html" class="nav-link">Kantor Cabang</a>
+<a href="04-panduan-langkah1.html" class="nav-link">Panduan Santunan</a>
+<a href="08-konsultasi-form.html" class="nav-link">Konsultasi</a>
+<a href="07a-dasar-hukum.html" class="nav-link">Dasar Hukum</a>
+<a href="07b-faq.html" class="nav-link">FAQ</a>
+<a href="10-konsultasi-lacak.html" class="nav-link">Lacak Tiket</a>
+
+            </nav>
+
+            <button class="menu-toggle-btn" aria-label="Buka menu navigasi" aria-expanded="false" onclick="toggleMenu()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div id="mobile-nav" class="mobile-nav-panel">
+            <a href="02-direktori-kantor.html" class="nav-link">Kantor Cabang</a>
+<a href="04-panduan-langkah1.html" class="nav-link">Panduan Santunan</a>
+<a href="08-konsultasi-form.html" class="nav-link">Konsultasi</a>
+<a href="07a-dasar-hukum.html" class="nav-link">Dasar Hukum</a>
+<a href="07b-faq.html" class="nav-link">FAQ</a>
+<a href="10-konsultasi-lacak.html" class="nav-link">Lacak Tiket</a>
+
+        </div>
+    </header>
+    
+    <main id="main-content" class="container">
+        
+<div class="page-header">
+    <h1 class="page-title">Cari kantor cabang dan pahami langkah awal pengajuan santunan</h1>
+    <p class="page-subtitle">Informasi umum lokasi kantor cabang, panduan dokumen persyaratan, dan layanan konsultasi awal Jasa Raharja.</p>
+</div>
+
+<!-- Kolom Pencarian Cepat -->
+<section style="margin-bottom: var(--space-8);">
+    <div style="display: flex; gap: var(--space-2); max-width: 640px; flex-wrap: wrap;">
+        <input type="search" class="input-control" placeholder="Ketik kota atau nama kantor (misal: Palembang)..." style="flex: 1 1 280px;" aria-label="Cari kantor cabang">
+        <a href="02-direktori-kantor.html" class="btn btn-primary" style="flex-shrink: 0;">Cari kantor</a>
+    </div>
+</section>
+
+<!-- Tiga Jalur Beranda (1 Tombol Utama + 2 Baris Polos dengan Pemisah Tipis) -->
+<section style="margin-bottom: var(--space-8);">
+    <h2 class="section-title">Layanan Utama Portal</h2>
+    <div class="homepage-lanes">
+        <a href="04-panduan-langkah1.html" class="big-action-row-plain">
+            <div class="big-action-text">
+                <span class="big-action-title">Panduan Dokumen Santunan</span>
+                <span class="big-action-desc">Lihat persyaratan berkas dan ketentuan batas waktu pengajuan dalam 3 langkah mudah.</span>
+            </div>
+            <svg class="big-action-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </a>
+
+        <a href="08-konsultasi-form.html" class="big-action-row-plain">
+            <div class="big-action-text">
+                <span class="big-action-title">Kirim Pertanyaan Konsultasi</span>
+                <span class="big-action-desc">Ajukan pertanyaan langsung ke petugas kantor cabang dan lacak balasan dengan kode tiket rahasia.</span>
+            </div>
+            <svg class="big-action-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </a>
+    </div>
+</section>
+
+<!-- Kotak Informasi Umum Penafian -->
+<div class="info-box info-box-info" role="region" aria-label="Penafian Umum">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+    <div class="info-box-content">
+        <span class="info-box-title">Informasi Umum (Bukan Keputusan Persetujuan Klaim)</span>
+        <span class="info-box-desc">Informasi pada portal ini bersifat panduan awal. Penetapan keabsahan hak santunan merupakan kewenangan resmi pejabat PT Jasa Raharja setelah berkas fisik diverifikasi di kantor cabang.</span>
+    </div>
+</div>
+
+<!-- Berita & Himbauan Terbaru (Baris Polos) -->
+<section style="margin-top: var(--space-8);">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-4);">
+        <h2 class="section-title" style="margin: 0;">Berita & Himbauan Terbaru</h2>
+        <a href="07c-berita.html" class="btn btn-ghost" style="padding: 0; min-height: auto;">Lihat Semua Berita &rarr;</a>
+    </div>
+
+    <div style="border-top: 1px solid var(--color-border-subtle);">
+        <article style="padding: var(--space-4) 0; border-bottom: 1px solid var(--color-border-subtle);">
+            <div style="font-size: var(--font-size-sm); color: var(--color-ink-secondary); margin-bottom: 4px;">
+                <span class="badge badge-verified">Himbauan</span> 18 November 2026 (contoh)
+            </div>
+            <h3 style="font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); margin-bottom: 4px;">
+                <a href="07d-detail-berita.html" style="color: var(--color-ink); text-decoration: none;">Himbauan Keselamatan Berkendara dan Kewaspadaan Musim Hujan</a>
+            </h3>
+            <p style="color: var(--color-ink-secondary); font-size: var(--font-size-base);">Pengendara diimbau memeriksa kondisi kendaraan dan mematuhi batas kecepatan di ruas jalan raya rawan genangan air.</p>
+        </article>
+
+        <article style="padding: var(--space-4) 0; border-bottom: 1px solid var(--color-border-subtle);">
+            <div style="font-size: var(--font-size-sm); color: var(--color-ink-secondary); margin-bottom: 4px;">
+                <span class="badge badge-new">Siaran Pers</span> 15 November 2026 (contoh)
+            </div>
+            <h3 style="font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); margin-bottom: 4px;">
+                <a href="07d-detail-berita.html" style="color: var(--color-ink); text-decoration: none;">Sosialisasi Hak Perlindungan Penumpang Angkutan Umum Resmi</a>
+            </h3>
+            <p style="color: var(--color-ink-secondary); font-size: var(--font-size-base);">Pastikan memilih armada angkutan umum resmi yang terdaftar dan memiliki jaminan perlindungan perjalanan.</p>
+        </article>
+    </div>
+</section>
+
+<!-- Saluran Resmi Callout -->
+<div style="margin-top: var(--space-8); padding: var(--space-4); background-color: var(--color-surface); border: 1px solid var(--color-border-default); border-radius: var(--radius-control); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3);">
+    <div>
+        <div style="font-weight: var(--font-weight-bold); font-size: var(--font-size-base);">Butuh penanganan cepat atau saluran pengajuan klaim resmi?</div>
+        <div style="font-size: var(--font-size-base); color: var(--color-ink-secondary);">Kunjungi halaman kanal resmi untuk nomor Contact Center 1500020 dan aplikasi resmi JRku.</div>
+    </div>
+    <a href="07e-kanal-resmi.html" class="btn btn-secondary">Buka Kanal Resmi</a>
+</div>
+
+    </main>
+    
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand-row">
+                <img src="images/jasa-raharja-logo.png" alt="Logo PT Jasa Raharja" class="footer-logo-img" width="48" height="44">
+                <div>
+                    <div class="footer-brand-title">PT Jasa Raharja (Persero)</div>
+                    <p class="footer-brand-mandate">Melaksanakan Asuransi Kecelakaan Penumpang Alat Angkutan Umum dan Asuransi Tanggung Jawab Menurut Hukum Terhadap Pihak Ketiga sebagaimana diatur UU No. 33 & 34 Tahun 1964 berikut peraturan pelaksanaannya (contoh).</p>
+                </div>
+            </div>
+
+            <div class="footer-contact-row">
+                <span><strong>Kantor Pusat:</strong> Jl. H. R. Rasuna Said Kav. C-2 Kuningan, Jakarta 12920 (contoh)</span>
+                <span><strong>Contact Center:</strong> 1500020 (contoh)</span>
+                <span><strong>SMS/WA:</strong> 081210500500 (contoh)</span>
+                <span><strong>Telepon:</strong> (021) 5203454 (contoh)</span>
+            </div>
+
+            <ul class="footer-nav">
+                <li><a href="07f-privasi.html" class="footer-link">Kebijakan Privasi</a></li>
+                <li><a href="07a-dasar-hukum.html" class="footer-link">Dasar Hukum</a></li>
+                <li><a href="07g-penafian.html" class="footer-link">Penafian Penelitian</a></li>
+                <li><a href="07b-faq.html" class="footer-link">Tanya Jawab (FAQ)</a></li>
+                <li><a href="07e-kanal-resmi.html" class="footer-link">Kanal Resmi Jasa Raharja</a></li>
+                <li><a href="12-admin-login.html" class="footer-link">Portal Staf Admin</a></li>
+            </ul>
+            <div class="footer-meta">
+                <p>Prototipe Sistem Informasi Portal Kantor Cabang dan Konsultasi Santunan Jasa Raharja (contoh).</p>
+                <p>Dibuat untuk penelitian akademik Politeknik Negeri Sriwijaya (Polsri) Tahun 2026. Bukan kanal resmi pelaporan santunan.</p>
+            </div>
+        </div>
+    </footer>
+    <script>
+    function toggleMenu() {
+        const p = document.getElementById('mobile-nav');
+        const b = document.querySelector('.menu-toggle-btn');
+        if (p) {
+            const isOpen = p.classList.toggle('open');
+            b.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+    }
+    </script>
+    
+</body>
+</html>
