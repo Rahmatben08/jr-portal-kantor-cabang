@@ -2,7 +2,6 @@
 
 - **Judul Proyek:** Portal Informasi Profil Kantor Cabang dan Layanan Konsultasi Klaim Santunan PT Jasa Raharja (Persero)
 - **Peneliti / Auditor Keamanan:** Ghali Rahmat Ben Bela
-- **NIM:** 062440833380
 - **Kelas:** 5MIO
 - **Program Studi:** D-IV Manajemen Informatika, Politeknik Negeri Sriwijaya
 - **Tahun:** 2026

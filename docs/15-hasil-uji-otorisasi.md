@@ -1,7 +1,7 @@
 # Laporan Hasil Uji Matriks Otorisasi Lintas Panel Admin (BL-6.7)
 
 - **Sistem:** Portal Informasi Profil Kantor Cabang dan Layanan Konsultasi Klaim Santunan PT Jasa Raharja (Persero)
-- **Peneliti / Pengembang:** Ghali Rahmat Ben Bela (NIM: 062440833380)
+- **Peneliti / Pengembang:** Ghali Rahmat Ben Bela
 - **Program Studi:** D-IV Manajemen Informatika, Jurusan Manajemen Informatika
 - **Institusi:** Politeknik Negeri Sriwijaya, Palembang
 - **Tahun:** 2026

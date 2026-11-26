@@ -2,7 +2,6 @@
 
 - **Judul Proyek:** Portal Informasi Profil Kantor Cabang dan Layanan Konsultasi Klaim Santunan PT Jasa Raharja (Persero)
 - **Peneliti / Pengkaji Akhir:** Ghali Rahmat Ben Bela
-- **NIM:** 062440833380
 - **Kelas:** 5MIO
 - **Program Studi:** D-IV Manajemen Informatika
 - **Jurusan:** Manajemen Informatika

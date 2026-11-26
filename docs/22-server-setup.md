@@ -1,7 +1,7 @@
 # Runbook Penyiapan Server Produksi & Konfigurasi Nginx/Systemd (BL-8.1)
 
 - **Judul Proyek:** Portal Informasi Profil Kantor Cabang dan Layanan Konsultasi Klaim Santunan PT Jasa Raharja (Persero)
-- **Penyusun:** Ghali Rahmat Ben Bela (NIM: 062440833380)
+- **Penyusun:** Ghali Rahmat Ben Bela
 - **Kelas:** 5MIO, Program Studi D-IV Manajemen Informatika, Politeknik Negeri Sriwijaya
 - **Tahun:** 2026
 - **Sistem Operasi Target:** Ubuntu 24.04 LTS (Noble Numbat) / Ubuntu 22.04 LTS (Jammy Jellyfish)

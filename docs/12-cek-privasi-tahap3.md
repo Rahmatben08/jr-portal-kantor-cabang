@@ -1,7 +1,6 @@
 # Laporan Audit Kepatuhan Privasi Tahap 3 (`12-cek-privasi-tahap3.md`)
 
 - **Penulis Dokumen / Mahasiswa:** Ghali Rahmat Ben Bela
-- **NIM:** 062440833380
 - **Program Studi:** D-IV Manajemen Informatika
 - **Jurusan:** Manajemen Informatika
 - **Institusi:** Politeknik Negeri Sriwijaya (Polsri), Palembang

@@ -1,7 +1,7 @@
 # Prosedur Backup Terenkripsi & Uji Pemulihan Data (BL-8.3)
 
 - **Judul Proyek:** Portal Informasi Profil Kantor Cabang dan Layanan Konsultasi Klaim Santunan PT Jasa Raharja (Persero)
-- **Penyusun:** Ghali Rahmat Ben Bela (NIM: 062440833380)
+- **Penyusun:** Ghali Rahmat Ben Bela
 - **Kelas:** 5MIO, Program Studi D-IV Manajemen Informatika, Politeknik Negeri Sriwijaya
 - **Tahun Akademik:** 2026
 - **Dasar Kebutuhan:** `NFR-3` (Keamanan Data), `NFR-4` (Kepatuhan Privasi Data UU PDP), `NFR-5` (Keandalan Operasional & Pemulihan Bencana)

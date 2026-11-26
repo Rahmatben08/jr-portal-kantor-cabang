@@ -1,7 +1,7 @@
 # Panduan Pelaksanaan User Acceptance Testing (UAT)
 
 - **Judul Proyek:** Portal Informasi Profil Kantor Cabang dan Layanan Konsultasi Klaim Santunan PT Jasa Raharja (Persero)
-- **Penyusun:** Ghali Rahmat Ben Bela (NIM: 062440833380)
+- **Penyusun:** Ghali Rahmat Ben Bela
 - **Program Studi:** D-IV Manajemen Informatika, Politeknik Negeri Sriwijaya
 - **Tahun Akademik:** 2026
 - **Dasar Kebutuhan:** `NFR-6` (Pengujian Penerimaan Pengguna & Pengukuran Usability)
