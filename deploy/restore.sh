@@ -8,7 +8,11 @@ set -euo pipefail
 
 BACKUP_FILE="${1:-}"
 TEMP_DB="${2:-jr_portal_restore_test}"
-BACKUP_PASSPHRASE="${BACKUP_PASSPHRASE:-JR-PORTAL-LOCAL-SECURE-KEY-2026}"
+
+if [ -z "${BACKUP_PASSPHRASE:-}" ]; then
+    echo "GALAT: Variabel lingkungan BACKUP_PASSPHRASE wajib disetel sebelum menjalankan pemulihan." >&2
+    exit 1
+fi
 
 if [ -z "${BACKUP_FILE}" ] || [ ! -f "${BACKUP_FILE}" ]; then
     echo "Penggunaan: $0 <path_file_backup.sql.gz.enc> [nama_database_uji]"

@@ -22,17 +22,18 @@ DB_USER="${DB_USERNAME:-jr_user}"
 # Pastikan folder backup tersedia
 mkdir -p "${BACKUP_DIR}"
 
+# Wajibkan BACKUP_PASSPHRASE sebelum menjalankan dump agar tidak menyisakan berkas tak terenkripsi
+if [ -z "${BACKUP_PASSPHRASE:-}" ]; then
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] GALAT: Variabel lingkungan BACKUP_PASSPHRASE wajib disetel. Proses backup dibatalkan." | tee -a "${LOG_FILE}" >&2
+    exit 1
+fi
+
 echo "[$(date '+%Y-%m-%d %H:%M:%S')] Memulai proses backup database ${DB_NAME}..." >> "${LOG_FILE}"
 
 # 1. Dump basis data PostgreSQL terkompresi gzip
 PGPASSWORD="${DB_PASSWORD:-}" pg_dump -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" -d "${DB_NAME}" --clean --if-exists | gzip -9 > "${BACKUP_DIR}/${BACKUP_FILENAME}"
 
 # 2. Enkripsi berkas backup menggunakan OpenSSL AES-256-CBC (NFR-3, NFR-4)
-if [ -z "${BACKUP_PASSPHRASE:-}" ]; then
-    echo "[$(date '+%Y-%m-%d %H:%M:%S')] PERINGATAN: BACKUP_PASSPHRASE tidak disetel. Menggunakan kunci fallback lokal..." >> "${LOG_FILE}"
-    BACKUP_PASSPHRASE="JR-PORTAL-LOCAL-SECURE-KEY-2026"
-fi
-
 openssl enc -aes-256-cbc -salt -pbkdf2 -iter 100000 \
     -in "${BACKUP_DIR}/${BACKUP_FILENAME}" \
     -out "${BACKUP_DIR}/${ENCRYPTED_FILENAME}" \
