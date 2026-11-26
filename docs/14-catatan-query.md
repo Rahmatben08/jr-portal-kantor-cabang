@@ -1,7 +1,7 @@
 # Catatan Analisis Kinerja Query PostgreSQL (EXPLAIN ANALYZE)
 
 - **Dokumen:** Catatan Query Dasbor Agregat & Ekspor Laporan CSV
-- **Penulis:** Ghali Rahmat Ben Bela (NIM: 062440833380)
+- **Penulis:** Ghali Rahmat Ben Bela
 - **Institusi:** Politeknik Negeri Sriwijaya
 - **Tanggal Pengukuran:** 21 November 2026
 - **Lingkungan Basis Data:** PostgreSQL 18.3 Lokal (Port 5432, jr_portal)

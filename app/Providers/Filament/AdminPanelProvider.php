@@ -26,6 +26,10 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
+        $officialLogoRelative = 'images/merek/jasa-raharja-logo.png';
+        $showOfficialLogo = (bool) config('branding.show_official_logo', false)
+            && file_exists(public_path($officialLogoRelative));
+
         return $panel
             ->default()
             ->id('admin')
@@ -36,9 +40,9 @@ class AdminPanelProvider extends PanelProvider
                 AppAuthentication::make(),
             ])
             ->brandName('Portal Kantor Cabang — Panel Petugas')
-            ->brandLogo(asset('images/jasa-raharja-logo.png'))
+            ->brandLogo($showOfficialLogo ? asset($officialLogoRelative) : null)
             ->brandLogoHeight('2.5rem')
-            ->favicon(asset('images/jasa-raharja-logo.png'))
+            ->favicon($showOfficialLogo ? asset($officialLogoRelative) : null)
             ->font('Public Sans')
             ->colors([
                 'primary' => Color::hex('#0B4F8A'),

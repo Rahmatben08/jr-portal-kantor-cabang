@@ -1,7 +1,6 @@
 # Laporan Selisih Skema Basis Data (`11-selisih-skema.md`)
 
 - **Penulis Dokumen / Mahasiswa:** Ghali Rahmat Ben Bela
-- **NIM:** 062440833380
 - **Program Studi:** D-IV Manajemen Informatika
 - **Jurusan:** Manajemen Informatika
 - **Institusi:** Politeknik Negeri Sriwijaya (Polsri), Palembang

@@ -1,7 +1,6 @@
 # Lembar Kerja Verifikasi Aturan Hukum & Santunan (`09-verifikasi-hukum.md`)
 
 - **Penulis Dokumen / Mahasiswa:** Ghali Rahmat Ben Bela
-- **NIM:** 062440833380
 - **Program Studi:** D-IV Manajemen Informatika
 - **Jurusan:** Manajemen Informatika
 - **Institusi:** Politeknik Negeri Sriwijaya (Polsri), Palembang

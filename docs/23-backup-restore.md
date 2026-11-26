@@ -1,7 +1,7 @@
 # Prosedur Backup Terenkripsi & Uji Pemulihan Data (BL-8.3)
 
 - **Judul Proyek:** Portal Informasi Profil Kantor Cabang dan Layanan Konsultasi Klaim Santunan PT Jasa Raharja (Persero)
-- **Penyusun:** Ghali Rahmat Ben Bela (NIM: 062440833380)
+- **Penyusun:** Ghali Rahmat Ben Bela
 - **Kelas:** 5MIO, Program Studi D-IV Manajemen Informatika, Politeknik Negeri Sriwijaya
 - **Tahun Akademik:** 2026
 - **Dasar Kebutuhan:** `NFR-3` (Keamanan Data), `NFR-4` (Kepatuhan Privasi Data UU PDP), `NFR-5` (Keandalan Operasional & Pemulihan Bencana)
@@ -27,8 +27,8 @@ Cadangan data dijalankan secara otomatis melalui penjadwal Cron sistem pengguna 
 # Buka crontab root
 sudo crontab -e
 
-# Tambahkan baris jadwal backup harian pukul 02.00 WIB:
-0 2 * * * /bin/bash /var/www/jr-portal/deploy/backup.sh >> /var/backups/jr-portal/cron.log 2>&1
+# Tambahkan baris jadwal backup harian pukul 02.00 WIB (setel BACKUP_PASSPHRASE melalui berkas env khusus root chmod 600 atau variabel lingkungan cron; skrip akan berhenti jika kosong):
+0 2 * * * BACKUP_PASSPHRASE="KUNCI_RAHASIA_BACKUP" /bin/bash /var/www/jr-portal/deploy/backup.sh >> /var/backups/jr-portal/cron.log 2>&1
 ```
 
 ---
@@ -55,8 +55,8 @@ sudo BACKUP_PASSPHRASE="KUNCI_RAHASIA_BACKUP" bash deploy/restore.sh /var/backup
 Untuk membuktikan bahwa berkas cadangan tidak mengalami korupsi data (*data corruption*), pengujian pemulihan dilakukan secara berkala ke dalam basis data sementara:
 
 ```bash
-# Jalankan skrip verifikasi otomatis
-sudo bash /var/www/jr-portal/deploy/restore.sh /var/backups/jr-portal/jr_portal_TERBARU.sql.gz.enc jr_portal_restore_test
+# Jalankan skrip verifikasi otomatis (BACKUP_PASSPHRASE wajib disetel)
+sudo BACKUP_PASSPHRASE="KUNCI_RAHASIA_BACKUP" bash /var/www/jr-portal/deploy/restore.sh /var/backups/jr-portal/jr_portal_TERBARU.sql.gz.enc jr_portal_restore_test
 ```
 
 Skrip ini akan secara otomatis:

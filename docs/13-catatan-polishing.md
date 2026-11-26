@@ -2,7 +2,6 @@
 
 ## 1. Identitas Peneliti & Dokumen
 - **Peneliti / Penulis:** Ghali Rahmat Ben Bela
-- **NIM:** 062440833380
 - **Kelas:** 5MIO
 - **Program Studi:** Sarjana Terapan (D-IV) Manajemen Informatika
 - **Jurusan:** Manajemen Informatika

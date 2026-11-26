@@ -1,7 +1,7 @@
 # Rencana Pengembangan Lanjutan (Fase 2) & Jadwal Pemeliharaan Sistem
 
 - **Judul Proyek:** Portal Informasi Profil Kantor Cabang dan Layanan Konsultasi Klaim Santunan PT Jasa Raharja (Persero)
-- **Penyusun:** Ghali Rahmat Ben Bela (NIM: 062440833380)
+- **Penyusun:** Ghali Rahmat Ben Bela
 - **Kelas:** 5MIO, Program Studi D-IV Manajemen Informatika, Politeknik Negeri Sriwijaya
 - **Tahun:** 2026
 - **Status Rilis Saat Ini:** `v1.0.0` (Fase 1 Selesai Penuh)

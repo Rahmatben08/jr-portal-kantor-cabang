@@ -1,7 +1,7 @@
 # Lembar Rekapitulasi & Formula Perhitungan Skor SUS
 
 - **Kode Dokumen:** UAT-REKAP-SUS-2026
-- **Penyusun:** Ghali Rahmat Ben Bela (NIM: 062440833380)
+- **Penyusun:** Ghali Rahmat Ben Bela
 - **Status Data:** **Format Templat Bersih (Tanpa Rekayasa Angka Responden)**
 - **Metode:** Standar Formula John Brooke (1996)
 
