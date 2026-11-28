@@ -15,9 +15,6 @@ class AssignConsultationAction
     /**
      * Menugaskan tiket konsultasi kepada petugas kantor.
      *
-     * @param Consultation $consultation
-     * @param User $user
-     * @return Consultation
      * @throws AuthorizationException
      */
     public function execute(Consultation $consultation, User $user): Consultation

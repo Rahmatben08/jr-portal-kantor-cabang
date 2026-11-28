@@ -2,8 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Enums\OfficeHoursSource;
-use App\Enums\OfficeType;
 use App\Models\Office;
 use App\Models\OfficeHour;
 use Illuminate\Console\Command;
@@ -68,7 +66,8 @@ class ImportOfficesCommand extends Command
         while (($row = fgetcsv($fileHandle)) !== false) {
             $line++;
             if (count($row) !== count($headers)) {
-                $this->components->warn("Baris {$line} dilewati karena jumlah kolom (" . count($row) . ') tidak cocok dengan header (' . count($headers) . ').');
+                $this->components->warn("Baris {$line} dilewati karena jumlah kolom (".count($row).') tidak cocok dengan header ('.count($headers).').');
+
                 continue;
             }
             $rows[] = array_combine($headers, $row);

@@ -9,6 +9,7 @@ use App\Models\Post;
 use App\Models\Regulation;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class PublicPagesController extends Controller
 {
@@ -141,7 +142,7 @@ class PublicPagesController extends Controller
     /**
      * Kontrol Robots.txt berdasarkan sakelar APP_ALLOW_INDEXING.
      */
-    public function robots(): \Illuminate\Http\Response
+    public function robots(): Response
     {
         $allowIndexing = config('app.allow_indexing', false);
 
@@ -158,7 +159,7 @@ class PublicPagesController extends Controller
     /**
      * Peta Situs XML (Sitemap.xml).
      */
-    public function sitemap(): \Illuminate\Http\Response
+    public function sitemap(): Response
     {
         $urls = [
             ['loc' => url('/'), 'priority' => '1.0', 'changefreq' => 'daily'],
@@ -194,12 +195,12 @@ class PublicPagesController extends Controller
             ];
         }
 
-        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
 
         foreach ($urls as $url) {
             $xml .= "  <url>\n";
-            $xml .= "    <loc>" . htmlspecialchars($url['loc']) . "</loc>\n";
+            $xml .= '    <loc>'.htmlspecialchars($url['loc'])."</loc>\n";
             if (! empty($url['lastmod'])) {
                 $xml .= "    <lastmod>{$url['lastmod']}</lastmod>\n";
             }

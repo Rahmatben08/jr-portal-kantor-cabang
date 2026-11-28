@@ -9,7 +9,6 @@ use App\Filament\Resources\AuditLogs\AuditLogResource;
 use App\Filament\Widgets\StatsOverviewWidget;
 use App\Filament\Widgets\TopicChartWidget;
 use App\Models\AuditLog;
-use App\Models\Consultation;
 use App\Models\ConsultationFeedback;
 use App\Models\Office;
 use App\Models\User;

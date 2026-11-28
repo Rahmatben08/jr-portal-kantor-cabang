@@ -14,9 +14,6 @@ class TicketCodeGenerator
 
     /**
      * Menghasilkan kode tiket unik dengan format: KS-YYYYMMDD-XXXX
-     *
-     * @param Carbon|null $date
-     * @return string
      */
     public function generate(?Carbon $date = null): string
     {

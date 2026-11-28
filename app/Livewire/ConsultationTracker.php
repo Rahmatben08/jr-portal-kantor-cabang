@@ -4,7 +4,6 @@ namespace App\Livewire;
 
 use App\Actions\Consultation\ReplyConsultationAction;
 use App\Actions\Consultation\SubmitFeedbackAction;
-use App\Enums\ConsultationStatus;
 use App\Models\Consultation;
 use App\Services\PinService;
 use Illuminate\Contracts\View\View;
@@ -87,6 +86,7 @@ class ConsultationTracker extends Component
         // 1. Cek penguncian sementara (Lockout 5x gagal)
         if ($pinService->isLockedOut($this->ticket_code, $ip)) {
             $this->addError('verification', $pinService->getLockoutMessage());
+
             return;
         }
 
@@ -141,6 +141,7 @@ class ConsultationTracker extends Component
         $consultation = $this->getActiveConsultation();
         if (! $consultation) {
             $this->logout();
+
             return;
         }
 
@@ -154,6 +155,7 @@ class ConsultationTracker extends Component
         // Cegah pengiriman data NIK 16-digit pada tanggapan
         if (preg_match('/\b\d{16}\b/', $this->reply_body)) {
             $this->addError('reply_body', 'Mohon jangan mencantumkan nomor NIK KTP (16 digit) pada pesan balasan demi privasi Anda.');
+
             return;
         }
 
@@ -171,6 +173,7 @@ class ConsultationTracker extends Component
         $consultation = $this->getActiveConsultation();
         if (! $consultation) {
             $this->logout();
+
             return;
         }
 

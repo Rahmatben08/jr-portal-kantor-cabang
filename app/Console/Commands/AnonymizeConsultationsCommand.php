@@ -48,6 +48,7 @@ class AnonymizeConsultationsCommand extends Command
 
         if ($count === 0) {
             $this->info('Tidak ditemukan tiket ditutup yang memenuhi batas masa retensi untuk dianonimkan.');
+
             return self::SUCCESS;
         }
 
@@ -57,6 +58,7 @@ class AnonymizeConsultationsCommand extends Command
                 $this->line("- [{$t->ticket_code}] Ditutup pada: {$t->closed_at->format('Y-m-d H:i:s')}, Kantor: {$t->office?->name}");
             }
             $this->info('[DRY-RUN] Tidak ada data yang diubah.');
+
             return self::SUCCESS;
         }
 

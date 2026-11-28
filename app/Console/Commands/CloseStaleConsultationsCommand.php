@@ -45,6 +45,7 @@ class CloseStaleConsultationsCommand extends Command
 
         if ($count === 0) {
             $this->info('Tidak ditemukan tiket yang memenuhi kriteria penutupan otomatis.');
+
             return self::SUCCESS;
         }
 
@@ -54,6 +55,7 @@ class CloseStaleConsultationsCommand extends Command
                 $this->line("- [{$ticket->ticket_code}] Status: {$ticket->status->value}, Terakhir diperbarui: {$ticket->updated_at->format('Y-m-d H:i:s')}");
             }
             $this->info('[DRY-RUN] Tidak ada data di database yang diubah.');
+
             return self::SUCCESS;
         }
 

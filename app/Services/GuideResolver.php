@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Enums\BenefitCoverageType;
-use App\Enums\TransportMode;
 use App\Models\BenefitRule;
 use App\Models\ClaimScenario;
 use App\Models\Document;

@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -30,7 +31,7 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
-            'role' => \App\Enums\UserRole::SuperAdmin,
+            'role' => UserRole::SuperAdmin,
             'is_active' => true,
         ];
     }
@@ -38,7 +39,7 @@ class UserFactory extends Factory
     public function branchAdmin(int $officeId): static
     {
         return $this->state(fn (array $attributes) => [
-            'role' => \App\Enums\UserRole::BranchAdmin,
+            'role' => UserRole::BranchAdmin,
             'office_id' => $officeId,
         ]);
     }
@@ -46,7 +47,7 @@ class UserFactory extends Factory
     public function officer(int $officeId): static
     {
         return $this->state(fn (array $attributes) => [
-            'role' => \App\Enums\UserRole::Officer,
+            'role' => UserRole::Officer,
             'office_id' => $officeId,
         ]);
     }

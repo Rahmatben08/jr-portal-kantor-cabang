@@ -12,6 +12,7 @@ use App\Enums\ConsultationStatus;
 use App\Enums\ConsultationTopic;
 use App\Enums\UserRole;
 use App\Models\Consultation;
+use App\Models\ConsultationStatusHistory;
 use App\Models\Office;
 use App\Models\Setting;
 use App\Models\User;
@@ -170,7 +171,7 @@ test('SlaService menghitung jam kerja dan menjeda perhitungan saat tiket menungg
     Carbon::setTestNow($pauseTime);
 
     $consultation->update(['status' => ConsultationStatus::WaitingRequester->value]);
-    \App\Models\ConsultationStatusHistory::query()->create([
+    ConsultationStatusHistory::query()->create([
         'consultation_id' => $consultation->id,
         'from_status' => ConsultationStatus::New->value,
         'to_status' => ConsultationStatus::WaitingRequester->value,

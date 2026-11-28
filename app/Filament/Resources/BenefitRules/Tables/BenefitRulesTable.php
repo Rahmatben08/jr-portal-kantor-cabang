@@ -63,7 +63,7 @@ class BenefitRulesTable
 
                 TextColumn::make('amount')
                     ->label('Besaran')
-                    ->formatStateUsing(fn ($state): string => 'Rp ' . number_format((float) $state, 0, ',', '.'))
+                    ->formatStateUsing(fn ($state): string => 'Rp '.number_format((float) $state, 0, ',', '.'))
                     ->sortable(),
 
                 TextColumn::make('regulation.code')

@@ -15,10 +15,6 @@ class AddInternalNoteAction
     /**
      * Menambahkan catatan internal petugas khusus staf (tidak pernah terlihat oleh pemohon).
      *
-     * @param Consultation $consultation
-     * @param string $note
-     * @param User $user
-     * @return ConsultationMessage
      * @throws AuthorizationException|InvalidArgumentException
      */
     public function execute(Consultation $consultation, string $note, User $user): ConsultationMessage

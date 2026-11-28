@@ -1,8 +1,12 @@
 <?php
 
+use App\Http\Controllers\AdminReportController;
+use App\Http\Controllers\ConsultationPublicController;
 use App\Http\Controllers\OfficePublicController;
 use App\Http\Controllers\PublicPagesController;
 use App\Livewire\ClaimGuideWizard;
+use App\Livewire\ConsultationForm;
+use App\Livewire\ConsultationTracker;
 use App\Livewire\OfficeDirectory;
 use App\Models\Consultation;
 use App\Models\ConsultationFeedback;
@@ -31,9 +35,9 @@ Route::get('/kantor/{slug}', [OfficePublicController::class, 'show'])->name('pub
 Route::get('/panduan-santunan', ClaimGuideWizard::class)->name('public.guide');
 
 // Layanan Konsultasi Publik (Pengajuan, Konfirmasi Sekali Tampil, & Pelacakan Tiket Percakapan)
-Route::get('/konsultasi', \App\Livewire\ConsultationForm::class)->name('public.consultation.form');
-Route::get('/konsultasi/konfirmasi', [\App\Http\Controllers\ConsultationPublicController::class, 'confirmation'])->name('public.consultation.confirmation');
-Route::get('/konsultasi/lacak', \App\Livewire\ConsultationTracker::class)->name('public.consultation.track');
+Route::get('/konsultasi', ConsultationForm::class)->name('public.consultation.form');
+Route::get('/konsultasi/konfirmasi', [ConsultationPublicController::class, 'confirmation'])->name('public.consultation.confirmation');
+Route::get('/konsultasi/lacak', ConsultationTracker::class)->name('public.consultation.track');
 
 // Transparansi Regulasi, FAQ, & Berita
 Route::get('/dasar-hukum', [PublicPagesController::class, 'regulations'])->name('public.regulations');
@@ -93,7 +97,7 @@ Route::get('/cek-privasi', function () {
         'checks' => [
             'forbidden_pii_columns' => empty($foundForbidden)
                 ? 'PASS (0 kolom NIK/KK/rekening ditemukan di seluruh skema database)'
-                : 'FAIL (Ditemukan kolom terlarang: ' . implode(', ', $foundForbidden) . ')',
+                : 'FAIL (Ditemukan kolom terlarang: '.implode(', ', $foundForbidden).')',
             'model_encryption_casts' => $castsValid
                 ? 'PASS (Semua atribut PII terdaftar dengan cast encrypted)'
                 : 'FAIL (Ada atribut PII yang belum menggunakan cast encrypted)',
@@ -106,5 +110,4 @@ Route::get('/cek-privasi', function () {
 })->name('public.privacy-audit');
 
 // Ekspor Laporan Statistik Agregat Bebas PII (FR-E5 / AC-E5.1)
-Route::middleware(['auth'])->get('/admin/laporan/agregat-csv', [\App\Http\Controllers\AdminReportController::class, 'exportAggregateCsv'])->name('admin.report.export-csv');
-
+Route::middleware(['auth'])->get('/admin/laporan/agregat-csv', [AdminReportController::class, 'exportAggregateCsv'])->name('admin.report.export-csv');

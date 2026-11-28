@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
+use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
 use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthenticationRecovery;
@@ -22,13 +23,13 @@ use Illuminate\Notifications\Notifiable;
  * @property UserRole $role
  * @property int|null $office_id
  * @property bool $is_active
- * @property \Carbon\CarbonImmutable|null $last_login_at
+ * @property CarbonImmutable|null $last_login_at
  * @property-read Office|null $office
  */
 class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, InteractsWithAppAuthentication, InteractsWithAppAuthenticationRecovery;
+    use HasFactory, InteractsWithAppAuthentication, InteractsWithAppAuthenticationRecovery, Notifiable;
 
     /**
      * Kolom yang diizinkan untuk mass assignment secara eksplisit.

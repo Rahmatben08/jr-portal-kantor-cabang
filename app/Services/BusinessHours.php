@@ -46,7 +46,7 @@ class BusinessHours
                 'status' => 'closed',
                 'label' => 'Tutup Hari Ini',
                 'badge' => 'danger',
-                'note' => 'Kantor tidak beroperasi pada hari ' . $now->locale('id')->isoFormat('dddd') . '.',
+                'note' => 'Kantor tidak beroperasi pada hari '.$now->locale('id')->isoFormat('dddd').'.',
                 'source_label' => $sourceLabel,
             ];
         }
@@ -60,7 +60,7 @@ class BusinessHours
                 'status' => 'open',
                 'label' => "Buka (Tutup pukul {$closeFormatted} WIB)",
                 'badge' => 'success',
-                'note' => "Jam layanan hari ini: " . substr((string) $todaySchedule->open_time, 0, 5) . " - {$closeFormatted} WIB.",
+                'note' => 'Jam layanan hari ini: '.substr((string) $todaySchedule->open_time, 0, 5)." - {$closeFormatted} WIB.",
                 'source_label' => $sourceLabel,
             ];
         }
@@ -69,7 +69,7 @@ class BusinessHours
             'status' => 'closed',
             'label' => 'Sedang Tutup',
             'badge' => 'neutral',
-            'note' => "Jam operasional: " . substr((string) $todaySchedule->open_time, 0, 5) . " - " . substr((string) $todaySchedule->close_time, 0, 5) . " WIB.",
+            'note' => 'Jam operasional: '.substr((string) $todaySchedule->open_time, 0, 5).' - '.substr((string) $todaySchedule->close_time, 0, 5).' WIB.',
             'source_label' => $sourceLabel,
         ];
     }

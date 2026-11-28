@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $to_office_id
  * @property int|null $user_id
  * @property string|null $note
- * @property \Carbon\CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $created_at
  * @property-read Consultation $consultation
  * @property-read Office|null $fromOffice
  * @property-read Office|null $toOffice

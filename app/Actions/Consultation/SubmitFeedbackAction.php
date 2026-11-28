@@ -13,10 +13,6 @@ class SubmitFeedbackAction
     /**
      * Menyimpan penilaian kepuasan layanan konsultasi (rating 1-5 dan komentar terenkripsi).
      *
-     * @param Consultation $consultation
-     * @param int $rating
-     * @param string|null $comment
-     * @return ConsultationFeedback
      * @throws InvalidArgumentException
      */
     public function execute(Consultation $consultation, int $rating, ?string $comment = null): ConsultationFeedback

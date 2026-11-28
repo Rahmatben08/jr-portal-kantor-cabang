@@ -6,9 +6,9 @@ use App\Actions\Consultation\ReplyConsultationAction;
 use App\Enums\ConsultationStatus;
 use App\Enums\ConsultationTopic;
 use App\Enums\UserRole;
+use App\Livewire\ConsultationTracker;
 use App\Models\Office;
 use App\Models\User;
-use App\Services\PinService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Livewire;
@@ -51,7 +51,7 @@ beforeEach(function () {
 });
 
 test('halaman lacak tiket dapat diakses publik dan mendukung prefill kode via query URL', function () {
-    $response = $this->get('/konsultasi/lacak?kode=' . $this->consultation->ticket_code);
+    $response = $this->get('/konsultasi/lacak?kode='.$this->consultation->ticket_code);
 
     $response->assertStatus(200);
     $response->assertSee('Lacak Status');
@@ -61,7 +61,7 @@ test('halaman lacak tiket dapat diakses publik dan mendukung prefill kode via qu
 
 test('verifikasi kode dan PIN menerapkan pesan galat identik dan penguncian 5x gagal', function () {
     // 1. Kode tiket salah
-    Livewire::test(\App\Livewire\ConsultationTracker::class)
+    Livewire::test(ConsultationTracker::class)
         ->set('ticket_code', 'KS-20261121-ZZZZ')
         ->set('pin', '123456')
         ->call('verify')
@@ -69,7 +69,7 @@ test('verifikasi kode dan PIN menerapkan pesan galat identik dan penguncian 5x g
         ->assertSee('Kode tiket atau PIN yang Anda masukkan tidak sesuai.');
 
     // 2. Kode tiket valid tapi PIN salah menghasilkan pesan PERSIS SAMA (Anti-enumerasi)
-    Livewire::test(\App\Livewire\ConsultationTracker::class)
+    Livewire::test(ConsultationTracker::class)
         ->set('ticket_code', $this->consultation->ticket_code)
         ->set('pin', '000000')
         ->call('verify')
@@ -77,11 +77,11 @@ test('verifikasi kode dan PIN menerapkan pesan galat identik dan penguncian 5x g
         ->assertSee('Kode tiket atau PIN yang Anda masukkan tidak sesuai.');
 
     // 3. Ulangi hingga 5 kali percobaan gagal
-    $component = Livewire::test(\App\Livewire\ConsultationTracker::class)
+    $component = Livewire::test(ConsultationTracker::class)
         ->set('ticket_code', $this->consultation->ticket_code);
 
     for ($i = 1; $i <= 3; $i++) {
-        $component->set('pin', '11111' . $i)->call('verify');
+        $component->set('pin', '11111'.$i)->call('verify');
     }
 
     // Percobaan ke-5 memicu pesan penguncian sementara
@@ -110,7 +110,7 @@ test('verifikasi sukses membuka percakapan dan TIDAK PERNAH membocorkan catatan 
     );
 
     // Buka sesi verifikasi pemohon
-    $test = Livewire::test(\App\Livewire\ConsultationTracker::class)
+    $test = Livewire::test(ConsultationTracker::class)
         ->set('ticket_code', $this->consultation->ticket_code)
         ->set('pin', $this->plainPin)
         ->call('verify')
@@ -142,7 +142,7 @@ test('pemohon dapat mengirim tanggapan lanjutan dan mengubah status kembali ke i
         'tracked_consultation_expires_at' => now()->addMinutes(30)->timestamp,
     ]);
 
-    Livewire::test(\App\Livewire\ConsultationTracker::class)
+    Livewire::test(ConsultationTracker::class)
         ->assertSet('consultation_id', $this->consultation->id)
         ->set('reply_body', 'Terima kasih penjelasannya, apakah ada asuransi lain yang menaungi?')
         ->call('sendReply')
@@ -168,7 +168,7 @@ test('pemohon dapat memberikan penilaian kepuasan pada tiket yang telah dijawab'
         'tracked_consultation_expires_at' => now()->addMinutes(30)->timestamp,
     ]);
 
-    Livewire::test(\App\Livewire\ConsultationTracker::class)
+    Livewire::test(ConsultationTracker::class)
         ->set('feedback_rating', 5)
         ->set('feedback_comment', 'Penjelasan sangat memuaskan dan cepat.')
         ->call('submitRating')
@@ -187,7 +187,7 @@ test('tombol keluar sesi menghapus otorisasi pelacakan dari sesi pengguna', func
         'tracked_consultation_expires_at' => now()->addMinutes(30)->timestamp,
     ]);
 
-    Livewire::test(\App\Livewire\ConsultationTracker::class)
+    Livewire::test(ConsultationTracker::class)
         ->assertSet('consultation_id', $this->consultation->id)
         ->call('logout')
         ->assertSet('consultation_id', null)

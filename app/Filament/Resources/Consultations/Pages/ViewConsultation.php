@@ -89,6 +89,7 @@ class ViewConsultation extends ViewRecord
                         ->label('Gunakan Templat Balasan Siap Pakai (Opsional)')
                         ->options(function () {
                             $user = auth()->user();
+
                             return CannedResponse::query()
                                 ->where(function ($q) use ($user) {
                                     $q->whereNull('office_id');

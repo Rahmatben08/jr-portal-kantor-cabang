@@ -28,8 +28,8 @@ class CreateConsultationAction
     /**
      * Membuat tiket konsultasi baru dan pesan inisial pemohon secara transaksional.
      *
-     * @param array $data
      * @return array{0: Consultation, 1: string} [Model Consultation, PIN 6-digit asli]
+     *
      * @throws InvalidArgumentException
      */
     public function execute(array $data): array

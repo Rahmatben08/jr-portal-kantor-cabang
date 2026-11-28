@@ -24,9 +24,13 @@ class ManageSettings extends Page
     protected string $view = 'filament.pages.manage-settings';
 
     public int $sla_response_hours = 24;
+
     public int $auto_close_days = 14;
+
     public int $anonymize_after_months = 12;
+
     public string $consent_version = '1.0';
+
     public string $consent_text = '';
 
     public static function canAccess(): bool

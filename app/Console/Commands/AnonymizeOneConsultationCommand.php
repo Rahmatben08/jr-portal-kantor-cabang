@@ -35,11 +35,13 @@ class AnonymizeOneConsultationCommand extends Command
 
         if (! $ticket) {
             $this->error("Tiket dengan kode [{$code}] tidak ditemukan.");
+
             return self::FAILURE;
         }
 
         if ($ticket->anonymized_at !== null) {
             $this->warn("Tiket [{$code}] sudah pernah dianonimkan sebelumnya pada {$ticket->anonymized_at->format('Y-m-d H:i:s')} WIB.");
+
             return self::SUCCESS;
         }
 

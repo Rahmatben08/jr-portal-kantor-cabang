@@ -2,18 +2,15 @@
 
 use App\Actions\Consultation\AddInternalNoteAction;
 use App\Actions\Consultation\AssignConsultationAction;
-use App\Actions\Consultation\CloseConsultationAction;
 use App\Actions\Consultation\CreateConsultationAction;
 use App\Actions\Consultation\EscalateConsultationAction;
 use App\Actions\Consultation\ReplyConsultationAction;
-use App\Enums\ConsultationStatus;
 use App\Enums\ConsultationTopic;
 use App\Enums\OfficeType;
 use App\Enums\UserRole;
 use App\Filament\Resources\Consultations\ConsultationResource;
 use App\Filament\Resources\Consultations\Pages\ViewConsultation;
 use App\Models\AuditLog;
-use App\Models\Consultation;
 use App\Models\Office;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;

@@ -66,7 +66,7 @@ class AdminReportController extends Controller
             'created_at' => Carbon::now('Asia/Jakarta'),
         ]);
 
-        $fileName = 'laporan-agregat-konsultasi-' . date('Ymd-His') . '.csv';
+        $fileName = 'laporan-agregat-konsultasi-'.date('Ymd-His').'.csv';
 
         return response()->streamDownload(function () use ($records) {
             $handle = fopen('php://output', 'w');

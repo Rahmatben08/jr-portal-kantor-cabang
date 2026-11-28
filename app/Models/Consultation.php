@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
@@ -25,7 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string|null $requester_phone
  * @property string|null $email_hash
  * @property string|null $subject
- * @property \Illuminate\Support\Carbon|null $accident_date
+ * @property Carbon|null $accident_date
  * @property ConsultationStatus $status
  * @property int|null $assigned_to
  * @property CarbonImmutable|null $first_response_at

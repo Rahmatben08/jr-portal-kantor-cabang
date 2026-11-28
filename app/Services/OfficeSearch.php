@@ -44,9 +44,9 @@ class OfficeSearch
 
             $query->where(function (Builder $q) use ($cleanKeyword): void {
                 $q->whereRaw("search_vector @@ plainto_tsquery('indonesian', unaccent(?))", [$cleanKeyword])
-                    ->orWhereRaw("similarity(unaccent(name), ?) > 0.3", [$cleanKeyword])
-                    ->orWhereRaw("similarity(unaccent(city), ?) > 0.3", [$cleanKeyword])
-                    ->orWhereRaw("similarity(unaccent(address), ?) > 0.3", [$cleanKeyword]);
+                    ->orWhereRaw('similarity(unaccent(name), ?) > 0.3', [$cleanKeyword])
+                    ->orWhereRaw('similarity(unaccent(city), ?) > 0.3', [$cleanKeyword])
+                    ->orWhereRaw('similarity(unaccent(address), ?) > 0.3', [$cleanKeyword]);
             });
 
             // Urutkan berdasarkan kemiripan terbaik

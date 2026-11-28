@@ -15,10 +15,6 @@ class CloseConsultationAction
     /**
      * Menutup tiket konsultasi (dapat dipicu oleh petugas atau job otomatis sistem).
      *
-     * @param Consultation $consultation
-     * @param User|null $user
-     * @param string|null $reason
-     * @return Consultation
      * @throws AuthorizationException
      */
     public function execute(Consultation $consultation, ?User $user = null, ?string $reason = null): Consultation

@@ -9,7 +9,6 @@ use App\Filament\Resources\Faqs\FaqResource;
 use App\Filament\Resources\Posts\PostResource;
 use App\Models\AuditLog;
 use App\Models\CannedResponse;
-use App\Models\Faq;
 use App\Models\Office;
 use App\Models\Post;
 use App\Models\Setting;

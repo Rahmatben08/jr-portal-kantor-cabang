@@ -98,10 +98,11 @@ class ConsultationForm extends Component
         }
 
         // 2. Pembatasan Laju Akses (Throttle / Rate Limiting: 5 per jam per IP)
-        $rateLimitKey = 'consultation_submit:' . request()->ip();
+        $rateLimitKey = 'consultation_submit:'.request()->ip();
         if (RateLimiter::tooManyAttempts($rateLimitKey, 5)) {
             $seconds = RateLimiter::availableIn($rateLimitKey);
             $this->addError('rate_limit', "Terlalu banyak pengajuan dari perangkat Anda. Silakan tunggu {$seconds} detik sebelum mencoba kembali.");
+
             return;
         }
 
@@ -113,12 +114,14 @@ class ConsultationForm extends Component
 
         if (empty($cleanEmail) && empty($cleanPhone)) {
             $this->addError('contact', 'Silakan isi minimal satu kontak balasan (alamat email atau nomor telepon/WA).');
+
             return;
         }
 
         // 4. Peringatan Proaktif: Larangan NIK 16 digit atau Nomor Rekening
         if (preg_match('/\b\d{16}\b/', $this->body) || preg_match('/\b\d{16}\b/', $this->subject)) {
             $this->addError('body', 'Mohon jangan mencantumkan nomor NIK KTP (16 digit) di dalam formulir demi pelindungan privasi Anda.');
+
             return;
         }
 
