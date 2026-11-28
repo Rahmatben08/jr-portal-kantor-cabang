@@ -179,7 +179,7 @@ test('SlaService menghitung jam kerja dan menjeda perhitungan saat tiket menungg
         'to_office_id' => $this->officeA->id,
         'user_id' => null,
         'note' => 'Menunggu kelengkapan dari pemohon.',
-        'created_at' => $pauseTime,
+        'created_at' => now(),
     ]);
 
     // Pemohon baru membalas 2 hari kemudian pada Rabu pukul 11:00 WIB (18 jam kerja terlewati saat status waiting_requester)

@@ -154,7 +154,7 @@ test('aksi penanganan: ambil tiket, balas publik, dan rekam first_response_at se
     $this->ticketA->refresh();
     expect($this->ticketA->status->value)->toBe('answered')
         ->and($this->ticketA->first_response_at)->not->toBeNull()
-        ->and($this->ticketA->first_response_at->format('Y-m-d H:i:s'))->toBe('2026-11-21 14:00:00');
+        ->and($this->ticketA->first_response_at->timezone('Asia/Jakarta')->format('Y-m-d H:i:s'))->toBe('2026-11-21 14:00:00');
 
     // 3. Balasan kedua tidak boleh menimpa first_response_at yang sudah tercatat
     $secondResponseTime = Carbon::parse('2026-11-21 15:30:00', 'Asia/Jakarta');
@@ -169,7 +169,7 @@ test('aksi penanganan: ambil tiket, balas publik, dan rekam first_response_at se
     );
 
     $this->ticketA->refresh();
-    expect($this->ticketA->first_response_at->format('Y-m-d H:i:s'))->toBe('2026-11-21 14:00:00');
+    expect($this->ticketA->first_response_at->timezone('Asia/Jakarta')->format('Y-m-d H:i:s'))->toBe('2026-11-21 14:00:00');
 
     Carbon::setTestNow(null);
 });

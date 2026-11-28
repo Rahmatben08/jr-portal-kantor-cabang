@@ -124,15 +124,15 @@ test('petugas dilarang memperbarui profil kantor', function (): void {
 });
 
 test('aksi verifikasi kantor mengisi tanggal verifikasi dan mencatat audit (FR-A4)', function (): void {
-    $now = Carbon::parse('2026-11-21 11:00:00', 'Asia/Jakarta');
+    $now = Carbon::parse('2026-11-21 11:00:00', 'Asia/Jakarta')->utc();
     Carbon::setTestNow($now);
 
     $this->actingAs($this->adminOfficeA);
 
     // Jalankan prosedur verifikasi
     $this->officeA->update([
-        'verified_at' => $now,
-        'hours_verified_at' => $now,
+        'verified_at' => now(),
+        'hours_verified_at' => now(),
     ]);
 
     AuditLog::query()->create([
@@ -141,15 +141,15 @@ test('aksi verifikasi kantor mengisi tanggal verifikasi dan mencatat audit (FR-A
         'subject_type' => Office::class,
         'subject_id' => $this->officeA->id,
         'changes' => [
-            'verified_at' => $now->toIso8601String(),
+            'verified_at' => now()->toIso8601String(),
         ],
-        'created_at' => $now,
+        'created_at' => now(),
     ]);
 
     $this->officeA->refresh();
     expect($this->officeA->verified_at)->not->toBeNull()
-        ->and($this->officeA->verified_at->format('Y-m-d H:i:s'))->toBe('2026-11-21 11:00:00')
-        ->and($this->officeA->hours_verified_at->format('Y-m-d H:i:s'))->toBe('2026-11-21 11:00:00');
+        ->and($this->officeA->verified_at->timezone('Asia/Jakarta')->format('Y-m-d H:i:s'))->toBe('2026-11-21 11:00:00')
+        ->and($this->officeA->hours_verified_at->timezone('Asia/Jakarta')->format('Y-m-d H:i:s'))->toBe('2026-11-21 11:00:00');
 
     $audit = AuditLog::query()->where('action', 'office.verified')
         ->where('subject_id', $this->officeA->id)
