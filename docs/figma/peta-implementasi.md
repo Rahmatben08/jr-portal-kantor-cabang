@@ -213,3 +213,11 @@ Setiap fase akan didahului *implementation plan* tertulis untuk disetujui, diker
 | `app/Console/Commands/AnonymizeOneConsultationCommand.php:34` | Perintah CLI/aksi anonimisasi 1 tiket | Dicari berdasarkan `ticket_code`; pemanggilan dari UI dibatasi hanya `super_admin`. |
 | `app/Console/Commands/CloseStaleConsultationsCommand.php:39` | Job CLI penutupan tiket diam | Berjalan di CLI (*scheduler*) lintas seluruh kantor. |
 | `app/Console/Commands/FlagSlaConsultationsCommand.php:40` | Job CLI penandaan pelanggaran SLA | Berjalan di CLI (*scheduler*) lintas seluruh kantor. |
+
+---
+
+## 7. Catatan Data Lama — Perubahan Zona Waktu Penyimpanan ke UTC
+
+Sebelum branch `fix/timezone-utc-storage-wib-calc`, aplikasi memakai `APP_TIMEZONE=Asia/Jakarta` tanpa `DB_TIMEZONE` pada koneksi `pgsql`. Pada lingkungan di mana sesi PostgreSQL berjalan di `UTC` (mis. container Linux/CI/VPS), penulisan kolom `timestampTz` dengan format naive berpotensi menggeser nilai stempel waktu sebesar **+7 jam**.
+- **Aturan aktif:** `APP_TIMEZONE=UTC` dan `DB_TIMEZONE=UTC` wajib aktif; penyimpanan selalu UTC dan seluruh perhitungan/tampilan kalender dikonversi eksplisit ke `Asia/Jakarta`.
+- **Penanganan data lama:** Jika terdapat basis data yang berisi **data nyata** yang ditulis sebelum perbaikan ini, seluruh kolom stempel waktu terkait wajib diaudit dan dihitung ulang secara terverifikasi sebelum digunakan. Tidak ada skrip koreksi data otomatis yang dijalankan tanpa persetujuan pemilik sistem; untuk basis data prototipe lokal, lakukan penyegaran bersih (`migrate:fresh --seed`).

@@ -26,7 +26,7 @@ cd jr-portal-kantor-cabang
 cp .env.example .env
 ```
 
-Buka berkas `.env` dan sesuaikan kredensial koneksi PostgreSQL lokal Anda (`DB_USERNAME`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`). Buat dua database PostgreSQL:
+Buka berkas `.env` dan sesuaikan kredensial koneksi PostgreSQL lokal Anda (`DB_USERNAME`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`). Pastikan **`APP_TIMEZONE=UTC`** dan **`DB_TIMEZONE=UTC`** selalu aktif (wajib: seluruh penyimpanan stempel waktu di basis data menggunakan UTC, sementara perhitungan hari/jam kerja serta tampilan kalender dikonversi eksplisit ke `Asia/Jakarta`; zona waktu sistem operasi server tidak boleh menjadi dasar perhitungan). Buat dua database PostgreSQL:
 - `jr_portal` (untuk pengembangan lokal)
 - `jr_portal_testing` (khusus untuk pengujian otomatis Pest)
 
