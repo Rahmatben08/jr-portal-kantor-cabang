@@ -21,21 +21,37 @@ Strategi pencadangan data dirancang untuk menjamin kelangsungan operasional sist
 
 ## 2. Penjadwalan Otomatis di Server Linux
 
-Cadangan data dijalankan secara otomatis melalui penjadwal Cron sistem pengguna `jr-portal` atau `root`:
+### 2.1 Penyiapan Berkas Lingkungan Rahasia (`chmod 600` Milik `root`)
+
+Untuk mencegah frasa sandi tersimpan di riwayat perintah shell (`~/.bash_history`), **jangan pernah mengetikkan nilai `BACKUP_PASSPHRASE` secara langsung pada baris perintah**. Simpan variabel di berkas lingkungan khusus milik `root` dengan izin akses `600`:
+
+```bash
+# Buat berkas kosong milik root dengan izin akses ketat 600
+sudo install -m 600 -o root -g root /dev/null /etc/jr-portal/backup.env
+
+# Isi nama variabel melalui editor (jangan masukkan frasa ke perintah shell)
+# Di dalam /etc/jr-portal/backup.env, definisikan baris:
+#   export BACKUP_PASSPHRASE=<isi frasa sandi kuat di dalam editor>
+sudoedit /etc/jr-portal/backup.env
+```
+
+### 2.2 Jadwal Cron Harian
+
+Cadangan data dijalankan secara otomatis melalui penjadwal Cron sistem pengguna `root` dengan memuat `/etc/jr-portal/backup.env`:
 
 ```bash
 # Buka crontab root
 sudo crontab -e
 
-# Tambahkan baris jadwal backup harian pukul 02.00 WIB (setel BACKUP_PASSPHRASE melalui berkas env khusus root chmod 600 atau variabel lingkungan cron; skrip akan berhenti jika kosong):
-0 2 * * * BACKUP_PASSPHRASE="KUNCI_RAHASIA_BACKUP" /bin/bash /var/www/jr-portal/deploy/backup.sh >> /var/backups/jr-portal/cron.log 2>&1
+# Tambahkan baris jadwal backup harian pukul 02.00 WIB (skrip berhenti bila BACKUP_PASSPHRASE kosong):
+0 2 * * * . /etc/jr-portal/backup.env && /bin/bash /var/www/jr-portal/deploy/backup.sh >> /var/backups/jr-portal/cron.log 2>&1
 ```
 
 ---
 
 ## 3. Langkah Demi Langkah Pemulihan Darurat (*Disaster Recovery*)
 
-Jika terjadi kerusakan server fisik atau bencana pusat data, pemulihan ke server baru dilakukan dengan langkah berikut:
+Jika terjadi kerusakan server fisik atau bencana pusat data, pemulihan ke server baru dilakukan dengan langkah berikut (memuat `BACKUP_PASSPHRASE` dari berkas env `root` berizin `600`):
 
 ```bash
 # 1. Pastikan PostgreSQL telah terpasang dan database target siap
@@ -43,20 +59,20 @@ sudo -u postgres psql -c "CREATE DATABASE jr_portal;"
 sudo -u postgres psql -d jr_portal -c "CREATE EXTENSION IF NOT EXISTS pg_trgm;"
 sudo -u postgres psql -d jr_portal -c "CREATE EXTENSION IF NOT EXISTS unaccent;"
 
-# 2. Dekripsi dan pulihkan data menggunakan skrip restore
+# 2. Dekripsi dan pulihkan data menggunakan berkas env milik root (tanpa frasa di riwayat shell)
 cd /var/www/jr-portal
-sudo BACKUP_PASSPHRASE="KUNCI_RAHASIA_BACKUP" bash deploy/restore.sh /var/backups/jr-portal/jr_portal_20261121_020000.sql.gz.enc jr_portal
+sudo bash -c 'set -a && . /etc/jr-portal/backup.env && set +a && bash /var/www/jr-portal/deploy/restore.sh /var/backups/jr-portal/jr_portal_20261121_020000.sql.gz.enc jr_portal'
 ```
 
 ---
 
 ## 4. Prosedur Uji Verifikasi Pemulihan Rutin (Tanpa Downtime Produksi)
 
-Untuk membuktikan bahwa berkas cadangan tidak mengalami korupsi data (*data corruption*), pengujian pemulihan dilakukan secara berkala ke dalam basis data sementara:
+Untuk membuktikan bahwa berkas cadangan tidak mengalami korupsi data (*data corruption*), pengujian pemulihan dilakukan secara berkala ke dalam basis data sementara dengan memuat `BACKUP_PASSPHRASE` dari berkas env `root` berizin `600`:
 
 ```bash
-# Jalankan skrip verifikasi otomatis (BACKUP_PASSPHRASE wajib disetel)
-sudo BACKUP_PASSPHRASE="KUNCI_RAHASIA_BACKUP" bash /var/www/jr-portal/deploy/restore.sh /var/backups/jr-portal/jr_portal_TERBARU.sql.gz.enc jr_portal_restore_test
+# Jalankan skrip verifikasi otomatis tanpa menempatkan frasa sandi di riwayat shell
+sudo bash -c 'set -a && . /etc/jr-portal/backup.env && set +a && bash /var/www/jr-portal/deploy/restore.sh /var/backups/jr-portal/jr_portal_TERBARU.sql.gz.enc jr_portal_restore_test'
 ```
 
 Skrip ini akan secara otomatis:
@@ -77,3 +93,11 @@ Sistem PT Jasa Raharja (Persero) menetapkan kebijakan hukum teknis berikut:
 2. **Keterisolasian Akses:** Berkas backup disimpan terenkripsi dengan izin akses ketat `chmod 600` (hanya dapat dibaca oleh root) dan tidak dapat diakses oleh staf biasa, admin kantor, maupun pihak luar.
 3. **Penghapusan Alami Melalui Retensi 30 Hari:** Data pemohon yang telah dianonimkan pada basis data produksi aktif akan secara otomatis hilang dari seluruh salinan backup dalam kurun waktu 30 hari seiring dengan siklus rotasi penghapusan arsip backup lama.
 4. **Larangan Restorasi Selektif Data Terhapus:** Jika dilakukan pemulihan database dari backup lama, sistem secara otomatis mengeksekusi job `consultations:anonymize` pasca restorasi guna memastikan data yang sudah berhak dihapus tetap dianonimkan kembali.
+
+---
+
+## 6. Catatan Keamanan Riwayat Git (`BACKUP_PASSPHRASE`)
+
+Nilai bawaan (*fallback*) lama `BACKUP_PASSPHRASE` telah dihapus dari `deploy/backup.sh` dan `deploy/restore.sh`, namun **masih tercatat dalam riwayat commit Git lama (`2b973a9` dst.)**:
+1. Jika nilai bawaan lama tersebut pernah digunakan untuk mengenkripsi berkas cadangan nyata, **frasa sandi (`BACKUP_PASSPHRASE`) dan seluruh berkas cadangan terkait wajib segera diganti/dienkripsi ulang** dengan kunci baru yang kuat.
+2. Sebelum repositori dibuka ke publik, **riwayat Git wajib dibersihkan** (mis. menggunakan `git filter-repo`) agar nilai lama tidak lagi terbaca pada commit historis.

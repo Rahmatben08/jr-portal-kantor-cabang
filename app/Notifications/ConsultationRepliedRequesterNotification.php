@@ -23,8 +23,8 @@ class ConsultationRepliedRequesterNotification extends Notification implements S
 
     public function toMail(object $notifiable): MailMessage
     {
-        $trackingUrl = url('/konsultasi/lacak?kode=' . $this->consultation->ticket_code);
-        $officeName = $this->consultation->office?->name ?? 'Kantor Cabang Jasa Raharja';
+        $trackingUrl = url('/konsultasi/lacak?kode='.$this->consultation->ticket_code);
+        $officeName = $this->consultation->office->name ?? 'Kantor Cabang Jasa Raharja';
 
         return (new MailMessage)
             ->subject("[Jasa Raharja] Tanggapan Petugas atas Tiket: {$this->consultation->ticket_code}")

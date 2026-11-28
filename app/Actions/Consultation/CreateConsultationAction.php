@@ -5,6 +5,7 @@ namespace App\Actions\Consultation;
 use App\Enums\ConsultationStatus;
 use App\Enums\ConsultationTopic;
 use App\Enums\MessageSenderType;
+use App\Models\AuditLog;
 use App\Models\Consultation;
 use App\Models\ConsultationMessage;
 use App\Models\ConsultationStatusHistory;
@@ -28,8 +29,8 @@ class CreateConsultationAction
     /**
      * Membuat tiket konsultasi baru dan pesan inisial pemohon secara transaksional.
      *
-     * @param array $data
      * @return array{0: Consultation, 1: string} [Model Consultation, PIN 6-digit asli]
+     *
      * @throws InvalidArgumentException
      */
     public function execute(array $data): array
@@ -48,7 +49,7 @@ class CreateConsultationAction
         $pinHash = $this->pinService->hash($plainPin);
 
         $emailHash = $email ? hash('sha256', strtolower($email)) : null;
-        $ipHash = ! empty($data['ip_address']) ? hash('sha256', $data['ip_address']) : null;
+        $ipHash = AuditLog::hashIp(isset($data['ip_address']) ? (string) $data['ip_address'] : null);
 
         $topic = $data['topic'] instanceof ConsultationTopic ? $data['topic']->value : $data['topic'];
 

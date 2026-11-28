@@ -33,7 +33,7 @@ class RecordUserLogin
                 'changes' => [
                     'guard' => $event->guard,
                 ],
-                'ip_hash' => request()?->ip() ? hash('sha256', request()->ip()) : null,
+                'ip_hash' => AuditLog::hashCurrentRequestIp(),
                 'created_at' => Carbon::now('Asia/Jakarta'),
             ]);
         }

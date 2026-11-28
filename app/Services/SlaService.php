@@ -12,6 +12,7 @@ class SlaService
      * Jam kerja harian: mulai 08:00 WIB dan selesai 17:00 WIB.
      */
     public const WORK_START_HOUR = 8;
+
     public const WORK_END_HOUR = 17;
 
     /**

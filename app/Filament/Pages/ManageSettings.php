@@ -24,9 +24,13 @@ class ManageSettings extends Page
     protected string $view = 'filament.pages.manage-settings';
 
     public int $sla_response_hours = 24;
+
     public int $auto_close_days = 14;
+
     public int $anonymize_after_months = 12;
+
     public string $consent_version = '1.0';
+
     public string $consent_text = '';
 
     public static function canAccess(): bool
@@ -51,7 +55,7 @@ class ManageSettings extends Page
         // Jika teks persetujuan berubah, otomatis naikkan consent_version (BL-6.4)
         if (trim($this->consent_text) !== trim($oldConsentText) && filled($oldConsentText)) {
             $parts = explode('.', $oldConsentVersion);
-            $major = (int) ($parts[0] ?? 1);
+            $major = ((int) $parts[0]) ?: 1;
             $minor = (int) ($parts[1] ?? 0) + 1;
             $this->consent_version = "{$major}.{$minor}";
         }
@@ -73,7 +77,7 @@ class ManageSettings extends Page
                 'anonymize_after_months' => $this->anonymize_after_months,
                 'consent_version' => $this->consent_version,
             ],
-            'ip_hash' => request()?->ip() ? hash('sha256', request()->ip()) : null,
+            'ip_hash' => AuditLog::hashCurrentRequestIp(),
             'created_at' => Carbon::now('Asia/Jakarta'),
         ]);
 

@@ -6,6 +6,15 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $id
+ * @property int $office_id
+ * @property int $day_of_week
+ * @property string|null $open_time
+ * @property string|null $close_time
+ * @property bool $is_closed
+ * @property-read Office $office
+ */
 class OfficeHour extends Model
 {
     use HasFactory;

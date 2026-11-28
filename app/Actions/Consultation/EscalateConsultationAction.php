@@ -17,11 +17,6 @@ class EscalateConsultationAction
      * Mengalihkan (eskalasi) tiket ke kantor cabang/wilayah lain dengan pencatatan mutlak.
      * Kantor asal secara otomatis kehilangan akses setelah eskalasi berhasil.
      *
-     * @param Consultation $consultation
-     * @param int $toOfficeId
-     * @param string $reason
-     * @param User $user
-     * @return Consultation
      * @throws AuthorizationException|InvalidArgumentException
      */
     public function execute(Consultation $consultation, int $toOfficeId, string $reason, User $user): Consultation

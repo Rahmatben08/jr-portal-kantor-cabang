@@ -2,13 +2,14 @@
 
 namespace App\Filament\Resources\Offices\Schemas;
 
+use App\Enums\OfficeHoursSource;
 use App\Enums\OfficeType;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
 
@@ -26,11 +27,7 @@ class OfficeForm
                     ->schema([
                         Select::make('type')
                             ->label('Tipe Kantor')
-                            ->options([
-                                OfficeType::Branch->value => OfficeType::Branch->label(),
-                                OfficeType::SubBranch->value => OfficeType::SubBranch->label(),
-                                OfficeType::ServicePoint->value => OfficeType::ServicePoint->label(),
-                            ])
+                            ->options(OfficeType::options())
                             ->required()
                             ->disabled(! $isSuperAdmin),
 
@@ -111,12 +108,8 @@ class OfficeForm
                     ->schema([
                         Select::make('hours_source')
                             ->label('Sumber Jam Operasional')
-                            ->options([
-                                'official' => 'Keputusan Resmi Direksi',
-                                'phone_verified' => 'Konfirmasi Telepon Petugas',
-                                'unverified' => 'Belum Terverifikasi',
-                            ])
-                            ->default('official')
+                            ->options(OfficeHoursSource::options())
+                            ->default(OfficeHoursSource::Unknown->value)
                             ->required(),
 
                         DateTimePicker::make('hours_verified_at')

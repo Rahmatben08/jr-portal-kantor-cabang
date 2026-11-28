@@ -3,6 +3,7 @@
 use App\Enums\ConsultationStatus;
 use App\Enums\ConsultationTopic;
 use App\Enums\MessageSenderType;
+use App\Enums\OfficeType;
 use App\Models\Consultation;
 use App\Models\ConsultationFeedback;
 use App\Models\ConsultationMessage;
@@ -11,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 test('kolom data pribadi pemohon pada konsultasi terenkripsi di database dan terdekripsi di model', function (): void {
     $office = Office::query()->create([
-        'type' => \App\Enums\OfficeType::Branch,
+        'type' => OfficeType::Branch,
         'name' => 'Kantor Cabang Uji Enkripsi',
         'slug' => 'kantor-cabang-uji-enkripsi',
         'address' => 'Jl. Enkripsi No. 1',
@@ -61,7 +62,7 @@ test('kolom data pribadi pemohon pada konsultasi terenkripsi di database dan ter
 
 test('isi pesan dan komentar umpan balik terenkripsi pada basis data saat diam', function (): void {
     $office = Office::query()->create([
-        'type' => \App\Enums\OfficeType::Branch,
+        'type' => OfficeType::Branch,
         'name' => 'Kantor Cabang Uji Pesan',
         'slug' => 'kantor-cabang-uji-pesan',
         'address' => 'Jl. Pesan No. 2',

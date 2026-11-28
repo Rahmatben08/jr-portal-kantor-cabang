@@ -41,6 +41,7 @@ class Post extends Model
     {
         if ($value === null) {
             $this->attributes['body'] = null;
+
             return;
         }
 

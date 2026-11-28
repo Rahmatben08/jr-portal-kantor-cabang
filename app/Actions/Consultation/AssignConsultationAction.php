@@ -15,9 +15,6 @@ class AssignConsultationAction
     /**
      * Menugaskan tiket konsultasi kepada petugas kantor.
      *
-     * @param Consultation $consultation
-     * @param User $user
-     * @return Consultation
      * @throws AuthorizationException
      */
     public function execute(Consultation $consultation, User $user): Consultation
@@ -28,7 +25,7 @@ class AssignConsultationAction
         }
 
         return DB::transaction(function () use ($consultation, $user) {
-            $fromStatus = $consultation->status instanceof ConsultationStatus ? $consultation->status->value : $consultation->status;
+            $fromStatus = $consultation->status->value;
             $toStatus = ($fromStatus === ConsultationStatus::New->value)
                 ? ConsultationStatus::InProgress->value
                 : $fromStatus;

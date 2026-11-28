@@ -20,12 +20,10 @@ class ReplyConsultationAction
     /**
      * Mengirimkan balasan resmi pada percakapan tiket konsultasi.
      *
-     * @param Consultation $consultation
-     * @param string $body
-     * @param string $senderType 'officer' atau 'requester'
-     * @param User|null $user Wajib diisi jika senderType adalah 'officer'
-     * @param string|null $targetStatus Opsional: 'waiting_requester' atau 'answered'
-     * @return ConsultationMessage
+     * @param  string  $senderType  'officer' atau 'requester'
+     * @param  User|null  $user  Wajib diisi jika senderType adalah 'officer'
+     * @param  string|null  $targetStatus  Opsional: 'waiting_requester' atau 'answered'
+     *
      * @throws AuthorizationException|InvalidArgumentException
      */
     public function execute(
@@ -51,7 +49,7 @@ class ReplyConsultationAction
 
         $message = DB::transaction(function () use ($consultation, $body, $senderType, $user, $targetStatus) {
             $now = Carbon::now('Asia/Jakarta');
-            $fromStatus = $consultation->status instanceof ConsultationStatus ? $consultation->status->value : $consultation->status;
+            $fromStatus = $consultation->status->value;
 
             // 1. Simpan pesan percakapan
             $message = ConsultationMessage::query()->create([

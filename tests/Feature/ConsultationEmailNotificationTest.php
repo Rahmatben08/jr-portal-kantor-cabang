@@ -61,11 +61,11 @@ test('notifikasi email terkirim saat tiket dibuat dan terbukti bebas dari PIN se
             // Subject memuat kode tiket
             expect($mail->subject)->toContain($consultation->ticket_code);
 
-            $renderedMail = implode(' ', $mail->introLines) . ' ' . implode(' ', $mail->outroLines);
+            $renderedMail = implode(' ', $mail->introLines).' '.implode(' ', $mail->outroLines);
 
             // Wajib memuat kode tiket dan tautan
             expect($renderedMail)->toContain($consultation->ticket_code)
-                ->and($mail->actionUrl)->toContain('/konsultasi/lacak?kode=' . $consultation->ticket_code);
+                ->and($mail->actionUrl)->toContain('/konsultasi/lacak?kode='.$consultation->ticket_code);
 
             // ATURAN PRIVASI MUTLAK: DILARANG MEMUAT PIN ATAU ISI PESAN SENSITIF
             expect($renderedMail)->not->toContain($plainPin)
@@ -82,7 +82,7 @@ test('notifikasi email terkirim saat tiket dibuat dan terbukti bebas dari PIN se
         ConsultationCreatedOfficerNotification::class,
         function ($notification) use ($consultation) {
             $mail = $notification->toMail($this->officer);
-            $rendered = implode(' ', $mail->introLines) . ' ' . implode(' ', $mail->outroLines);
+            $rendered = implode(' ', $mail->introLines).' '.implode(' ', $mail->outroLines);
 
             expect($mail->subject)->toContain($consultation->ticket_code)
                 ->and($rendered)->toContain($consultation->ticket_code)
@@ -139,7 +139,7 @@ test('notifikasi balasan petugas terkirim ke pemohon dan bebas isi pesan (AC-C4.
         ConsultationRepliedRequesterNotification::class,
         function ($notification, $channels, $notifiable) use ($consultation, $plainPin) {
             $mail = $notification->toMail($notifiable);
-            $rendered = implode(' ', $mail->introLines) . ' ' . implode(' ', $mail->outroLines);
+            $rendered = implode(' ', $mail->introLines).' '.implode(' ', $mail->outroLines);
 
             expect($mail->subject)->toContain($consultation->ticket_code)
                 ->and($rendered)->toContain($consultation->ticket_code)

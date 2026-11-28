@@ -2,18 +2,15 @@
 
 use App\Actions\Consultation\AddInternalNoteAction;
 use App\Actions\Consultation\AssignConsultationAction;
-use App\Actions\Consultation\CloseConsultationAction;
 use App\Actions\Consultation\CreateConsultationAction;
 use App\Actions\Consultation\EscalateConsultationAction;
 use App\Actions\Consultation\ReplyConsultationAction;
-use App\Enums\ConsultationStatus;
 use App\Enums\ConsultationTopic;
 use App\Enums\OfficeType;
 use App\Enums\UserRole;
 use App\Filament\Resources\Consultations\ConsultationResource;
 use App\Filament\Resources\Consultations\Pages\ViewConsultation;
 use App\Models\AuditLog;
-use App\Models\Consultation;
 use App\Models\Office;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -215,7 +212,7 @@ test('eskalasi tiket antar kantor memindahkan kepemilikan dan mencabut akses kan
     expect(Gate::forUser($this->officerB)->allows('view', $this->ticketA))->toBeTrue();
 
     // Riwayat eskalasi tercatat lengkap
-    $history = $this->ticketA->statusHistories()->latest()->first();
+    $history = $this->ticketA->statusHistories()->latest('id')->first();
     expect($history->from_office_id)->toBe($this->officeA->id)
         ->and($history->to_office_id)->toBe($this->officeB->id)
         ->and($history->note)->toContain('Kewenangan penanganan kasus berada di wilayah Jawa Timur.');

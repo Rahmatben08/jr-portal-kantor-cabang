@@ -2,11 +2,9 @@
 
 namespace App\Filament\Resources\AuditLogs\Tables;
 
-use App\Models\AuditLog;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\KeyValueEntry;
 use Filament\Infolists\Components\TextEntry;
-use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -54,7 +52,7 @@ class AuditLogsTable
 
                 TextColumn::make('ip_hash')
                     ->label('Hash Alamat IP (UU PDP)')
-                    ->formatStateUsing(fn ($state): string => $state ? substr((string) $state, 0, 10) . '...' : '-')
+                    ->formatStateUsing(fn ($state): string => $state ? substr((string) $state, 0, 10).'...' : '-')
                     ->fontFamily('tabular'),
             ])
             ->filters([

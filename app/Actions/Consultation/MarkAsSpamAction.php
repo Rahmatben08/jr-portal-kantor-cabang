@@ -15,10 +15,6 @@ class MarkAsSpamAction
     /**
      * Menandai tiket konsultasi sebagai spam atau pesan sampah yang tidak relevan.
      *
-     * @param Consultation $consultation
-     * @param User $user
-     * @param string|null $reason
-     * @return Consultation
      * @throws AuthorizationException
      */
     public function execute(Consultation $consultation, User $user, ?string $reason = null): Consultation

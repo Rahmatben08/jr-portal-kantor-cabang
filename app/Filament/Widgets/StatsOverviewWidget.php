@@ -20,8 +20,12 @@ class StatsOverviewWidget extends BaseStatsOverviewWidget
         }
 
         $query = Consultation::query();
-        if (! $user->isSuperAdmin() && $user->office_id !== null) {
-            $query->where('office_id', $user->office_id);
+        if (! $user->isSuperAdmin()) {
+            if ($user->office_id === null) {
+                $query->whereRaw('1 = 0');
+            } else {
+                $query->where('office_id', $user->office_id);
+            }
         }
 
         // 1. Tiket Aktif (Baru & Dalam Proses)
@@ -42,7 +46,7 @@ class StatsOverviewWidget extends BaseStatsOverviewWidget
             ->value('avg_hours');
 
         $avgResponseFormatted = $avgResponseHours !== null
-            ? number_format((float) $avgResponseHours, 1, ',', '.') . ' Jam'
+            ? number_format((float) $avgResponseHours, 1, ',', '.').' Jam'
             : '-';
 
         // 4. Rata-rata Penilaian Kepuasan (1-5 Bintang)
@@ -52,10 +56,10 @@ class StatsOverviewWidget extends BaseStatsOverviewWidget
             ->avg('rating');
 
         $avgRatingFormatted = $avgRating !== null
-            ? number_format((float) $avgRating, 1, ',', '.') . ' / 5.0'
+            ? number_format((float) $avgRating, 1, ',', '.').' / 5.0'
             : '-';
 
-        $scopeLabel = $user->isSuperAdmin() ? 'Nasional' : ($user->office?->name ?? 'Cabang');
+        $scopeLabel = $user->isSuperAdmin() ? 'Nasional' : ($user->office->name ?? 'Cabang');
 
         return [
             Stat::make('Tiket Aktif Antrean', $activeCount)

@@ -1,5 +1,7 @@
 <?php
 
+use App\Livewire\ClaimGuideWizard;
+use App\Livewire\OfficeDirectory;
 use App\Models\Office;
 use App\Models\Post;
 use Database\Seeders\BenefitRuleSeeder;
@@ -72,7 +74,7 @@ test('direktori kantor dapat diakses dan komponen livewire berfungsi', function 
     $response->assertStatus(200);
     $response->assertSee('Direktori Kantor Cabang');
 
-    Livewire::test(\App\Livewire\OfficeDirectory::class)
+    Livewire::test(OfficeDirectory::class)
         ->assertSee('Kantor Cabang Sumatera Selatan')
         ->set('keyword', 'Rivai')
         ->assertSee('Kantor Cabang Sumatera Selatan')
@@ -102,7 +104,7 @@ test('panduan wizard santunan dapat diakses dan berganti langkah', function () {
     $response->assertSee('Panduan Hak Santunan');
     $response->assertSee('Dokumen Persyaratan');
 
-    Livewire::test(\App\Livewire\ClaimGuideWizard::class)
+    Livewire::test(ClaimGuideWizard::class)
         ->assertSee('Pilih Kondisi Korban Akibat Kecelakaan')
         ->call('selectScenario', 'luka')
         ->assertSee('Pilih Jenis Kejadian Kecelakaan')
@@ -131,7 +133,7 @@ test('halaman dasar hukum, faq, berita, kanal resmi, privasi, dan penafian dapat
     $post = Post::query()->first();
     expect($post)->not->toBeNull();
 
-    $resNewsDetail = $this->get('/berita/' . $post->slug);
+    $resNewsDetail = $this->get('/berita/'.$post->slug);
     $resNewsDetail->assertStatus(200);
     $resNewsDetail->assertSee($post->title);
 
@@ -180,5 +182,5 @@ test('robots txt dan sitemap xml merespons dengan benar sesuai sakelar indeks', 
     $resRobotsTrue->assertStatus(200);
     $resRobotsTrue->assertSee('Allow: /');
     $resRobotsTrue->assertSee('Disallow: /admin');
-    $resRobotsTrue->assertSee('Sitemap: ' . url('/sitemap.xml'));
+    $resRobotsTrue->assertSee('Sitemap: '.url('/sitemap.xml'));
 });

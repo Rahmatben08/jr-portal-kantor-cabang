@@ -16,10 +16,12 @@
                     @endif
                 </div>
 
-                <!-- Status Jam Layanan Hari Ini -->
-                <x-badge :type="$currentStatus['badge']">
-                    {{ $currentStatus['label'] }}
-                </x-badge>
+                <!-- Status Jam Layanan Hari Ini (hanya tampil bila sumber terkonfirmasi official/phone) -->
+                @if (in_array($currentStatus['status'], ['open', 'closed'], true))
+                    <x-badge :type="$currentStatus['badge']">
+                        {{ $currentStatus['label'] }}
+                    </x-badge>
+                @endif
             </div>
 
             <div class="space-y-2">
@@ -95,47 +97,53 @@
 
                 <!-- Kartu Jadwal Operasional Mingguan -->
                 <x-card title="Jadwal Jam Operasional">
+                    @php
+                        $hasConfirmedHoursSource = $office->hours_source !== null
+                            && $office->hours_source !== \App\Enums\OfficeHoursSource::Unknown;
+                    @endphp
                     <div class="space-y-4">
-                        <div class="overflow-hidden border border-slate-200 rounded-lg">
-                            <table class="w-full text-sm text-left">
-                                <thead class="bg-slate-50 text-slate-700 text-xs uppercase font-semibold border-b border-slate-200">
-                                    <tr>
-                                        <th class="px-4 py-3">Hari</th>
-                                        <th class="px-4 py-3">Jam Buka</th>
-                                        <th class="px-4 py-3">Jam Tutup</th>
-                                        <th class="px-4 py-3">Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100">
-                                    @php
-                                        $currentDayOfWeek = \Carbon\Carbon::now('Asia/Jakarta')->dayOfWeek;
-                                    @endphp
-                                    @foreach ($office->hours->sortBy('day_of_week') as $hour)
-                                        <tr class="{{ $hour->day_of_week === $currentDayOfWeek ? 'bg-sky-50/60 font-semibold text-[#0B4F8A]' : 'text-slate-700' }}">
-                                            <td class="px-4 py-2.5 flex items-center gap-1.5">
-                                                <span>{{ $hour->dayName() }}</span>
-                                                @if ($hour->day_of_week === $currentDayOfWeek)
-                                                    <span class="text-[10px] bg-[#0B4F8A] text-white px-1.5 py-0.2 rounded font-bold">Hari ini</span>
-                                                @endif
-                                            </td>
-                                            <td class="px-4 py-2.5 font-mono text-xs">
-                                                {{ $hour->is_closed || ! $hour->open_time ? '—' : substr((string) $hour->open_time, 0, 5) . ' WIB' }}
-                                            </td>
-                                            <td class="px-4 py-2.5 font-mono text-xs">
-                                                {{ $hour->is_closed || ! $hour->close_time ? '—' : substr((string) $hour->close_time, 0, 5) . ' WIB' }}
-                                            </td>
-                                            <td class="px-4 py-2.5">
-                                                @if ($hour->is_closed)
-                                                    <span class="text-rose-600 font-semibold text-xs">Tutup</span>
-                                                @else
-                                                    <span class="text-emerald-700 font-semibold text-xs">Operasional</span>
-                                                @endif
-                                            </td>
+                        @if ($hasConfirmedHoursSource && $office->hours->isNotEmpty())
+                            <div class="overflow-hidden border border-slate-200 rounded-lg">
+                                <table class="w-full text-sm text-left">
+                                    <thead class="bg-slate-50 text-slate-700 text-xs uppercase font-semibold border-b border-slate-200">
+                                        <tr>
+                                            <th class="px-4 py-3">Hari</th>
+                                            <th class="px-4 py-3">Jam Buka</th>
+                                            <th class="px-4 py-3">Jam Tutup</th>
+                                            <th class="px-4 py-3">Status</th>
                                         </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        @php
+                                            $currentDayOfWeek = \Carbon\Carbon::now('Asia/Jakarta')->dayOfWeek;
+                                        @endphp
+                                        @foreach ($office->hours->sortBy('day_of_week') as $hour)
+                                            <tr class="{{ $hour->day_of_week === $currentDayOfWeek ? 'bg-sky-50/60 font-semibold text-[#0B4F8A]' : 'text-slate-700' }}">
+                                                <td class="px-4 py-2.5 flex items-center gap-1.5">
+                                                    <span>{{ $hour->dayName() }}</span>
+                                                    @if ($hour->day_of_week === $currentDayOfWeek)
+                                                        <span class="text-[10px] bg-[#0B4F8A] text-white px-1.5 py-0.2 rounded font-bold">Hari ini</span>
+                                                    @endif
+                                                </td>
+                                                <td class="px-4 py-2.5 font-mono text-xs">
+                                                    {{ $hour->is_closed || ! $hour->open_time ? '—' : substr((string) $hour->open_time, 0, 5) . ' WIB' }}
+                                                </td>
+                                                <td class="px-4 py-2.5 font-mono text-xs">
+                                                    {{ $hour->is_closed || ! $hour->close_time ? '—' : substr((string) $hour->close_time, 0, 5) . ' WIB' }}
+                                                </td>
+                                                <td class="px-4 py-2.5">
+                                                    @if ($hour->is_closed)
+                                                        <span class="text-rose-600 font-semibold text-xs">Tutup</span>
+                                                    @else
+                                                        <span class="text-emerald-700 font-semibold text-xs">Operasional</span>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
 
                         <x-alert type="info">
                             <strong>Keterangan Jam Layanan:</strong> {{ $currentStatus['note'] }} (Sumber data: {{ $currentStatus['source_label'] }}).

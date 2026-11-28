@@ -23,4 +23,3 @@ class ListConsultations extends ListRecords
         ];
     }
 }
-

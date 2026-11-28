@@ -4,7 +4,6 @@ use App\Actions\Consultation\CloseConsultationAction;
 use App\Actions\Consultation\CreateConsultationAction;
 use App\Enums\ConsultationStatus;
 use App\Enums\ConsultationTopic;
-use App\Models\Consultation;
 use App\Models\Office;
 use App\Models\Setting;
 use Illuminate\Console\Scheduling\Schedule;

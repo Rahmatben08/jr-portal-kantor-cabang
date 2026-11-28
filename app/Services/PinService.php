@@ -53,7 +53,7 @@ class PinService
         }
 
         if ($ip) {
-            $ipKey = "consultation_lockout_ip:{$ticketCode}:" . md5($ip);
+            $ipKey = "consultation_lockout_ip:{$ticketCode}:".md5($ip);
             if (Cache::has($ipKey)) {
                 return true;
             }
@@ -74,7 +74,7 @@ class PinService
         Cache::put($attemptsKey, $attempts, now()->addSeconds(self::LOCKOUT_DURATION_SECONDS));
 
         if ($ip) {
-            $ipAttemptsKey = "consultation_attempts_ip:{$ticketCode}:" . md5($ip);
+            $ipAttemptsKey = "consultation_attempts_ip:{$ticketCode}:".md5($ip);
             $ipAttempts = (int) Cache::get($ipAttemptsKey, 0) + 1;
             Cache::put($ipAttemptsKey, $ipAttempts, now()->addSeconds(self::LOCKOUT_DURATION_SECONDS));
         }
@@ -94,7 +94,7 @@ class PinService
         Cache::put("consultation_lockout:{$ticketCode}", true, now()->addSeconds(self::LOCKOUT_DURATION_SECONDS));
 
         if ($ip) {
-            Cache::put("consultation_lockout_ip:{$ticketCode}:" . md5($ip), true, now()->addSeconds(self::LOCKOUT_DURATION_SECONDS));
+            Cache::put("consultation_lockout_ip:{$ticketCode}:".md5($ip), true, now()->addSeconds(self::LOCKOUT_DURATION_SECONDS));
         }
     }
 
@@ -107,8 +107,8 @@ class PinService
         Cache::forget("consultation_lockout:{$ticketCode}");
 
         if ($ip) {
-            Cache::forget("consultation_attempts_ip:{$ticketCode}:" . md5($ip));
-            Cache::forget("consultation_lockout_ip:{$ticketCode}:" . md5($ip));
+            Cache::forget("consultation_attempts_ip:{$ticketCode}:".md5($ip));
+            Cache::forget("consultation_lockout_ip:{$ticketCode}:".md5($ip));
         }
     }
 

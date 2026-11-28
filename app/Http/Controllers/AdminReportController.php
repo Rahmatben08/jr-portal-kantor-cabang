@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ConsultationStatus;
+use App\Enums\ConsultationTopic;
 use App\Models\AuditLog;
 use App\Models\Consultation;
 use Illuminate\Http\Request;
@@ -19,7 +21,7 @@ class AdminReportController extends Controller
         $user = $request->user();
         abort_unless($user && $user->is_active && ($user->isSuperAdmin() || $user->isBranchAdmin()), 403);
 
-        $query = Consultation::query()
+        $query = DB::table('consultations')
             ->join('offices', 'consultations.office_id', '=', 'offices.id')
             ->leftJoin('consultation_feedbacks', 'consultations.id', '=', 'consultation_feedbacks.consultation_id')
             ->select([
@@ -34,8 +36,18 @@ class AdminReportController extends Controller
             ->orderBy('offices.name')
             ->orderBy('consultations.topic');
 
-        if (! $user->isSuperAdmin() && $user->office_id !== null) {
+        if (! $user->isSuperAdmin()) {
+            abort_if($user->office_id === null, 403);
             $query->where('consultations.office_id', $user->office_id);
+            $auditScope = $user->office_id;
+        } else {
+            $officeFilter = $request->integer('office_id');
+            if ($officeFilter > 0) {
+                $query->where('consultations.office_id', $officeFilter);
+                $auditScope = $officeFilter;
+            } else {
+                $auditScope = 'all';
+            }
         }
 
         $records = $query->get();
@@ -47,14 +59,14 @@ class AdminReportController extends Controller
             'subject_type' => Consultation::class,
             'subject_id' => null,
             'changes' => [
-                'scope' => $user->isSuperAdmin() ? 'all' : $user->office_id,
+                'scope' => $auditScope,
                 'total_rows' => $records->count(),
             ],
-            'ip_hash' => $request->ip() ? hash('sha256', $request->ip()) : null,
+            'ip_hash' => AuditLog::hashIp($request->ip()),
             'created_at' => Carbon::now('Asia/Jakarta'),
         ]);
 
-        $fileName = 'laporan-agregat-konsultasi-' . date('Ymd-His') . '.csv';
+        $fileName = 'laporan-agregat-konsultasi-'.date('Ymd-His').'.csv';
 
         return response()->streamDownload(function () use ($records) {
             $handle = fopen('php://output', 'w');
@@ -70,13 +82,11 @@ class AdminReportController extends Controller
             ]);
 
             foreach ($records as $row) {
-                $topicLabel = $row->topic instanceof \App\Enums\ConsultationTopic
-                    ? $row->topic->label()
-                    : ($row->topic?->value ?? (string) $row->topic);
+                $topicValue = (string) $row->topic;
+                $topicLabel = ConsultationTopic::tryFrom($topicValue)?->label() ?? $topicValue;
 
-                $statusLabel = $row->status instanceof \App\Enums\ConsultationStatus
-                    ? $row->status->label()
-                    : ($row->status?->value ?? (string) $row->status);
+                $statusValue = (string) $row->status;
+                $statusLabel = ConsultationStatus::tryFrom($statusValue)?->label() ?? $statusValue;
 
                 fputcsv($handle, [
                     $row->office_name,

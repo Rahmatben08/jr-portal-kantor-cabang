@@ -34,17 +34,17 @@ class ReportOfficesCommand extends Command
             return self::SUCCESS;
         }
 
-        $tableData = $offices->map(fn (Office $o) => [
+        $tableData = $offices->values()->map(fn (Office $o): array => [
             'ID' => $o->id,
             'Tipe' => $o->type->label(),
             'Nama Kantor' => $o->name,
             'Kota / Kab' => $o->city,
             'Provinsi' => $o->province,
-            'Kantor Induk' => $o->parent?->name ?? '— (Pusat)',
+            'Kantor Induk' => $o->parent->name ?? '— (Pusat)',
             'Klaim' => $o->handles_claims ? 'Ya' : 'Tidak',
             'Sumber Jam' => $o->hours_source?->label() ?? 'Belum',
             'Aktif' => $o->is_active ? 'Ya' : 'Tidak',
-        ]);
+        ])->all();
 
         $this->table(
             ['ID', 'Tipe', 'Nama Kantor', 'Kota / Kab', 'Provinsi', 'Kantor Induk', 'Klaim', 'Sumber Jam', 'Aktif'],

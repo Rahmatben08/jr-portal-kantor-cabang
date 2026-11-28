@@ -8,7 +8,6 @@ use App\Models\User;
 use App\Notifications\ConsultationSlaWarningNotification;
 use App\Services\SlaService;
 use Illuminate\Console\Command;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 
 class FlagSlaConsultationsCommand extends Command
@@ -62,6 +61,7 @@ class FlagSlaConsultationsCommand extends Command
 
         if ($count === 0) {
             $this->info('Seluruh tiket aktif berada dalam batas waktu aman SLA.');
+
             return self::SUCCESS;
         }
 
@@ -73,6 +73,7 @@ class FlagSlaConsultationsCommand extends Command
                 $this->line("- [{$t->ticket_code}] Kantor: {$t->office?->name}, Terpakai: {$item['elapsed']} jam kerja (Target: {$targetHours} jam)");
             }
             $this->info('[DRY-RUN] Tidak ada stempel waktu yang disimpan di database.');
+
             return self::SUCCESS;
         }
 

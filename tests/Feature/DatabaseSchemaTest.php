@@ -2,7 +2,6 @@
 
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-use Tests\TestCase;
 
 test('trigger database mengisi kolom search_vector pada offices secara otomatis', function (): void {
     $officeId = DB::table('offices')->insertGetId([

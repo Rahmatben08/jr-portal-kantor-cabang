@@ -28,11 +28,21 @@ class ViewConsultation extends ViewRecord
 
     protected string $view = 'filament.resources.consultations.pages.view-consultation';
 
+    protected function consultation(): Consultation
+    {
+        $record = $this->getRecord();
+        if (! $record instanceof Consultation) {
+            throw new \LogicException('Record halaman detail konsultasi bukan instance Consultation.');
+        }
+
+        return $record;
+    }
+
     public function mount(int|string $record): void
     {
         parent::mount($record);
 
-        $consultation = $this->getRecord();
+        $consultation = $this->consultation();
 
         // Pemeriksaan otorisasi ketat (AC-C5.3)
         abort_unless(auth()->user()?->can('view', $consultation), 403);
@@ -44,7 +54,7 @@ class ViewConsultation extends ViewRecord
             'subject_type' => Consultation::class,
             'subject_id' => $consultation->id,
             'changes' => null,
-            'ip_hash' => request()?->ip() ? hash('sha256', request()->ip()) : null,
+            'ip_hash' => AuditLog::hashCurrentRequestIp(),
             'created_at' => Carbon::now('Asia/Jakarta'),
         ]);
     }
@@ -56,10 +66,10 @@ class ViewConsultation extends ViewRecord
                 ->label('Ambil Tiket Ini')
                 ->icon(Heroicon::OutlinedUserPlus)
                 ->color('primary')
-                ->visible(fn (): bool => ! $this->getRecord()->isClosed() && $this->getRecord()->assigned_to !== auth()->id())
+                ->visible(fn (): bool => ! $this->consultation()->isClosed() && $this->consultation()->assigned_to !== auth()->id())
                 ->action(function (): void {
-                    app(AssignConsultationAction::class)->execute($this->getRecord(), auth()->user());
-                    $this->getRecord()->refresh();
+                    app(AssignConsultationAction::class)->execute($this->consultation(), auth()->user());
+                    $this->consultation()->refresh();
 
                     Notification::make()
                         ->title('Tiket berhasil ditugaskan kepada Anda.')
@@ -71,7 +81,7 @@ class ViewConsultation extends ViewRecord
                 ->label('Kirim Balasan Publik')
                 ->icon(Heroicon::OutlinedChatBubbleLeftEllipsis)
                 ->color('success')
-                ->visible(fn (): bool => ! $this->getRecord()->isClosed())
+                ->visible(fn (): bool => ! $this->consultation()->isClosed())
                 ->modalHeading('Kirim Tanggapan Resmi ke Penanya')
                 ->modalDescription('Balasan ini akan dapat dibaca langsung oleh penanya di portal publik melalui fitur lacak tiket.')
                 ->form([
@@ -79,6 +89,7 @@ class ViewConsultation extends ViewRecord
                         ->label('Gunakan Templat Balasan Siap Pakai (Opsional)')
                         ->options(function () {
                             $user = auth()->user();
+
                             return CannedResponse::query()
                                 ->where(function ($q) use ($user) {
                                     $q->whereNull('office_id');
@@ -115,14 +126,14 @@ class ViewConsultation extends ViewRecord
                 ])
                 ->action(function (array $data): void {
                     app(ReplyConsultationAction::class)->execute(
-                        $this->getRecord(),
+                        $this->consultation(),
                         $data['body'],
                         'officer',
                         auth()->user(),
                         $data['status']
                     );
 
-                    $this->getRecord()->refresh();
+                    $this->consultation()->refresh();
 
                     Notification::make()
                         ->title('Tanggapan berhasil dikirim dan email notifikasi telah diteruskan ke penanya.')
@@ -134,7 +145,7 @@ class ViewConsultation extends ViewRecord
                 ->label('Catatan Internal')
                 ->icon(Heroicon::OutlinedLockClosed)
                 ->color('warning')
-                ->visible(fn (): bool => ! $this->getRecord()->isClosed())
+                ->visible(fn (): bool => ! $this->consultation()->isClosed())
                 ->modalHeading('Tambah Catatan Internal Petugas (Hanya Staf)')
                 ->modalDescription('Catatan ini bersifat rahasia kedinasan dan TIDAK AKAN PERNAH ditampilkan kepada penanya di portal publik.')
                 ->form([
@@ -146,12 +157,12 @@ class ViewConsultation extends ViewRecord
                 ])
                 ->action(function (array $data): void {
                     app(AddInternalNoteAction::class)->execute(
-                        $this->getRecord(),
+                        $this->consultation(),
                         $data['body'],
                         auth()->user()
                     );
 
-                    $this->getRecord()->refresh();
+                    $this->consultation()->refresh();
 
                     Notification::make()
                         ->title('Catatan internal staf berhasil disimpan.')
@@ -163,7 +174,7 @@ class ViewConsultation extends ViewRecord
                 ->label('Eskalasi Kantor')
                 ->icon(Heroicon::OutlinedArrowRightCircle)
                 ->color('gray')
-                ->visible(fn (): bool => ! $this->getRecord()->isClosed())
+                ->visible(fn (): bool => ! $this->consultation()->isClosed())
                 ->modalHeading('Eskalasi / Alihkan Tiket ke Kantor Lain (FR-C6)')
                 ->modalDescription('Tiket akan dialihkan ke kantor tujuan. Staf kantor saat ini akan kehilangan hak akses terhadap tiket ini.')
                 ->form([
@@ -171,7 +182,7 @@ class ViewConsultation extends ViewRecord
                         ->label('Kantor Cabang / Perwakilan Tujuan')
                         ->options(function () {
                             return Office::query()
-                                ->where('id', '!=', $this->getRecord()->office_id)
+                                ->where('id', '!=', $this->consultation()->office_id)
                                 ->where('is_active', true)
                                 ->pluck('name', 'id');
                         })
@@ -188,7 +199,7 @@ class ViewConsultation extends ViewRecord
                     $toOffice = Office::findOrFail($data['to_office_id']);
 
                     app(EscalateConsultationAction::class)->execute(
-                        $this->getRecord(),
+                        $this->consultation(),
                         (int) $data['to_office_id'],
                         $data['note'],
                         auth()->user()
@@ -206,7 +217,7 @@ class ViewConsultation extends ViewRecord
                 ->label('Tutup Tiket')
                 ->icon(Heroicon::OutlinedCheckCircle)
                 ->color('danger')
-                ->visible(fn (): bool => ! $this->getRecord()->isClosed())
+                ->visible(fn (): bool => ! $this->consultation()->isClosed())
                 ->modalHeading('Tutup Konsultasi')
                 ->modalDescription('Setelah ditutup, tiket ini tidak dapat dibalas lagi oleh penanya.')
                 ->form([
@@ -218,12 +229,12 @@ class ViewConsultation extends ViewRecord
                 ])
                 ->action(function (array $data): void {
                     app(CloseConsultationAction::class)->execute(
-                        $this->getRecord(),
+                        $this->consultation(),
                         auth()->user(),
                         $data['note']
                     );
 
-                    $this->getRecord()->refresh();
+                    $this->consultation()->refresh();
 
                     Notification::make()
                         ->title('Tiket konsultasi telah resmi ditutup.')
@@ -239,13 +250,13 @@ class ViewConsultation extends ViewRecord
                 ->modalHeading('Anonimisasi Data Pribadi Segera (FR-C10)')
                 ->modalDescription('Tindakan ini akan menghapus seluruh data pribadi pemohon (nama, kontak, subjek, dan riwayat pesan) secara permanen sesuai amanat UU No. 27/2022. Data agregat statistik akan tetap dipertahankan. Tindakan ini tidak dapat dibatalkan.')
                 ->modalSubmitActionLabel('Ya, Hapus Data Pribadi Sekarang')
-                ->visible(fn (): bool => auth()->user()?->isSuperAdmin() && $this->getRecord()->anonymized_at === null)
+                ->visible(fn (): bool => auth()->user()?->isSuperAdmin() && $this->consultation()->anonymized_at === null)
                 ->action(function (): void {
                     Artisan::call('consultations:anonymize-one', [
-                        'code' => $this->getRecord()->ticket_code,
+                        'code' => $this->consultation()->ticket_code,
                     ]);
 
-                    $this->getRecord()->refresh();
+                    $this->consultation()->refresh();
 
                     Notification::make()
                         ->title('Seluruh data pribadi pada tiket berhasil dianonimkan sesuai UU PDP.')

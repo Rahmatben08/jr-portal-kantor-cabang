@@ -25,7 +25,7 @@ class ConsultationCreatedOfficerNotification extends Notification implements Sho
     {
         $adminUrl = url('/admin');
         $topicLabel = $this->consultation->topic->label();
-        $officeName = $this->consultation->office?->name ?? 'Kantor Cabang';
+        $officeName = $this->consultation->office->name ?? 'Kantor Cabang';
 
         return (new MailMessage)
             ->subject("[Panel Petugas] Tiket Konsultasi Baru Masuk: {$this->consultation->ticket_code}")

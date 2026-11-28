@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\ConsultationForm;
 use App\Models\Consultation;
 use App\Models\Office;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,12 +36,12 @@ test('halaman formulir konsultasi dapat diakses publik dengan peringatan privasi
 
 test('formulir konsultasi mendukung prefill kantor via parameter URL', function () {
     Livewire::withQueryParams(['kantor' => 'kantor-cabang-sumatera-selatan'])
-        ->test(\App\Livewire\ConsultationForm::class)
+        ->test(ConsultationForm::class)
         ->assertSet('office_id', $this->office->id);
 });
 
 test('formulir memvalidasi kewajiban isian dan minimal satu kontak balasan', function () {
-    Livewire::test(\App\Livewire\ConsultationForm::class)
+    Livewire::test(ConsultationForm::class)
         ->set('office_id', null)
         ->set('subject', '')
         ->set('body', '')
@@ -50,7 +51,7 @@ test('formulir memvalidasi kewajiban isian dan minimal satu kontak balasan', fun
         ->assertHasErrors(['office_id', 'subject', 'body', 'requester_name', 'consent']);
 
     // Validasi kontak: harus ada minimal email atau telepon
-    Livewire::test(\App\Livewire\ConsultationForm::class)
+    Livewire::test(ConsultationForm::class)
         ->set('office_id', $this->office->id)
         ->set('topic', 'documents')
         ->set('subject', 'Pertanyaan berkas santunan luka')
@@ -64,7 +65,7 @@ test('formulir memvalidasi kewajiban isian dan minimal satu kontak balasan', fun
 });
 
 test('formulir mendeteksi dan menolak pencantuman NIK 16 digit proaktif', function () {
-    Livewire::test(\App\Livewire\ConsultationForm::class)
+    Livewire::test(ConsultationForm::class)
         ->set('office_id', $this->office->id)
         ->set('topic', 'documents')
         ->set('subject', 'Pertanyaan berkas')
@@ -79,7 +80,7 @@ test('formulir mendeteksi dan menolak pencantuman NIK 16 digit proaktif', functi
 test('honeypot menolak pengiriman bot tanpa membuat tiket di database', function () {
     $initialCount = Consultation::query()->count();
 
-    Livewire::test(\App\Livewire\ConsultationForm::class)
+    Livewire::test(ConsultationForm::class)
         ->set('office_id', $this->office->id)
         ->set('topic', 'documents')
         ->set('subject', 'Pertanyaan spam otomatis')
@@ -95,7 +96,7 @@ test('honeypot menolak pengiriman bot tanpa membuat tiket di database', function
 });
 
 test('pengiriman konsultasi valid menghasilkan tiket terenkripsi dan mengarahkan ke konfirmasi', function () {
-    Livewire::test(\App\Livewire\ConsultationForm::class)
+    Livewire::test(ConsultationForm::class)
         ->set('office_id', $this->office->id)
         ->set('topic', 'documents')
         ->set('subject', 'Konfirmasi berkas kuitansi RS')
