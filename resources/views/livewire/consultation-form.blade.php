@@ -129,7 +129,7 @@
                 id="f-tanggal"
                 type="date"
                 wire:model="accident_date"
-                max="{{ now()->toDateString() }}"
+                max="{{ now('Asia/Jakarta')->toDateString() }}"
                 class="w-full sm:w-64 min-h-11 px-3.5 py-2.5 bg-white border border-slate-400 rounded-lg text-sm text-slate-900 focus:border-[#0B4F8A] focus:ring-2 focus:ring-[#0B4F8A]/20 transition-colors"
             />
             @error('accident_date')

@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Models\Consultation;
 use Illuminate\Console\Command;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
@@ -40,13 +39,13 @@ class AnonymizeOneConsultationCommand extends Command
         }
 
         if ($ticket->anonymized_at !== null) {
-            $this->warn("Tiket [{$code}] sudah pernah dianonimkan sebelumnya pada {$ticket->anonymized_at->format('Y-m-d H:i:s')} WIB.");
+            $this->warn("Tiket [{$code}] sudah pernah dianonimkan sebelumnya pada {$ticket->anonymized_at->setTimezone('Asia/Jakarta')->format('Y-m-d H:i:s')} WIB.");
 
             return self::SUCCESS;
         }
 
         DB::transaction(function () use ($ticket) {
-            $now = Carbon::now('Asia/Jakarta');
+            $now = now();
 
             $ticket->update([
                 'requester_name' => 'Anonim (Dihapus sesuai UU PDP)',

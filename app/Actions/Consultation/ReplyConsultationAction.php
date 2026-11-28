@@ -10,7 +10,6 @@ use App\Models\ConsultationStatusHistory;
 use App\Models\User;
 use App\Notifications\ConsultationRepliedRequesterNotification;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use InvalidArgumentException;
@@ -48,7 +47,7 @@ class ReplyConsultationAction
         }
 
         $message = DB::transaction(function () use ($consultation, $body, $senderType, $user, $targetStatus) {
-            $now = Carbon::now('Asia/Jakarta');
+            $now = now();
             $fromStatus = $consultation->status->value;
 
             // 1. Simpan pesan percakapan

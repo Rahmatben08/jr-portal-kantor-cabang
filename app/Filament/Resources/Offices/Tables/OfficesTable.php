@@ -16,7 +16,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
-use Illuminate\Support\Carbon;
 
 class OfficesTable
 {
@@ -98,7 +97,7 @@ class OfficesTable
                     ->modalSubmitActionLabel('Ya, Verifikasi Sekarang')
                     ->visible(fn (Office $record): bool => auth()->user()?->can('update', $record) ?? false)
                     ->action(function (Office $record): void {
-                        $now = Carbon::now('Asia/Jakarta');
+                        $now = now();
                         $record->update([
                             'verified_at' => $now,
                             'hours_verified_at' => $now,

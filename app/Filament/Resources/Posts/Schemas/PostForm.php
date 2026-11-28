@@ -61,7 +61,7 @@ class PostForm
 
                         DateTimePicker::make('published_at')
                             ->label('Waktu Penayangan')
-                            ->default(now('Asia/Jakarta'))
+                            ->default(now())
                             ->timezone('Asia/Jakarta')
                             ->required(),
                     ])->columns(2),

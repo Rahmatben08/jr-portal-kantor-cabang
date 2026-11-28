@@ -7,7 +7,6 @@ use App\Enums\ConsultationStatus;
 use App\Models\Consultation;
 use App\Models\Setting;
 use Illuminate\Console\Command;
-use Illuminate\Support\Carbon;
 
 class CloseStaleConsultationsCommand extends Command
 {
@@ -31,10 +30,10 @@ class CloseStaleConsultationsCommand extends Command
     public function handle(CloseConsultationAction $closeAction): int
     {
         $days = (int) Setting::getValue('auto_close_days', 14);
-        $threshold = Carbon::now('Asia/Jakarta')->subDays($days);
+        $threshold = now()->subDays($days);
         $isDryRun = (bool) $this->option('dry-run');
 
-        $this->info("Memeriksa tiket tidak aktif dengan batas ambang {$days} hari (sebelum {$threshold->format('Y-m-d H:i:s')} WIB)...");
+        $this->info("Memeriksa tiket tidak aktif dengan batas ambang {$days} hari (sebelum {$threshold->copy()->setTimezone('Asia/Jakarta')->format('Y-m-d H:i:s')} WIB)...");
 
         $staleTickets = Consultation::query()
             ->whereIn('status', [ConsultationStatus::WaitingRequester->value, ConsultationStatus::Answered->value])
@@ -52,7 +51,7 @@ class CloseStaleConsultationsCommand extends Command
         if ($isDryRun) {
             $this->warn("[DRY-RUN] Ditemukan {$count} tiket yang akan ditutup:");
             foreach ($staleTickets as $ticket) {
-                $this->line("- [{$ticket->ticket_code}] Status: {$ticket->status->value}, Terakhir diperbarui: {$ticket->updated_at->format('Y-m-d H:i:s')}");
+                $this->line("- [{$ticket->ticket_code}] Status: {$ticket->status->value}, Terakhir diperbarui: {$ticket->updated_at->setTimezone('Asia/Jakarta')->format('Y-m-d H:i:s')} WIB");
             }
             $this->info('[DRY-RUN] Tidak ada data di database yang diubah.');
 

@@ -7,7 +7,6 @@ use App\Models\Consultation;
 use App\Models\ConsultationStatusHistory;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class AssignConsultationAction
@@ -43,7 +42,7 @@ class AssignConsultationAction
                 'to_office_id' => $consultation->office_id,
                 'user_id' => $user->id,
                 'note' => "Tiket ditugaskan kepada petugas {$user->name}.",
-                'created_at' => Carbon::now('Asia/Jakarta'),
+                'created_at' => now(),
             ]);
 
             return $consultation->refresh();

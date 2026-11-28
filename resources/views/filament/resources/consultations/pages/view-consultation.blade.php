@@ -9,7 +9,7 @@
             <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-gray-900">
                 <span class="text-xs font-medium text-gray-500 uppercase tracking-wider">Kode Tiket</span>
                 <div class="mt-2 text-xl font-bold text-gray-900 font-mono dark:text-white">{{ $record->ticket_code }}</div>
-                <div class="mt-1 text-xs text-gray-500">Diajukan: {{ $record->created_at->format('d M Y H:i') }} WIB</div>
+                <div class="mt-1 text-xs text-gray-500">Diajukan: {{ $record->created_at->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB</div>
             </div>
 
             <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-xs dark:border-white/10 dark:bg-gray-900">
@@ -34,7 +34,7 @@
                 <div class="mt-2">
                     @if ($record->sla_breached_at !== null)
                         <span class="inline-flex items-center rounded-md bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 ring-1 ring-red-700/10">
-                            Melewati Batas SLA ({{ $record->sla_breached_at->format('d M H:i') }} WIB)
+                            Melewati Batas SLA ({{ $record->sla_breached_at->timezone('Asia/Jakarta')->format('d M H:i') }} WIB)
                         </span>
                     @elseif ($record->isClosed())
                         <span class="inline-flex items-center rounded-md bg-gray-50 px-2.5 py-1 text-xs font-semibold text-gray-700 ring-1 ring-gray-700/10">
@@ -47,7 +47,7 @@
                     @endif
                 </div>
                 <div class="mt-2 text-xs text-gray-500">
-                    Respons pertama: {{ $record->first_response_at ? $record->first_response_at->format('d M Y H:i') . ' WIB' : 'Belum direspons' }}
+                    Respons pertama: {{ $record->first_response_at ? $record->first_response_at->timezone('Asia/Jakarta')->format('d M Y H:i') . ' WIB' : 'Belum direspons' }}
                 </div>
             </div>
 
@@ -89,7 +89,7 @@
                             <span class="text-xs text-gray-500">Status Retensi Data:</span>
                             <div class="text-sm font-medium text-gray-900 dark:text-white">
                                 @if ($record->anonymized_at)
-                                    <span class="text-red-600 font-semibold">Telah Dianonimkan ({{ $record->anonymized_at->format('d M Y') }})</span>
+                                    <span class="text-red-600 font-semibold">Telah Dianonimkan ({{ $record->anonymized_at->timezone('Asia/Jakarta')->format('d M Y') }})</span>
                                 @else
                                     <span class="text-green-600">Aktif Terenkripsi</span>
                                 @endif
@@ -110,7 +110,7 @@
                                 <div class="rounded-lg border-2 border-dashed border-amber-400 bg-amber-50 p-4 dark:border-amber-600 dark:bg-amber-950/30">
                                     <div class="flex items-center justify-between text-xs font-semibold text-amber-800 dark:text-amber-300">
                                         <span>CATATAN INTERNAL STAF — {{ $msg->user?->name ?? 'Staf' }}</span>
-                                        <span>{{ $msg->created_at->format('d M Y H:i') }} WIB</span>
+                                        <span>{{ $msg->created_at->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB</span>
                                     </div>
                                     <div class="mt-2 text-sm text-amber-950 whitespace-pre-line dark:text-amber-100">
                                         {{ $msg->body }}
@@ -121,7 +121,7 @@
                                 <div class="rounded-lg border border-blue-200 bg-[#EFF6FF] p-4 dark:border-blue-800 dark:bg-blue-950/40">
                                     <div class="flex items-center justify-between text-xs font-semibold text-blue-900 dark:text-blue-300">
                                         <span>Penanya ({{ $record->requester_name }})</span>
-                                        <span>{{ $msg->created_at->format('d M Y H:i') }} WIB</span>
+                                        <span>{{ $msg->created_at->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB</span>
                                     </div>
                                     <div class="mt-2 text-sm text-blue-950 whitespace-pre-line dark:text-blue-100">
                                         {{ $msg->body }}
@@ -132,7 +132,7 @@
                                 <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-gray-800">
                                     <div class="flex items-center justify-between text-xs font-semibold text-gray-900 dark:text-white">
                                         <span>Petugas Layanan ({{ $msg->user?->name ?? 'Petugas Jasa Raharja' }})</span>
-                                        <span>{{ $msg->created_at->format('d M Y H:i') }} WIB</span>
+                                        <span>{{ $msg->created_at->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB</span>
                                     </div>
                                     <div class="mt-2 text-sm text-gray-800 whitespace-pre-line dark:text-gray-200">
                                         {{ $msg->body }}
@@ -200,7 +200,7 @@
                                                 @endif
                                             </div>
                                             <div class="text-right text-xs whitespace-nowrap text-gray-400">
-                                                <time datetime="{{ $history->created_at }}">{{ $history->created_at->format('d/m H:i') }}</time>
+                                                <time datetime="{{ $history->created_at->toIso8601String() }}">{{ $history->created_at->timezone('Asia/Jakarta')->format('d/m H:i') }} WIB</time>
                                             </div>
                                         </div>
                                     </div>

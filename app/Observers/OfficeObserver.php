@@ -4,7 +4,6 @@ namespace App\Observers;
 
 use App\Models\AuditLog;
 use App\Models\Office;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 
 class OfficeObserver
@@ -21,7 +20,7 @@ class OfficeObserver
                 'subject_id' => $office->id,
                 'changes' => $office->getAttributes(),
                 'ip_hash' => AuditLog::hashCurrentRequestIp(),
-                'created_at' => Carbon::now('Asia/Jakarta'),
+                'created_at' => now(),
             ]);
         }
     }
@@ -38,7 +37,7 @@ class OfficeObserver
                 'subject_id' => $office->id,
                 'changes' => $office->getChanges(),
                 'ip_hash' => AuditLog::hashCurrentRequestIp(),
-                'created_at' => Carbon::now('Asia/Jakarta'),
+                'created_at' => now(),
             ]);
         }
     }

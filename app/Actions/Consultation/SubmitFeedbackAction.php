@@ -5,7 +5,6 @@ namespace App\Actions\Consultation;
 use App\Enums\ConsultationStatus;
 use App\Models\Consultation;
 use App\Models\ConsultationFeedback;
-use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
 class SubmitFeedbackAction
@@ -37,7 +36,7 @@ class SubmitFeedbackAction
             'consultation_id' => $consultation->id,
             'rating' => $rating,
             'comment' => $comment ? trim($comment) : null,
-            'created_at' => Carbon::now('Asia/Jakarta'),
+            'created_at' => now(),
         ]);
     }
 }

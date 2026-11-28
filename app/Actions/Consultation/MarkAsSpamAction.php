@@ -7,7 +7,6 @@ use App\Models\Consultation;
 use App\Models\ConsultationStatusHistory;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class MarkAsSpamAction
@@ -25,7 +24,7 @@ class MarkAsSpamAction
 
         return DB::transaction(function () use ($consultation, $user, $reason) {
             $fromStatus = $consultation->status->value ?? $consultation->status;
-            $now = Carbon::now('Asia/Jakarta');
+            $now = now();
 
             $consultation->update([
                 'status' => ConsultationStatus::Spam->value,

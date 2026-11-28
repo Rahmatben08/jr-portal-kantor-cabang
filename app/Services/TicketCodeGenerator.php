@@ -17,7 +17,7 @@ class TicketCodeGenerator
      */
     public function generate(?Carbon $date = null): string
     {
-        $dateStr = ($date ?? Carbon::now('Asia/Jakarta'))->format('Ymd');
+        $dateStr = ($date ? $date->copy()->setTimezone('Asia/Jakarta') : now('Asia/Jakarta'))->format('Ymd');
 
         do {
             $randomSuffix = $this->generateRandomSuffix(4);

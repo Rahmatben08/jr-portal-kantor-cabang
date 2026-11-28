@@ -17,7 +17,6 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Illuminate\Support\Carbon;
 
 class RegulationsTable
 {
@@ -98,7 +97,7 @@ class RegulationsTable
                             ->default(fn (Regulation $record) => $record->source_url),
                     ])
                     ->action(function (Regulation $record, array $data): void {
-                        $now = Carbon::now('Asia/Jakarta');
+                        $now = now();
                         $record->update([
                             'source_url' => $data['source_url'],
                             'verified_at' => $now,

@@ -88,7 +88,11 @@ class BenefitRulesTable
 
                 IconColumn::make('is_current')
                     ->label('Aktif Hari Ini')
-                    ->state(fn (BenefitRule $record): bool => $record->effective_from <= now()->toDateString() && ($record->effective_to === null || $record->effective_to >= now()->toDateString()))
+                    ->state(function (BenefitRule $record): bool {
+                        $todayWib = now('Asia/Jakarta')->toDateString();
+
+                        return $record->effective_from <= $todayWib && ($record->effective_to === null || $record->effective_to >= $todayWib);
+                    })
                     ->boolean(),
             ])
             ->filters([
@@ -102,9 +106,9 @@ class BenefitRulesTable
                 TernaryFilter::make('active_now')
                     ->label('Keberlakuan Saat Ini')
                     ->queries(
-                        true: fn ($query) => $query->where('effective_from', '<=', now()->toDateString())
-                            ->where(fn ($q) => $q->whereNull('effective_to')->orWhere('effective_to', '>=', now()->toDateString())),
-                        false: fn ($query) => $query->where('effective_to', '<', now()->toDateString()),
+                        true: fn ($query) => $query->where('effective_from', '<=', now('Asia/Jakarta')->toDateString())
+                            ->where(fn ($q) => $q->whereNull('effective_to')->orWhere('effective_to', '>=', now('Asia/Jakarta')->toDateString())),
+                        false: fn ($query) => $query->where('effective_to', '<', now('Asia/Jakarta')->toDateString()),
                     ),
             ])
             ->recordActions([
@@ -123,7 +127,7 @@ class BenefitRulesTable
 
                         DatePicker::make('new_effective_from')
                             ->label('Tanggal Efektif Versi Baru')
-                            ->default(now()->addDay()->toDateString())
+                            ->default(now('Asia/Jakarta')->addDay()->toDateString())
                             ->required(),
 
                         TextInput::make('article_ref')
@@ -153,7 +157,7 @@ class BenefitRulesTable
                                 'article_ref' => $data['article_ref'] ?? $record->article_ref,
                                 'effective_from' => $newFrom,
                                 'effective_to' => null,
-                                'verified_at' => Carbon::now('Asia/Jakarta'),
+                                'verified_at' => now(),
                                 'needs_verification' => false,
                             ]);
 
@@ -170,7 +174,7 @@ class BenefitRulesTable
                                     'new_effective_from' => $newFrom,
                                 ],
                                 'ip_hash' => AuditLog::hashCurrentRequestIp(),
-                                'created_at' => Carbon::now('Asia/Jakarta'),
+                                'created_at' => now(),
                             ]);
                         });
 

@@ -6,7 +6,6 @@ use App\Enums\ConsultationStatus;
 use App\Models\Consultation;
 use App\Models\Setting;
 use Illuminate\Console\Command;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
@@ -32,10 +31,10 @@ class AnonymizeConsultationsCommand extends Command
     public function handle(): int
     {
         $months = (int) Setting::getValue('anonymize_after_months', 12);
-        $threshold = Carbon::now('Asia/Jakarta')->subMonths($months);
+        $threshold = now()->subMonths($months);
         $isDryRun = (bool) $this->option('dry-run');
 
-        $this->info("Memeriksa tiket ditutup lebih dari {$months} bulan (ditutup sebelum {$threshold->format('Y-m-d H:i:s')} WIB)...");
+        $this->info("Memeriksa tiket ditutup lebih dari {$months} bulan (ditutup sebelum {$threshold->copy()->setTimezone('Asia/Jakarta')->format('Y-m-d H:i:s')} WIB)...");
 
         $tickets = Consultation::query()
             ->where('status', ConsultationStatus::Closed->value)
@@ -55,7 +54,7 @@ class AnonymizeConsultationsCommand extends Command
         if ($isDryRun) {
             $this->warn("[DRY-RUN] Ditemukan {$count} tiket yang akan dianonimkan data pribadinya:");
             foreach ($tickets as $t) {
-                $this->line("- [{$t->ticket_code}] Ditutup pada: {$t->closed_at->format('Y-m-d H:i:s')}, Kantor: {$t->office?->name}");
+                $this->line("- [{$t->ticket_code}] Ditutup pada: {$t->closed_at->setTimezone('Asia/Jakarta')->format('Y-m-d H:i:s')} WIB, Kantor: {$t->office?->name}");
             }
             $this->info('[DRY-RUN] Tidak ada data yang diubah.');
 
@@ -79,7 +78,7 @@ class AnonymizeConsultationsCommand extends Command
     public function anonymizeTicket(Consultation $ticket): void
     {
         DB::transaction(function () use ($ticket) {
-            $now = Carbon::now('Asia/Jakarta');
+            $now = now();
 
             // 1. Anonimkan data identitas pada tabel consultations
             $ticket->update([

@@ -70,7 +70,7 @@ class CreateConsultationAction
                 'status' => ConsultationStatus::New->value,
                 'assigned_to' => null,
                 'consent_version' => $data['consent_version'] ?? '1.0',
-                'consented_at' => Carbon::now('Asia/Jakarta'),
+                'consented_at' => now(),
                 'ip_hash' => $ipHash,
             ]);
 
@@ -81,7 +81,7 @@ class CreateConsultationAction
                 'user_id' => null,
                 'body' => $data['body'],
                 'is_internal' => false,
-                'created_at' => Carbon::now('Asia/Jakarta'),
+                'created_at' => now(),
             ]);
 
             // Rekam riwayat status awal
@@ -93,7 +93,7 @@ class CreateConsultationAction
                 'to_office_id' => $consultation->office_id,
                 'user_id' => null,
                 'note' => 'Pengajuan konsultasi mandiri oleh pemohon.',
-                'created_at' => Carbon::now('Asia/Jakarta'),
+                'created_at' => now(),
             ]);
 
             return [$consultation, $plainPin];

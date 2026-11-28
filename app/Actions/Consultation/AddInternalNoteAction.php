@@ -7,7 +7,6 @@ use App\Models\Consultation;
 use App\Models\ConsultationMessage;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
 class AddInternalNoteAction
@@ -33,7 +32,7 @@ class AddInternalNoteAction
             'user_id' => $user->id,
             'body' => $note,
             'is_internal' => true,
-            'created_at' => Carbon::now('Asia/Jakarta'),
+            'created_at' => now(),
         ]);
     }
 }

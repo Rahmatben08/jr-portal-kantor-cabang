@@ -5,7 +5,6 @@ namespace App\Listeners;
 use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Auth\Events\Login;
-use Illuminate\Support\Carbon;
 
 class RecordUserLogin
 {
@@ -20,7 +19,7 @@ class RecordUserLogin
             // Perbarui last_login_at tanpa mengubah updated_at
             $user->timestamps = false;
             $user->update([
-                'last_login_at' => Carbon::now('Asia/Jakarta'),
+                'last_login_at' => now(),
             ]);
             $user->timestamps = true;
 
@@ -34,7 +33,7 @@ class RecordUserLogin
                     'guard' => $event->guard,
                 ],
                 'ip_hash' => AuditLog::hashCurrentRequestIp(),
-                'created_at' => Carbon::now('Asia/Jakarta'),
+                'created_at' => now(),
             ]);
         }
     }

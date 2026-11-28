@@ -19,7 +19,6 @@ use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Icons\Heroicon;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 
 class ViewConsultation extends ViewRecord
@@ -55,7 +54,7 @@ class ViewConsultation extends ViewRecord
             'subject_id' => $consultation->id,
             'changes' => null,
             'ip_hash' => AuditLog::hashCurrentRequestIp(),
-            'created_at' => Carbon::now('Asia/Jakarta'),
+            'created_at' => now(),
         ]);
     }
 

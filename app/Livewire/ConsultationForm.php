@@ -66,7 +66,7 @@ class ConsultationForm extends Component
             'requester_name' => ['required', 'string', 'min:3', 'max:100'],
             'requester_email' => ['nullable', 'email', 'max:150'],
             'requester_phone' => ['nullable', 'string', 'min:8', 'max:25'],
-            'accident_date' => ['nullable', 'date', 'before_or_equal:today'],
+            'accident_date' => ['nullable', 'date', 'before_or_equal:'.now('Asia/Jakarta')->toDateString()],
             'consent' => ['accepted'],
         ];
     }
