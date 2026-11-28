@@ -33,10 +33,11 @@ class OfficesTable
                     ->label('Tipe Kantor')
                     ->badge()
                     ->formatStateUsing(fn ($state): string => $state instanceof OfficeType ? $state->label() : (OfficeType::tryFrom($state)?->label() ?? $state))
-                    ->color(fn ($state): string => match ($state instanceof OfficeType ? $state : OfficeType::tryFrom($state)) {
+                    ->color(fn ($state): string => match ($state instanceof OfficeType ? $state : OfficeType::tryFrom((string) $state)) {
+                        OfficeType::HeadOffice => 'success',
+                        OfficeType::Regional => 'info',
                         OfficeType::Branch => 'primary',
-                        OfficeType::SubBranch => 'info',
-                        OfficeType::ServicePoint => 'gray',
+                        OfficeType::ServicePost => 'gray',
                         default => 'gray',
                     })
                     ->sortable(),
@@ -74,11 +75,7 @@ class OfficesTable
             ->filters([
                 SelectFilter::make('type')
                     ->label('Tipe Kantor')
-                    ->options([
-                        OfficeType::Branch->value => OfficeType::Branch->label(),
-                        OfficeType::SubBranch->value => OfficeType::SubBranch->label(),
-                        OfficeType::ServicePoint->value => OfficeType::ServicePoint->label(),
-                    ]),
+                    ->options(OfficeType::options()),
 
                 TernaryFilter::make('is_active')
                     ->label('Status Aktif')

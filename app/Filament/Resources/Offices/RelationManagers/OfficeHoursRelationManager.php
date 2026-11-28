@@ -19,7 +19,7 @@ use Filament\Tables\Table;
 
 class OfficeHoursRelationManager extends RelationManager
 {
-    protected static string $relationship = 'officeHours';
+    protected static string $relationship = 'hours';
 
     protected static ?string $title = 'Jadwal Jam Operasional & Layanan';
 

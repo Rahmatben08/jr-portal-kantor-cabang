@@ -39,12 +39,7 @@ class RegulationsTable
                 TextColumn::make('type')
                     ->label('Tipe')
                     ->badge()
-                    ->formatStateUsing(fn ($state): string => match ($state instanceof RegulationType ? $state->value : $state) {
-                        'uu' => 'UU',
-                        'pp' => 'PP',
-                        'pmk' => 'PMK',
-                        default => strtoupper((string) $state),
-                    })
+                    ->formatStateUsing(fn ($state): string => $state instanceof RegulationType ? $state->label() : (RegulationType::tryFrom((string) $state)?->label() ?? (string) $state))
                     ->color('primary')
                     ->sortable(),
 
@@ -59,16 +54,11 @@ class RegulationsTable
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->formatStateUsing(fn ($state): string => match ($state instanceof RegulationStatus ? $state->value : $state) {
-                        'active' => 'Aktif',
-                        'amended' => 'Diubah',
-                        'revoked' => 'Dicabut',
-                        default => (string) $state,
-                    })
-                    ->color(fn ($state): string => match ($state instanceof RegulationStatus ? $state->value : $state) {
-                        'active' => 'success',
-                        'amended' => 'warning',
-                        'revoked' => 'danger',
+                    ->formatStateUsing(fn ($state): string => $state instanceof RegulationStatus ? $state->label() : (RegulationStatus::tryFrom((string) $state)?->label() ?? (string) $state))
+                    ->color(fn ($state): string => match ($state instanceof RegulationStatus ? $state : RegulationStatus::tryFrom((string) $state)) {
+                        RegulationStatus::Active => 'success',
+                        RegulationStatus::Superseded => 'danger',
+                        RegulationStatus::Unknown => 'gray',
                         default => 'gray',
                     })
                     ->sortable(),
@@ -87,19 +77,11 @@ class RegulationsTable
             ->filters([
                 SelectFilter::make('type')
                     ->label('Jenis Regulasi')
-                    ->options([
-                        RegulationType::UU->value => 'Undang-Undang (UU)',
-                        RegulationType::PP->value => 'Peraturan Pemerintah (PP)',
-                        RegulationType::PMK->value => 'Peraturan Menteri Keuangan (PMK)',
-                    ]),
+                    ->options(RegulationType::options()),
 
                 SelectFilter::make('status')
                     ->label('Status Keberlakuan')
-                    ->options([
-                        RegulationStatus::Active->value => 'Berlaku Aktif',
-                        RegulationStatus::Amended->value => 'Telah Diubah',
-                        RegulationStatus::Revoked->value => 'Dicabut / Tidak Berlaku',
-                    ]),
+                    ->options(RegulationStatus::options()),
             ])
             ->recordActions([
                 Action::make('verify')

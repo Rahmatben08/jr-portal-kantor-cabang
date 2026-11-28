@@ -6,10 +6,10 @@ use App\Enums\RegulationStatus;
 use App\Enums\RegulationType;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class RegulationForm
@@ -30,11 +30,7 @@ class RegulationForm
 
                         Select::make('type')
                             ->label('Jenis Peraturan')
-                            ->options([
-                                RegulationType::UU->value => 'Undang-Undang (UU)',
-                                RegulationType::PP->value => 'Peraturan Pemerintah (PP)',
-                                RegulationType::PMK->value => 'Peraturan Menteri Keuangan (PMK)',
-                            ])
+                            ->options(RegulationType::options())
                             ->required(),
 
                         TextInput::make('title')
@@ -75,11 +71,7 @@ class RegulationForm
 
                         Select::make('status')
                             ->label('Status Keberlakuan')
-                            ->options([
-                                RegulationStatus::Active->value => 'Berlaku Aktif',
-                                RegulationStatus::Amended->value => 'Telah Diubah',
-                                RegulationStatus::Revoked->value => 'Dicabut / Tidak Berlaku',
-                            ])
+                            ->options(RegulationStatus::options())
                             ->default(RegulationStatus::Active->value)
                             ->required(),
 

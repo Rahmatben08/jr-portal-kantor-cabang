@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\BenefitRules\Tables;
 
+use App\Enums\BenefitCoverageType;
+use App\Enums\BenefitKind;
 use App\Models\AuditLog;
 use App\Models\BenefitRule;
 use Filament\Actions\Action;
@@ -40,26 +42,21 @@ class BenefitRulesTable
                 TextColumn::make('coverage_type')
                     ->label('Jaminan')
                     ->badge()
-                    ->formatStateUsing(fn ($state): string => match ($state) {
-                        'road_traffic' => 'Lalu Lintas Jalan',
-                        'public_transport' => 'Angkutan Umum',
-                        default => (string) $state,
-                    })
+                    ->formatStateUsing(fn ($state): string => $state instanceof BenefitCoverageType
+                        ? $state->label()
+                        : (BenefitCoverageType::tryFrom((string) $state)?->label() ?? (string) $state))
                     ->color('primary')
                     ->sortable(),
 
                 TextColumn::make('kind')
                     ->label('Sifat')
                     ->badge()
-                    ->formatStateUsing(fn ($state): string => match ($state) {
-                        'fixed' => 'Tetap',
-                        'max' => 'Maksimal',
-                        'percent_of_max' => '% Maksimal',
-                        default => (string) $state,
-                    })
-                    ->color(fn ($state): string => match ($state) {
-                        'fixed' => 'success',
-                        'max' => 'warning',
+                    ->formatStateUsing(fn ($state): string => $state instanceof BenefitKind
+                        ? $state->label()
+                        : (BenefitKind::tryFrom((string) $state)?->label() ?? (string) $state))
+                    ->color(fn ($state): string => match ($state instanceof BenefitKind ? $state : BenefitKind::tryFrom((string) $state)) {
+                        BenefitKind::Fixed => 'success',
+                        BenefitKind::Max => 'warning',
                         default => 'info',
                     })
                     ->sortable(),
