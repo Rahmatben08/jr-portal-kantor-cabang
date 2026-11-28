@@ -51,7 +51,7 @@ class ReplyConsultationAction
 
         $message = DB::transaction(function () use ($consultation, $body, $senderType, $user, $targetStatus) {
             $now = Carbon::now('Asia/Jakarta');
-            $fromStatus = $consultation->status instanceof ConsultationStatus ? $consultation->status->value : $consultation->status;
+            $fromStatus = $consultation->status->value;
 
             // 1. Simpan pesan percakapan
             $message = ConsultationMessage::query()->create([

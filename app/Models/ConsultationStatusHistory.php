@@ -6,6 +6,21 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $id
+ * @property int $consultation_id
+ * @property string|null $from_status
+ * @property string $to_status
+ * @property int|null $from_office_id
+ * @property int|null $to_office_id
+ * @property int|null $user_id
+ * @property string|null $note
+ * @property \Carbon\CarbonImmutable|null $created_at
+ * @property-read Consultation $consultation
+ * @property-read Office|null $fromOffice
+ * @property-read Office|null $toOffice
+ * @property-read User|null $user
+ */
 class ConsultationStatusHistory extends Model
 {
     use HasFactory;

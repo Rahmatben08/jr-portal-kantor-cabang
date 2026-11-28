@@ -11,7 +11,7 @@
 
 | Aspek | Kondisi Aktual di Repositori | Catatan / Tindak Lanjut |
 |---|---|---|
-| **Branch Git** | `main` (HEAD `2b973a9` — *v1.0.0 release*) | Terdapat berkas dokumentasi (penghapusan nomor induk mahasiswa & dokumen audit/peta Figma) yang disiapkan pada `chore/simpan-pekerjaan-sebelumnya`, sementara eksperimen login Filament dipisahkan ke `wip/login-filament`. **Peringatan Riwayat Git (Logo Resmi):** Commit lama pada riwayat `main` (`2b973a9`) masih memuat 5 berkas logo resmi (`public/images/jasa-raharja-logo.png`, `public/images/logo_icon_b64.txt`, `docs/prototype-screenshots/jasa-raharja-logo.png`, `prototype/images/jasa-raharja-logo.png`, dan `prototype/images/logo_icon_b64.txt`). Seluruhnya telah dikeluarkan dari indeks Git (`git rm --cached`) dan diabaikan di `.gitignore` (aset aplikasi dipindahkan ke `/public/images/merek/`, sedangkan aset prototipe dipertahankan hanya di lokal). **Catatan prototipe:** halaman prototipe statis di `prototype/` atau dokumentasi tangkapan layar yang merujuk gambar logo tersebut akan menampilkan gambar rusak (*broken image*) di komputer lain. **Riwayat Git lama wajib dibersihkan (mis. dengan `git filter-repo`) sebelum repositori dibuka ke publik.** |
+| **Branch Git** | `main` (HEAD `2b973a9` — *v1.0.0 release*) | Terdapat berkas dokumentasi (penghapusan nomor induk mahasiswa & dokumen audit/peta Figma) yang disiapkan pada `chore/simpan-pekerjaan-sebelumnya`, sementara eksperimen login Filament dipisahkan ke `wip/login-filament`. **Peringatan Riwayat Git (Logo Resmi):** Commit lama pada riwayat `main` (`2b973a9`) masih memuat 5 berkas logo resmi (`public/images/jasa-raharja-logo.png`, `public/images/logo_icon_b64.txt`, `docs/prototype-screenshots/jasa-raharja-logo.png`, `prototype/images/jasa-raharja-logo.png`, dan `prototype/images/logo_icon_b64.txt`). Seluruhnya telah dikeluarkan dari indeks Git (`git rm --cached`) dan diabaikan di `.gitignore` (aset aplikasi dipindahkan ke `/public/images/merek/`, sedangkan aset prototipe dipertahankan hanya di lokal). **Catatan prototipe:** halaman prototipe statis di `prototype/` atau dokumentasi tangkapan layar yang merujuk gambar logo tersebut akan menampilkan gambar rusak (*broken image*) di komputer lain. **Peringatan Riwayat Git (`BACKUP_PASSPHRASE`):** Nilai bawaan lama `BACKUP_PASSPHRASE` pada `deploy/backup.sh` dan `deploy/restore.sh` masih terdapat di riwayat Git (`2b973a9` dst.); bila pernah dipakai untuk cadangan nyata, frasa sandi dan berkas cadangan wajib diganti. **Riwayat Git lama (logo & frasa cadangan lama) wajib dibersihkan (mis. dengan `git filter-repo`) sebelum repositori dibuka ke publik.** |
 | **Versi Runtime** | PHP `8.5.4` (lokal), Node `v24.16.0` | `composer.json` memuat `"php": "^8.3"` tetapi **belum mengunci** `config.platform.php: "8.3"`. Wajib dijaga kompatibel PHP 8.3 dan PostgreSQL <= 15. |
 | **Versi Paket Utama** | `laravel/framework: ^13.17`, `filament/filament: ^5.0`, `livewire/livewire: ^4.0`, `tailwindcss: ^4.0.0`, `vite: ^8.0.0`, `pestphp/pest: ^4.7`, `larastan/larastan: ^3.15`, `laravel/pint: ^1.27` | Stack sudah terpasang dan aktif. |
 | **Konfigurasi DB Utama (`.env`)** | `DB_CONNECTION=pgsql`, `DB_HOST=127.0.0.1`, `DB_PORT=5432`, `DB_DATABASE=jr_portal`, `APP_ENV=local` | Flag `APP_SHOW_OFFICIAL_LOGO` belum tercantum di `.env` maupun `.env.example`. |
@@ -179,3 +179,37 @@ Setiap fase akan didahului *implementation plan* tertulis untuk disetujui, diker
 | **Fase 6: Integrasi & Bukti** | `feat/fase6-integrasi-bukti` | Uji ujung-ke-ujung Alur A, B, C, dan D dengan data demo fiktif; crawler/uji semua tautan internal (0 404/500 tak terduga); pembaruan `README.md`, pembaruan status pada `docs/figma/peta-implementasi.md`, dan laporan kepatuhan akhir terhadap `docs/keputusan-final.md`. | ~1 hari | Semua alur E2E lulus, bukti screenshot & laporan kepatuhan lengkap, `lint`/`analyse`/`test`/`build` hijau 100%. |
 
 **Total Perkiraan Upaya (Fase 1–6):** ±8,5 hingga 10,5 hari kerja fokus (dieksekusi bertahap satu fase / satu sub-kelompok per persetujuan).
+
+---
+
+## 6. Temuan Keamanan P1 — Ketiadaan Global Scope `office_id` pada Model `Consultation`
+
+- **Prioritas:** **P1 (Tinggi)** — Rujukan: Tahap 3 prompt 3.2 butir 5.
+- **Kondisi Saat Ini:** Model [`App\Models\Consultation`](../../app/Models/Consultation.php) **belum memiliki Eloquent Global Scope** pembatas `office_id`. Isolasi data tiket antar kantor saat ini bergantung sepenuhnya pada penyaringan `office_id` secara **eksplisit di tiap kueri**, `ConsultationPolicy`, dan pemeriksaan peran pada Action.
+- **Risiko:** Jika pengembang di masa depan menambahkan kueri baru pada `Consultation::query()` atau `DB::table('consultations')` untuk antarmuka staf dan lupa menyertakan `where('office_id', $user->office_id)`, data tiket kantor lain berpotensi bocor lintas cabang.
+- **Usulan Tindak Lanjut (Di Luar Fase 0.5):** Kerjakan pada branch terpisah **`fix/consultation-office-global-scope`** (setelah baseline & fitur prioritas stabil) dengan:
+  1. Menambahkan Global Scope `OfficeScope` pada `Consultation` (aktif untuk sesi HTTP staf non-`super_admin`, dengan pengecualian eksplisit `withoutGlobalScope(...)` untuk kueri publik/CLI/keunikan kode).
+  2. Menambahkan tes matriks penuh `peran × kantor` (termasuk kasus non-`super_admin` tanpa `office_id`, pelacakan publik, dan perintah Artisan terjadwal).
+
+### Inventaris Seluruh Kueri Tiket (`Consultation` / `consultations`) di `app/`
+
+#### A. Menyaring `office_id` Secara Eksplisit (4 lokasi)
+| Berkas & Baris | Konteks | Mekanisme Isolasi Saat Ini |
+|---|---|---|
+| `app/Filament/Resources/Consultations/ConsultationResource.php:39-57` | Kotak masuk tiket Filament (`getEloquentQuery()`) | Non-`super_admin` dibatasi `where('office_id', $user->office_id)`; *fail-closed* `whereRaw('1 = 0')` bila `office_id === null` atau akun tidak aktif. |
+| `app/Filament/Widgets/StatsOverviewWidget.php:22-29` | Statistik dasbor admin | Non-`super_admin` dibatasi `where('office_id', $user->office_id)`; *fail-closed* `whereRaw('1 = 0')` bila `office_id === null`. |
+| `app/Filament/Widgets/TopicChartWidget.php:23-30` | Grafik topik dasbor admin | Non-`super_admin` dibatasi `where('office_id', $user->office_id)`; *fail-closed* `whereRaw('1 = 0')` bila `office_id === null`. |
+| `app/Http/Controllers/AdminReportController.php:24-51` | Ekspor CSV agregat (`DB::table('consultations')`) | Non-`super_admin` wajib `office_id !== null` (jika `null` → `abort(403)`) dan dikunci ke `consultations.office_id = $user->office_id` (mengabaikan parameter query); `super_admin` opsional filter `?office_id=`. |
+
+*(Catatan: `ViewConsultation::mount()`, `ConsultationPolicy`, dan seluruh Action staf juga memeriksa kecocokan `office_id` per record.)*
+
+#### B. Tidak Menyaring `office_id` (7 lokasi — Bukan Konteks Daftar Staf)
+| Berkas & Baris | Konteks | Alasan Tidak Disaring `office_id` Staf |
+|---|---|---|
+| `app/Livewire/ConsultationTracker.php:58, 94, 199` | Pelacakan tiket & percakapan publik | Konteks warga/publik; otentikasi berbasis pasangan `ticket_code` + PIN (atau ID tiket terverifikasi di sesi). |
+| `app/Services/TicketCodeGenerator.php:28` | Generasi kode tiket unik | Pengecekan keunikan `ticket_code` wajib global lintas seluruh kantor. |
+| `app/Actions/Consultation/CreateConsultationAction.php:56` | Pengajuan tiket konsultasi publik | Menulis tiket baru dengan `office_id` pilihan penanya dari formulir. |
+| `app/Console/Commands/AnonymizeConsultationsCommand.php:40` | Job CLI anonimisasi retensi data | Berjalan di CLI (*scheduler*) lintas seluruh kantor tanpa sesi staf. |
+| `app/Console/Commands/AnonymizeOneConsultationCommand.php:34` | Perintah CLI/aksi anonimisasi 1 tiket | Dicari berdasarkan `ticket_code`; pemanggilan dari UI dibatasi hanya `super_admin`. |
+| `app/Console/Commands/CloseStaleConsultationsCommand.php:39` | Job CLI penutupan tiket diam | Berjalan di CLI (*scheduler*) lintas seluruh kantor. |
+| `app/Console/Commands/FlagSlaConsultationsCommand.php:40` | Job CLI penandaan pelanggaran SLA | Berjalan di CLI (*scheduler*) lintas seluruh kantor. |

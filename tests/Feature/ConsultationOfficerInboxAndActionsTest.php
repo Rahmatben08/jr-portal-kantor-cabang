@@ -215,7 +215,7 @@ test('eskalasi tiket antar kantor memindahkan kepemilikan dan mencabut akses kan
     expect(Gate::forUser($this->officerB)->allows('view', $this->ticketA))->toBeTrue();
 
     // Riwayat eskalasi tercatat lengkap
-    $history = $this->ticketA->statusHistories()->latest()->first();
+    $history = $this->ticketA->statusHistories()->latest('id')->first();
     expect($history->from_office_id)->toBe($this->officeA->id)
         ->and($history->to_office_id)->toBe($this->officeB->id)
         ->and($history->note)->toContain('Kewenangan penanganan kasus berada di wilayah Jawa Timur.');

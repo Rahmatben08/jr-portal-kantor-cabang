@@ -28,7 +28,7 @@ class AssignConsultationAction
         }
 
         return DB::transaction(function () use ($consultation, $user) {
-            $fromStatus = $consultation->status instanceof ConsultationStatus ? $consultation->status->value : $consultation->status;
+            $fromStatus = $consultation->status->value;
             $toStatus = ($fromStatus === ConsultationStatus::New->value)
                 ? ConsultationStatus::InProgress->value
                 : $fromStatus;

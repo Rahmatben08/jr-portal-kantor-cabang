@@ -25,9 +25,7 @@ class SubmitFeedbackAction
             throw new InvalidArgumentException('Nilai penilaian kepuasan harus berada pada rentang 1 sampai 5 bintang.');
         }
 
-        $currentStatus = $consultation->status instanceof ConsultationStatus
-            ? $consultation->status->value
-            : $consultation->status;
+        $currentStatus = $consultation->status->value;
 
         // Hanya tiket yang sudah dijawab (answered) atau ditutup (closed) yang dapat dinilai
         if (! in_array($currentStatus, [ConsultationStatus::Answered->value, ConsultationStatus::Closed->value], true)) {

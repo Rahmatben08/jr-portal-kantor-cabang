@@ -1,7 +1,5 @@
 <?php
 
-namespace App\Actions\Consultation;
-
 namespace App\Livewire;
 
 use App\Actions\Consultation\CreateConsultationAction;

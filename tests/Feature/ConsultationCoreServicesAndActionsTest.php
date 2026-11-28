@@ -345,3 +345,107 @@ test('alur 8 action konsultasi berjalan transaksional dan terenkripsi tanpa kebo
     expect($spamTicket->status->value)->toBe('spam')
         ->and($spamTicket->closed_at)->not->toBeNull();
 });
+
+test('matriks transisi status sah dan tidak sah serta otorisasi pada Assign, Reply, dan SubmitFeedback Action', function () {
+    $createAction = app(CreateConsultationAction::class);
+    $assignAction = app(AssignConsultationAction::class);
+    $replyAction = app(ReplyConsultationAction::class);
+    $feedbackAction = app(SubmitFeedbackAction::class);
+
+    // 1. AssignConsultationAction: new -> in_progress, serta mempertahankan status selain new
+    foreach (ConsultationStatus::cases() as $initialStatus) {
+        [$ticket] = $createAction->execute([
+            'office_id' => $this->officeA->id,
+            'topic' => ConsultationTopic::Documents,
+            'requester_name' => 'Uji Assign',
+            'requester_email' => 'assign@example.test',
+            'subject' => 'Uji Transisi Assign',
+            'body' => 'Rincian pengujian transisi status assign.',
+        ]);
+
+        if ($initialStatus !== ConsultationStatus::New) {
+            $ticket->update(['status' => $initialStatus]);
+        }
+
+        $updated = $assignAction->execute($ticket->fresh(), $this->officerA);
+        $expected = $initialStatus === ConsultationStatus::New ? ConsultationStatus::InProgress : $initialStatus;
+        expect($updated->status)->toBe($expected)
+            ->and($updated->assigned_to)->toBe($this->officerA->id);
+
+        // Otorisasi: petugas kantor lain ditolak, super_admin diizinkan
+        expect(fn () => $assignAction->execute($updated, $this->officerB))
+            ->toThrow(AuthorizationException::class);
+
+        $reassigned = $assignAction->execute($updated, $this->superAdmin);
+        expect($reassigned->assigned_to)->toBe($this->superAdmin->id);
+    }
+
+    // 2. ReplyConsultationAction: officer -> waiting_requester & answered, requester -> in_progress, serta penolakan invalid
+    [$replyTicket] = $createAction->execute([
+        'office_id' => $this->officeA->id,
+        'topic' => ConsultationTopic::Procedure,
+        'requester_name' => 'Uji Reply',
+        'requester_email' => 'reply@example.test',
+        'subject' => 'Uji Transisi Reply',
+        'body' => 'Rincian pengujian transisi status reply.',
+    ]);
+
+    expect(fn () => $replyAction->execute($replyTicket, '   ', 'officer', $this->officerA))
+        ->toThrow(InvalidArgumentException::class);
+    expect(fn () => $replyAction->execute($replyTicket, 'Tanpa user petugas', 'officer', null))
+        ->toThrow(InvalidArgumentException::class);
+    expect(fn () => $replyAction->execute($replyTicket, 'Lintas kantor', 'officer', $this->officerB))
+        ->toThrow(AuthorizationException::class);
+
+    $replyAction->execute($replyTicket, 'Mohon lengkapi dokumen.', 'officer', $this->officerA, ConsultationStatus::WaitingRequester->value);
+    expect($replyTicket->fresh()->status)->toBe(ConsultationStatus::WaitingRequester);
+
+    $replyAction->execute($replyTicket->fresh(), 'Dokumen sudah saya lengkapi.', 'requester');
+    expect($replyTicket->fresh()->status)->toBe(ConsultationStatus::InProgress);
+
+    $replyAction->execute($replyTicket->fresh(), 'Penjelasan resmi dari pusat.', 'officer', $this->superAdmin, ConsultationStatus::Answered->value);
+    expect($replyTicket->fresh()->status)->toBe(ConsultationStatus::Answered);
+
+    // 3. SubmitFeedbackAction: sah hanya untuk answered & closed; tidak sah untuk new, in_progress, waiting_requester, spam
+    $invalidStatuses = [
+        ConsultationStatus::New,
+        ConsultationStatus::InProgress,
+        ConsultationStatus::WaitingRequester,
+        ConsultationStatus::Spam,
+    ];
+
+    foreach ($invalidStatuses as $status) {
+        [$ticket] = $createAction->execute([
+            'office_id' => $this->officeA->id,
+            'topic' => ConsultationTopic::Other,
+            'requester_name' => 'Uji Feedback Invalid',
+            'requester_email' => 'fb.invalid@example.test',
+            'subject' => 'Uji Feedback Status Tidak Sah',
+            'body' => 'Rincian uji feedback untuk status yang tidak diperbolehkan.',
+        ]);
+        $ticket->update(['status' => $status]);
+
+        expect(fn () => $feedbackAction->execute($ticket->fresh(), 5, 'Coba kirim rating'))
+            ->toThrow(InvalidArgumentException::class);
+    }
+
+    foreach ([ConsultationStatus::Answered, ConsultationStatus::Closed] as $validStatus) {
+        [$ticket] = $createAction->execute([
+            'office_id' => $this->officeA->id,
+            'topic' => ConsultationTopic::Other,
+            'requester_name' => 'Uji Feedback Valid',
+            'requester_email' => 'fb.valid@example.test',
+            'subject' => 'Uji Feedback Status Sah',
+            'body' => 'Rincian uji feedback untuk status yang diperbolehkan.',
+        ]);
+        $ticket->update(['status' => $validStatus]);
+
+        expect(fn () => $feedbackAction->execute($ticket->fresh(), 0))
+            ->toThrow(InvalidArgumentException::class);
+        expect(fn () => $feedbackAction->execute($ticket->fresh(), 6))
+            ->toThrow(InvalidArgumentException::class);
+
+        $fb = $feedbackAction->execute($ticket->fresh(), 5, 'Sangat membantu.');
+        expect($fb->rating)->toBe(5);
+    }
+});

@@ -15,6 +15,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $email
+ * @property UserRole $role
+ * @property int|null $office_id
+ * @property bool $is_active
+ * @property \Carbon\CarbonImmutable|null $last_login_at
+ * @property-read Office|null $office
+ */
 class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery
 {
     /** @use HasFactory<UserFactory> */
@@ -67,6 +77,8 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
 
     /**
      * Relasi ke kantor cabang tempat staf ditugaskan.
+     *
+     * @return BelongsTo<Office, $this>
      */
     public function office(): BelongsTo
     {
