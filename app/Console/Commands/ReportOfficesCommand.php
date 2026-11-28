@@ -40,7 +40,7 @@ class ReportOfficesCommand extends Command
             'Nama Kantor' => $o->name,
             'Kota / Kab' => $o->city,
             'Provinsi' => $o->province,
-            'Kantor Induk' => $o->parent?->name ?? '— (Pusat)',
+            'Kantor Induk' => $o->parent->name ?? '— (Pusat)',
             'Klaim' => $o->handles_claims ? 'Ya' : 'Tidak',
             'Sumber Jam' => $o->hours_source?->label() ?? 'Belum',
             'Aktif' => $o->is_active ? 'Ya' : 'Tidak',

@@ -59,7 +59,7 @@ class StatsOverviewWidget extends BaseStatsOverviewWidget
             ? number_format((float) $avgRating, 1, ',', '.') . ' / 5.0'
             : '-';
 
-        $scopeLabel = $user->isSuperAdmin() ? 'Nasional' : ($user->office?->name ?? 'Cabang');
+        $scopeLabel = $user->isSuperAdmin() ? 'Nasional' : ($user->office->name ?? 'Cabang');
 
         return [
             Stat::make('Tiket Aktif Antrean', $activeCount)

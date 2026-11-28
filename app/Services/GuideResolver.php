@@ -30,7 +30,7 @@ class GuideResolver
             ->where('code', $scenarioCode)
             ->first();
 
-        $documents = $scenario?->documents ?? collect();
+        $documents = $scenario->documents ?? collect();
 
         // Bila pemohon belum yakin ("unknown"), siapkan komparasi kedua rezim berdampingan
         if ($coverageType === 'unknown') {

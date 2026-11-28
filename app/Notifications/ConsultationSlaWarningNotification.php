@@ -25,7 +25,7 @@ class ConsultationSlaWarningNotification extends Notification implements ShouldQ
     public function toMail(object $notifiable): MailMessage
     {
         $adminUrl = url('/admin');
-        $officeName = $this->consultation->office?->name ?? 'Kantor Cabang';
+        $officeName = $this->consultation->office->name ?? 'Kantor Cabang';
 
         return (new MailMessage)
             ->subject("[Peringatan SLA] Tiket Melewati Batas Waktu: {$this->consultation->ticket_code}")

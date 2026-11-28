@@ -20,7 +20,7 @@ class OfficeObserver
                 'subject_type' => Office::class,
                 'subject_id' => $office->id,
                 'changes' => $office->getAttributes(),
-                'ip_hash' => request()?->ip() ? hash('sha256', request()->ip()) : null,
+                'ip_hash' => request()->ip() ? hash('sha256', request()->ip()) : null,
                 'created_at' => Carbon::now('Asia/Jakarta'),
             ]);
         }
@@ -37,7 +37,7 @@ class OfficeObserver
                 'subject_type' => Office::class,
                 'subject_id' => $office->id,
                 'changes' => $office->getChanges(),
-                'ip_hash' => request()?->ip() ? hash('sha256', request()->ip()) : null,
+                'ip_hash' => request()->ip() ? hash('sha256', request()->ip()) : null,
                 'created_at' => Carbon::now('Asia/Jakarta'),
             ]);
         }
