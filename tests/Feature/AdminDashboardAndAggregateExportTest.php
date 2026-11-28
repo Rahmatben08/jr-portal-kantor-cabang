@@ -319,3 +319,84 @@ test('resource jejak audit hanya dapat diakses oleh super admin dan bersifat rea
     $this->actingAs($this->officerA);
     expect(AuditLogResource::canViewAny())->toBeFalse();
 });
+
+test('petugas dan admin kantor A tidak melihat angka kantor B pada widget laporan maupun ekspor CSV meski mengirim parameter office_id kantor B', function () {
+    // 1 tiket aktif di Kantor A, 2 tiket aktif di Kantor B
+    $this->createAction->execute([
+        'office_id' => $this->officeA->id,
+        'topic' => ConsultationTopic::Documents,
+        'requester_name' => 'Warga Kantor A',
+        'requester_email' => 'warga.a@example.com',
+        'subject' => 'Tiket Kantor A',
+        'body' => 'Isi pertanyaan untuk kantor A.',
+    ]);
+
+    foreach (range(1, 2) as $i) {
+        $this->createAction->execute([
+            'office_id' => $this->officeB->id,
+            'topic' => ConsultationTopic::Deadline,
+            'requester_name' => "Warga Kantor B {$i}",
+            'requester_email' => "warga.b{$i}@example.com",
+            'subject' => "Tiket Kantor B {$i}",
+            'body' => 'Isi pertanyaan untuk kantor B.',
+        ]);
+    }
+
+    // 1. Petugas Kantor A: widget hanya menghitung Kantor A (1 tiket, 0 Deadline), CSV ditolak 403
+    $this->actingAs($this->officerA);
+    $officerStats = Livewire::test(StatsOverviewWidget::class)->instance()->getStats();
+    $officerChart = Livewire::test(TopicChartWidget::class)->instance()->getData();
+    $deadlineIdx = array_search(ConsultationTopic::Deadline->label(), $officerChart['labels'], true);
+
+    expect($officerStats[0]->getValue())->toBe(1)
+        ->and($officerChart['datasets'][0]['data'][$deadlineIdx])->toBe(0);
+    $this->get(route('admin.report.export-csv', ['office_id' => $this->officeB->id]))->assertForbidden();
+
+    // 2. Admin Kantor A: widget hanya Kantor A & CSV mengabaikan parameter office_id Kantor B
+    $this->actingAs($this->branchAdminA);
+    $adminAStats = Livewire::test(StatsOverviewWidget::class)->instance()->getStats();
+    expect($adminAStats[0]->getValue())->toBe(1);
+
+    $adminACsv = $this->get(route('admin.report.export-csv', ['office_id' => $this->officeB->id]));
+    $adminACsv->assertOk();
+    ob_start();
+    $adminACsv->sendContent();
+    $adminAContent = ob_get_clean();
+
+    expect($adminAContent)->toContain('Cabang Palembang')
+        ->and($adminAContent)->not->toContain('Cabang Lahat');
+
+    // 3. Branch Admin tanpa office_id ditolak di level DB (CHECK constraint) maupun fail-closed di aplikasi (403 pada CSV, 0 pada widget)
+    $unassignedAdmin = User::factory()->make([
+        'name' => 'Admin Tanpa Kantor',
+        'email' => 'admin.tanpa.kantor@jasaraharja.co.id',
+        'role' => UserRole::BranchAdmin,
+        'is_active' => true,
+        'office_id' => null,
+    ]);
+    $this->actingAs($unassignedAdmin);
+    expect(Livewire::test(StatsOverviewWidget::class)->instance()->getStats()[0]->getValue())->toBe(0);
+    $this->get(route('admin.report.export-csv'))->assertForbidden();
+
+    // 4. Super Admin melihat semua kantor, dan dapat memfilter berdasarkan office_id
+    $this->actingAs($this->superAdmin);
+    expect(Livewire::test(StatsOverviewWidget::class)->instance()->getStats()[0]->getValue())->toBe(3);
+
+    $superAllCsv = $this->get(route('admin.report.export-csv'));
+    $superAllCsv->assertOk();
+    ob_start();
+    $superAllCsv->sendContent();
+    $superAllContent = ob_get_clean();
+
+    expect($superAllContent)->toContain('Cabang Palembang')
+        ->and($superAllContent)->toContain('Cabang Lahat');
+
+    $superFilteredCsv = $this->get(route('admin.report.export-csv', ['office_id' => $this->officeB->id]));
+    $superFilteredCsv->assertOk();
+    ob_start();
+    $superFilteredCsv->sendContent();
+    $superFilteredContent = ob_get_clean();
+
+    expect($superFilteredContent)->toContain('Cabang Lahat')
+        ->and($superFilteredContent)->not->toContain('Cabang Palembang');
+});

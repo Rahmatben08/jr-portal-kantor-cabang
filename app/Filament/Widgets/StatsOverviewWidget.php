@@ -20,8 +20,12 @@ class StatsOverviewWidget extends BaseStatsOverviewWidget
         }
 
         $query = Consultation::query();
-        if (! $user->isSuperAdmin() && $user->office_id !== null) {
-            $query->where('office_id', $user->office_id);
+        if (! $user->isSuperAdmin()) {
+            if ($user->office_id === null) {
+                $query->whereRaw('1 = 0');
+            } else {
+                $query->where('office_id', $user->office_id);
+            }
         }
 
         // 1. Tiket Aktif (Baru & Dalam Proses)
