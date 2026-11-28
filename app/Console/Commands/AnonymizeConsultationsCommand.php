@@ -39,7 +39,7 @@ class AnonymizeConsultationsCommand extends Command
         $tickets = Consultation::query()
             ->where('status', ConsultationStatus::Closed->value)
             ->whereNotNull('closed_at')
-            ->where('closed_at', '<=', $threshold)
+            ->where('closed_at', '<=', $threshold->toIso8601String())
             ->whereNull('anonymized_at')
             ->get();
 

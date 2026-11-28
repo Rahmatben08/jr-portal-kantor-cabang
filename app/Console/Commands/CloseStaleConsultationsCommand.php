@@ -37,7 +37,7 @@ class CloseStaleConsultationsCommand extends Command
 
         $staleTickets = Consultation::query()
             ->whereIn('status', [ConsultationStatus::WaitingRequester->value, ConsultationStatus::Answered->value])
-            ->where('updated_at', '<=', $threshold)
+            ->where('updated_at', '<=', $threshold->toIso8601String())
             ->get();
 
         $count = $staleTickets->count();
