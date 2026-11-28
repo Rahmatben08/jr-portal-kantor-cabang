@@ -34,4 +34,35 @@ class AuditLog extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    /**
+     * Menghitung hash alamat IP dengan HMAC-SHA256 berkunci APP_KEY.
+     * Mengembalikan null bila IP kosong/tidak tersedia (tidak pernah meng-hash string kosong).
+     */
+    public static function hashIp(?string $ip): ?string
+    {
+        if ($ip === null) {
+            return null;
+        }
+
+        $normalized = trim($ip);
+
+        if ($normalized === '') {
+            return null;
+        }
+
+        return hash_hmac('sha256', $normalized, (string) config('app.key'));
+    }
+
+    /**
+     * Menghitung ip_hash untuk permintaan HTTP saat ini; mengembalikan null pada konteks CLI/queue.
+     */
+    public static function hashCurrentRequestIp(): ?string
+    {
+        if (app()->runningInConsole() && ! app()->runningUnitTests()) {
+            return null;
+        }
+
+        return self::hashIp(request()->ip());
+    }
 }

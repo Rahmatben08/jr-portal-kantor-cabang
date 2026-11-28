@@ -21,7 +21,7 @@ class ConsultationObserver
                 'office_id' => $consultation->office_id,
                 'status' => $consultation->status->value,
             ],
-            'ip_hash' => request()->ip() ? hash('sha256', (string) request()->ip()) : null,
+            'ip_hash' => AuditLog::hashCurrentRequestIp(),
             'created_at' => now(),
         ]);
     }
@@ -40,7 +40,7 @@ class ConsultationObserver
                         : (string) $consultation->getOriginal('status'),
                     'to' => $consultation->status->value,
                 ],
-                'ip_hash' => request()->ip() ? hash('sha256', (string) request()->ip()) : null,
+                'ip_hash' => AuditLog::hashCurrentRequestIp(),
                 'created_at' => now(),
             ]);
         }

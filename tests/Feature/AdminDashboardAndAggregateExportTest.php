@@ -399,3 +399,27 @@ test('petugas dan admin kantor A tidak melihat angka kantor B pada widget lapora
     expect($superFilteredContent)->toContain('Cabang Lahat')
         ->and($superFilteredContent)->not->toContain('Cabang Palembang');
 });
+
+test('AuditLog::hashIp memakai HMAC-SHA256 berkunci APP_KEY dan mengembalikan null bila IP kosong', function () {
+    expect(AuditLog::hashIp(null))->toBeNull()
+        ->and(AuditLog::hashIp(''))->toBeNull()
+        ->and(AuditLog::hashIp('   '))->toBeNull();
+
+    $expectedHmac = hash_hmac('sha256', '127.0.0.1', (string) config('app.key'));
+
+    expect(AuditLog::hashIp('127.0.0.1'))->toBe($expectedHmac)
+        ->and(AuditLog::hashIp('127.0.0.1'))->not->toBe(hash('sha256', '127.0.0.1'))
+        ->and(AuditLog::hashIp('127.0.0.1'))->not->toBe(hash('sha256', ''));
+
+    $this->actingAs($this->branchAdminA);
+    $this->get(route('admin.report.export-csv'))->assertOk();
+
+    $auditRow = DB::table('audit_logs')
+        ->where('action', 'report.exported_csv')
+        ->orderByDesc('id')
+        ->first();
+
+    expect($auditRow)->not->toBeNull()
+        ->and($auditRow->ip_hash)->toBe($expectedHmac)
+        ->and($auditRow->ip_hash)->not->toBe(hash('sha256', ''));
+});

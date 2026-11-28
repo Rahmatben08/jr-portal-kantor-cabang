@@ -77,7 +77,7 @@ class ManageSettings extends Page
                 'anonymize_after_months' => $this->anonymize_after_months,
                 'consent_version' => $this->consent_version,
             ],
-            'ip_hash' => request()->ip() ? hash('sha256', request()->ip()) : null,
+            'ip_hash' => AuditLog::hashCurrentRequestIp(),
             'created_at' => Carbon::now('Asia/Jakarta'),
         ]);
 

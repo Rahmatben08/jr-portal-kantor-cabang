@@ -169,7 +169,7 @@ class BenefitRulesTable
                                     'new_amount' => $data['new_amount'],
                                     'new_effective_from' => $newFrom,
                                 ],
-                                'ip_hash' => request()->ip() ? hash('sha256', request()->ip()) : null,
+                                'ip_hash' => AuditLog::hashCurrentRequestIp(),
                                 'created_at' => Carbon::now('Asia/Jakarta'),
                             ]);
                         });

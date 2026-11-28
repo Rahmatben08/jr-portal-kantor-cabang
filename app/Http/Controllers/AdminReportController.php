@@ -62,7 +62,7 @@ class AdminReportController extends Controller
                 'scope' => $auditScope,
                 'total_rows' => $records->count(),
             ],
-            'ip_hash' => $request->ip() ? hash('sha256', $request->ip()) : null,
+            'ip_hash' => AuditLog::hashIp($request->ip()),
             'created_at' => Carbon::now('Asia/Jakarta'),
         ]);
 

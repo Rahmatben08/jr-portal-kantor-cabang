@@ -54,7 +54,7 @@ class ViewConsultation extends ViewRecord
             'subject_type' => Consultation::class,
             'subject_id' => $consultation->id,
             'changes' => null,
-            'ip_hash' => request()->ip() ? hash('sha256', request()->ip()) : null,
+            'ip_hash' => AuditLog::hashCurrentRequestIp(),
             'created_at' => Carbon::now('Asia/Jakarta'),
         ]);
     }

@@ -112,7 +112,7 @@ class OfficesTable
                             'changes' => [
                                 'verified_at' => $now->toIso8601String(),
                             ],
-                            'ip_hash' => request()->ip() ? hash('sha256', request()->ip()) : null,
+                            'ip_hash' => AuditLog::hashCurrentRequestIp(),
                             'created_at' => $now,
                         ]);
 
