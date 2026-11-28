@@ -51,7 +51,7 @@ class BusinessHours
             ];
         }
 
-        $isOpen = ($currentTime >= $todaySchedule->open_time && $currentTime <= $todaySchedule->close_time);
+        $isOpen = ($currentTime >= $todaySchedule->open_time && $currentTime < $todaySchedule->close_time);
 
         if ($isOpen) {
             $closeFormatted = substr((string) $todaySchedule->close_time, 0, 5);
