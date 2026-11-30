@@ -5,8 +5,10 @@ namespace App\Providers;
 use App\Listeners\RecordUserLogin;
 use App\Models\Consultation;
 use App\Models\Office;
+use App\Models\Setting;
 use App\Observers\ConsultationObserver;
 use App\Observers\OfficeObserver;
+use App\Observers\SettingObserver;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Event;
@@ -34,6 +36,7 @@ class AppServiceProvider extends ServiceProvider
         // Mendaftarkan Observers model bisnis
         Office::observe(OfficeObserver::class);
         Consultation::observe(ConsultationObserver::class);
+        Setting::observe(SettingObserver::class);
 
         // Mendaftarkan pencatatan audit saat login staf (AC-E1.1)
         Event::listen(Login::class, RecordUserLogin::class);
