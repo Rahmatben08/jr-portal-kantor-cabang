@@ -18,7 +18,7 @@ class MarkAsSpamAction
      */
     public function execute(Consultation $consultation, User $user, ?string $reason = null): Consultation
     {
-        if ($user->role->value !== 'super_admin' && $user->office_id !== $consultation->office_id) {
+        if (! $consultation->isVisibleTo($user)) {
             throw new AuthorizationException('Petugas tidak berwenang menandai spam tiket milik kantor cabang lain.');
         }
 

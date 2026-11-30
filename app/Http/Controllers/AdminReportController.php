@@ -19,8 +19,10 @@ class AdminReportController extends Controller
     {
         $user = $request->user();
         abort_unless($user && $user->is_active && ($user->isSuperAdmin() || $user->isBranchAdmin()), 403);
+        abort_if(! $user->isSuperAdmin() && $user->office_id === null, 403);
 
-        $query = DB::table('consultations')
+        $query = Consultation::query()
+            ->visibleTo($user)
             ->join('offices', 'consultations.office_id', '=', 'offices.id')
             ->leftJoin('consultation_feedbacks', 'consultations.id', '=', 'consultation_feedbacks.consultation_id')
             ->select([
@@ -36,8 +38,6 @@ class AdminReportController extends Controller
             ->orderBy('consultations.topic');
 
         if (! $user->isSuperAdmin()) {
-            abort_if($user->office_id === null, 403);
-            $query->where('consultations.office_id', $user->office_id);
             $auditScope = $user->office_id;
         } else {
             $officeFilter = $request->integer('office_id');
@@ -49,7 +49,7 @@ class AdminReportController extends Controller
             }
         }
 
-        $records = $query->get();
+        $records = $query->toBase()->get();
 
         // Catat jejak audit ekspor laporan (AC-E3.1)
         AuditLog::query()->create([

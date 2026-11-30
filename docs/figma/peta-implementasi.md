@@ -182,37 +182,39 @@ Setiap fase akan didahului *implementation plan* tertulis untuk disetujui, diker
 
 ---
 
-## 6. Temuan Keamanan P1 — Ketiadaan Global Scope `office_id` pada Model `Consultation`
+## 6. Penutupan Temuan Keamanan P1 — Pembatasan `office_id` Terpusat pada Model `Consultation`
 
-- **Prioritas:** **P1 (Tinggi)** — Rujukan: Tahap 3 prompt 3.2 butir 5.
-- **Kondisi Saat Ini:** Model [`App\Models\Consultation`](../../app/Models/Consultation.php) **belum memiliki Eloquent Global Scope** pembatas `office_id`. Isolasi data tiket antar kantor saat ini bergantung sepenuhnya pada penyaringan `office_id` secara **eksplisit di tiap kueri**, `ConsultationPolicy`, dan pemeriksaan peran pada Action.
-- **Risiko:** Jika pengembang di masa depan menambahkan kueri baru pada `Consultation::query()` atau `DB::table('consultations')` untuk antarmuka staf dan lupa menyertakan `where('office_id', $user->office_id)`, data tiket kantor lain berpotensi bocor lintas cabang.
-- **Usulan Tindak Lanjut (Di Luar Fase 0.5):** Kerjakan pada branch terpisah **`fix/consultation-office-global-scope`** (setelah baseline & fitur prioritas stabil) dengan:
-  1. Menambahkan Global Scope `OfficeScope` pada `Consultation` (aktif untuk sesi HTTP staf non-`super_admin`, dengan pengecualian eksplisit `withoutGlobalScope(...)` untuk kueri publik/CLI/keunikan kode).
-  2. Menambahkan tes matriks penuh `peran × kantor` (termasuk kasus non-`super_admin` tanpa `office_id`, pelacakan publik, dan perintah Artisan terjadwal).
+- **Prioritas:** **P1 (Tinggi) — STATUS: SELESAI DITUTUP (`fix/consultation-office-global-scope`)**
+- **Keputusan Arsitektur (Pendekatan B):** Menggunakan scope eksplisit terpusat `Consultation::scopeVisibleTo(Builder $query, ?User $user)` dan helper instance `Consultation::isVisibleTo(?User $user)` pada [`App\Models\Consultation`](../../app/Models/Consultation.php), ditambah pengujian matriks `peran x kantor x titik masuk` serta pemindaian statis kode admin pada [`tests/Feature/ConsultationOfficeIsolationMatrixTest.php`](../../tests/Feature/ConsultationOfficeIsolationMatrixTest.php).
+- **Alasan Pemilihan Pendekatan (B) dibanding Global Scope Otomatis (A):**
+  1. Menjamin pelacakan tiket publik (`ConsultationTracker` berbasis kode tiket + PIN) dan pembuatan kode tiket unik (`TicketCodeGenerator`) tidak terganggu meskipun pada browser yang sama terdapat sesi staf cabang yang masih login.
+  2. Menjamin proses eskalasi (`EscalateConsultationAction`) tidak gagal pada pemanggilan `$consultation->refresh()` sesaat setelah `office_id` tiket berpindah ke kantor tujuan.
+  3. Menjamin perintah CLI dan antrean (`consultations:close-stale`, `consultations:flag-sla`, `consultations:anonymize`, `consultations:anonymize-one`) tetap memproses tiket seluruh kantor nasional tanpa bergantung pada state autentikasi HTTP.
+  4. Menerapkan perilaku *fail-closed* terpusat (`WHERE 1 = 0` / `false`) untuk pengunjung tamu (`null`), akun staf nonaktif (`is_active = false`), dan akun non-`super_admin` tanpa `office_id`.
 
-### Inventaris Seluruh Kueri Tiket (`Consultation` / `consultations`) di `app/`
+### Inventaris Seluruh Kueri & Aksi Tiket (`Consultation` / `consultations`) di `app/`
 
-#### A. Menyaring `office_id` Secara Eksplisit (4 lokasi)
-| Berkas & Baris | Konteks | Mekanisme Isolasi Saat Ini |
+#### A. Jalur Admin — Memakai `Consultation::visibleTo($user)` / `$consultation->isVisibleTo($user)` (11 lokasi)
+| Berkas & Lokasi | Konteks | Mekanisme Isolasi Terpusat |
 |---|---|---|
-| `app/Filament/Resources/Consultations/ConsultationResource.php:39-57` | Kotak masuk tiket Filament (`getEloquentQuery()`) | Non-`super_admin` dibatasi `where('office_id', $user->office_id)`; *fail-closed* `whereRaw('1 = 0')` bila `office_id === null` atau akun tidak aktif. |
-| `app/Filament/Widgets/StatsOverviewWidget.php:22-29` | Statistik dasbor admin | Non-`super_admin` dibatasi `where('office_id', $user->office_id)`; *fail-closed* `whereRaw('1 = 0')` bila `office_id === null`. |
-| `app/Filament/Widgets/TopicChartWidget.php:23-30` | Grafik topik dasbor admin | Non-`super_admin` dibatasi `where('office_id', $user->office_id)`; *fail-closed* `whereRaw('1 = 0')` bila `office_id === null`. |
-| `app/Http/Controllers/AdminReportController.php:24-51` | Ekspor CSV agregat (`DB::table('consultations')`) | Non-`super_admin` wajib `office_id !== null` (jika `null` → `abort(403)`) dan dikunci ke `consultations.office_id = $user->office_id` (mengabaikan parameter query); `super_admin` opsional filter `?office_id=`. |
+| `app/Filament/Resources/Consultations/ConsultationResource.php` (`getEloquentQuery()`) | Daftar tiket Filament (`ListConsultations`), pencarian tabel, pencarian global Filament, dan resolusi record halaman detail (`ViewConsultation`) | `parent::getEloquentQuery()->visibleTo(auth()->user())` (tiket kantor lain otomatis menghasilkan HTTP `404` tanpa mengeksekusi `mount()` / audit palsu). |
+| `app/Filament/Widgets/StatsOverviewWidget.php` (`getStats()`) | Statistik dasbor admin (termasuk agregasi rating `ConsultationFeedback`) | `Consultation::query()->visibleTo($user)` (*fail-closed* bila pengguna kosong/nonaktif). |
+| `app/Filament/Widgets/TopicChartWidget.php` (`getData()`) | Grafik distribusi topik dasbor admin | `Consultation::query()->visibleTo($user)` (*fail-closed* bila pengguna kosong/nonaktif). |
+| `app/Http/Controllers/AdminReportController.php` (`exportAggregateCsv()`) | Ekspor CSV agregat bebas PII | `Consultation::query()->visibleTo($user)->join(...)` (`branch_admin` terkunci ke kantornya; `super_admin` opsional filter `?office_id=`). |
+| `app/Policies/ConsultationPolicy.php` (`view()`, `update()`) | Kebijakan otorisasi Gate/Policy (`viewAny`, `view`, `create`, `update`, `delete`, `restore`, `forceDelete`) | Mendelegasikan pemeriksaan tingkat baris ke `$consultation->isVisibleTo($user)`. |
+| `app/Actions/Consultation/AssignConsultationAction.php`, `ReplyConsultationAction.php` (`officer`), `AddInternalNoteAction.php`, `EscalateConsultationAction.php`, `CloseConsultationAction.php` (dengan `$user`), `MarkAsSpamAction.php` | Enam aksi mutasi tiket oleh staf | Memeriksa `! $consultation->isVisibleTo($user)` (menolak staf lintas kantor maupun akun nonaktif dengan `AuthorizationException`). |
 
-*(Catatan: `ViewConsultation::mount()`, `ConsultationPolicy`, dan seluruh Action staf juga memeriksa kecocokan `office_id` per record.)*
-
-#### B. Tidak Menyaring `office_id` (7 lokasi — Bukan Konteks Daftar Staf)
-| Berkas & Baris | Konteks | Alasan Tidak Disaring `office_id` Staf |
+#### B. Jalur Publik & CLI — Dikecualikan Secara Eksplisit dan Dijaga Pemindaian Statis (8 lokasi)
+| Berkas & Lokasi | Konteks | Alasan Tidak Disaring `office_id` Staf |
 |---|---|---|
-| `app/Livewire/ConsultationTracker.php:58, 94, 199` | Pelacakan tiket & percakapan publik | Konteks warga/publik; otentikasi berbasis pasangan `ticket_code` + PIN (atau ID tiket terverifikasi di sesi). |
-| `app/Services/TicketCodeGenerator.php:28` | Generasi kode tiket unik | Pengecekan keunikan `ticket_code` wajib global lintas seluruh kantor. |
-| `app/Actions/Consultation/CreateConsultationAction.php:56` | Pengajuan tiket konsultasi publik | Menulis tiket baru dengan `office_id` pilihan penanya dari formulir. |
-| `app/Console/Commands/AnonymizeConsultationsCommand.php:40` | Job CLI anonimisasi retensi data | Berjalan di CLI (*scheduler*) lintas seluruh kantor tanpa sesi staf. |
-| `app/Console/Commands/AnonymizeOneConsultationCommand.php:34` | Perintah CLI/aksi anonimisasi 1 tiket | Dicari berdasarkan `ticket_code`; pemanggilan dari UI dibatasi hanya `super_admin`. |
-| `app/Console/Commands/CloseStaleConsultationsCommand.php:39` | Job CLI penutupan tiket diam | Berjalan di CLI (*scheduler*) lintas seluruh kantor. |
-| `app/Console/Commands/FlagSlaConsultationsCommand.php:40` | Job CLI penandaan pelanggaran SLA | Berjalan di CLI (*scheduler*) lintas seluruh kantor. |
+| `app/Livewire/ConsultationTracker.php` | Pelacakan tiket & percakapan publik | Konteks warga/publik; autentikasi berbasis pasangan `ticket_code` + verifikasi hash PIN. |
+| `app/Services/TicketCodeGenerator.php` | Generasi kode tiket unik | Pengecekan keunikan `ticket_code` wajib global lintas seluruh kantor. |
+| `app/Actions/Consultation/CreateConsultationAction.php` | Pengajuan tiket konsultasi publik | Menulis tiket baru dengan `office_id` pilihan penanya dari formulir publik. |
+| `app/Actions/Consultation/SubmitFeedbackAction.php` | Pengiriman rating & ulasan kepuasan publik | Dipanggil oleh penanya publik setelah sesi pelacakan kode tiket + PIN terverifikasi. |
+| `app/Console/Commands/AnonymizeConsultationsCommand.php` | Job CLI anonimisasi retensi data | Berjalan di CLI (*scheduler*) lintas seluruh kantor tanpa sesi staf. |
+| `app/Console/Commands/AnonymizeOneConsultationCommand.php` | Perintah CLI/aksi anonimisasi 1 tiket | Dicari berdasarkan `ticket_code`; pemanggilan dari UI pada `ViewConsultation` dibatasi hanya `super_admin`. |
+| `app/Console/Commands/CloseStaleConsultationsCommand.php` | Job CLI penutupan tiket diam | Berjalan di CLI (*scheduler*) lintas seluruh kantor. |
+| `app/Console/Commands/FlagSlaConsultationsCommand.php` | Job CLI penandaan pelanggaran SLA | Berjalan di CLI (*scheduler*) lintas seluruh kantor; notifikasi peringatan SLA dikirim hanya ke staf aktif kantor penangan tiket. |
 
 ---
 

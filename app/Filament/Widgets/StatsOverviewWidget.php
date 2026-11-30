@@ -15,18 +15,11 @@ class StatsOverviewWidget extends BaseStatsOverviewWidget
     public function getStats(): array
     {
         $user = auth()->user();
-        if (! $user) {
+        if (! $user || ! $user->is_active) {
             return [];
         }
 
-        $query = Consultation::query();
-        if (! $user->isSuperAdmin()) {
-            if ($user->office_id === null) {
-                $query->whereRaw('1 = 0');
-            } else {
-                $query->where('office_id', $user->office_id);
-            }
-        }
+        $query = Consultation::query()->visibleTo($user);
 
         // 1. Tiket Aktif (Baru & Dalam Proses)
         $activeCount = (clone $query)

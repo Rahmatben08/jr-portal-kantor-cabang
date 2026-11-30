@@ -30,15 +30,15 @@ class ConsultationPolicy
      */
     public function view(User $user, Consultation $consultation): bool
     {
-        if (! $user->is_active) {
-            return false;
-        }
+        return $consultation->isVisibleTo($user);
+    }
 
-        if ($user->isSuperAdmin()) {
-            return true;
-        }
-
-        return $user->office_id !== null && $user->office_id === $consultation->office_id;
+    /**
+     * Tiket konsultasi hanya dibuat melalui formulir publik, bukan dari panel admin.
+     */
+    public function create(User $user): bool
+    {
+        return false;
     }
 
     /**
@@ -46,7 +46,7 @@ class ConsultationPolicy
      */
     public function update(User $user, Consultation $consultation): bool
     {
-        return $this->view($user, $consultation);
+        return $consultation->isVisibleTo($user);
     }
 
     /**
@@ -55,5 +55,21 @@ class ConsultationPolicy
     public function delete(User $user, Consultation $consultation): bool
     {
         return $user->is_active && $user->isSuperAdmin();
+    }
+
+    /**
+     * Pemulihan tiket tidak diizinkan melalui panel admin.
+     */
+    public function restore(User $user, Consultation $consultation): bool
+    {
+        return false;
+    }
+
+    /**
+     * Penghapusan paksa tiket tidak diizinkan melalui panel admin.
+     */
+    public function forceDelete(User $user, Consultation $consultation): bool
+    {
+        return false;
     }
 }
