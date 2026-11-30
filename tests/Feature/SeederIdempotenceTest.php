@@ -27,7 +27,7 @@ test('seeder database berjalan idempoten tanpa menghasilkan duplikasi data', fun
         ->and($countScenarios)->toBe(4)
         ->and($countDocs)->toBe(11)
         ->and($countFaqs)->toBe(10)
-        ->and($countSettings)->toBe(7);
+        ->and($countSettings)->toBe(9);
 
     // Jalankan seeder kedua kali
     $this->seed(DatabaseSeeder::class);

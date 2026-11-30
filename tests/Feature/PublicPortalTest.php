@@ -140,7 +140,7 @@ test('halaman dasar hukum, faq, berita, kanal resmi, privasi, dan penafian dapat
     // 4. Kanal Resmi
     $resChannels = $this->get('/kanal-resmi');
     $resChannels->assertStatus(200);
-    $resChannels->assertSee('Direktori Kanal Resmi Jasa Raharja');
+    $resChannels->assertSee('Direktori Kanal Komunikasi Resmi PT Jasa Raharja');
 
     // 5. Privasi
     $resPrivacy = $this->get('/privasi');
