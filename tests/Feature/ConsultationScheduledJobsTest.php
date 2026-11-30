@@ -66,7 +66,7 @@ test('perintah close-stale menutup otomatis tiket tidak aktif dan mendukung dry-
         ->and($ticket->closed_at)->not->toBeNull();
 
     // Verifikasi riwayat status tercatat
-    $history = $ticket->statusHistories()->latest()->first();
+    $history = $ticket->statusHistories()->latestChronological()->first();
     expect($history->to_status)->toBe('closed')
         ->and($history->note)->toContain('karena tidak ada aktivitas selama 14 hari');
 });
@@ -161,7 +161,7 @@ test('perintah anonymize dan anonymize-one menghapus seluruh PII dan mempertahan
         ->and($ticket->pin_hash)->toBe('ANONYMIZED');
 
     // Pesan percakapan telah disanitasi
-    $msg = $ticket->messages()->first();
+    $msg = $ticket->messages()->chronological()->first();
     expect($msg->body)->toBe('[Pesan telah dihapus sesuai masa retensi UU PDP]');
 
     // Komentar feedback dihapus tetapi rating bintang tetap utuh

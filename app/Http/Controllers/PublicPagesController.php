@@ -28,7 +28,7 @@ class PublicPagesController extends Controller
         $latestPosts = Post::query()
             ->with('office')
             ->whereNull('deleted_at')
-            ->orderBy('published_at', 'desc')
+            ->latestChronological('published_at')
             ->limit(3)
             ->get();
 
@@ -91,7 +91,7 @@ class PublicPagesController extends Controller
         $posts = Post::query()
             ->with('office')
             ->whereNull('deleted_at')
-            ->orderBy('published_at', 'desc')
+            ->latestChronological('published_at')
             ->paginate(6);
 
         return view('pages.news', [

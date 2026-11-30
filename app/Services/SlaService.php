@@ -51,9 +51,9 @@ class SlaService
      */
     public function calculatePausedBusinessHours(Consultation $consultation, Carbon $endBoundary): float
     {
-        // Ambil riwayat status yang relevan
+        // Ambil riwayat status yang relevan secara kronologis deterministik (created_at ASC, id ASC)
         $histories = $consultation->statusHistories()
-            ->orderBy('created_at', 'asc')
+            ->chronological()
             ->get();
 
         $pausedSeconds = 0;

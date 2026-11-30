@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\OrdersChronologically;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -24,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class ConsultationStatusHistory extends Model
 {
-    use HasFactory;
+    use HasFactory, OrdersChronologically;
 
     public const UPDATED_AT = null;
 

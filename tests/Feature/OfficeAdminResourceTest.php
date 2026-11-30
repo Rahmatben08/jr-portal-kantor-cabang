@@ -104,7 +104,7 @@ test('admin cabang dapat memperbarui profil kantornya sendiri dan pembaruan meng
     // Jejak audit tercatat
     $audit = AuditLog::query()->where('action', 'office.updated')
         ->where('subject_id', $this->officeA->id)
-        ->latest()
+        ->latestChronological()
         ->first();
 
     expect($audit)->not->toBeNull()

@@ -122,7 +122,7 @@ test('pembukaan detail tiket mencatat jejak audit consultation.viewed tanpa data
     $audit = AuditLog::query()
         ->where('action', 'consultation.viewed')
         ->where('subject_id', $this->ticketA->id)
-        ->latest()
+        ->latestChronological()
         ->first();
 
     expect($audit)->not->toBeNull()

@@ -216,11 +216,11 @@ class ConsultationTracker extends Component
             // Catatan internal petugas dilarang keras dibaca atau dimuat ke view pemohon
             $messages = $consultation->messages()
                 ->where('is_internal', false)
-                ->orderBy('created_at', 'asc')
+                ->chronological()
                 ->get();
 
             $statusHistories = $consultation->statusHistories()
-                ->orderBy('created_at', 'desc')
+                ->latestChronological()
                 ->get();
         }
 

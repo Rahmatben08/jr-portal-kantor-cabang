@@ -10,13 +10,19 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class ConsultationsTable
 {
     public static function configure(Table $table): Table
     {
         return $table
-            ->defaultSort('created_at', 'desc')
+            ->defaultSort(
+                fn (Builder $query, string $direction): Builder => $query
+                    ->orderBy($query->qualifyColumn('created_at'), $direction)
+                    ->orderBy($query->qualifyColumn('id'), $direction),
+                'desc',
+            )
             ->columns([
                 TextColumn::make('ticket_code')
                     ->label('Kode Tiket')
@@ -85,7 +91,11 @@ class ConsultationsTable
                 TextColumn::make('created_at')
                     ->label('Waktu Masuk')
                     ->dateTime('d M Y H:i', 'Asia/Jakarta')
-                    ->sortable(),
+                    ->sortable(
+                        query: fn (Builder $query, string $direction): Builder => $query
+                            ->orderBy($query->qualifyColumn('created_at'), $direction)
+                            ->orderBy($query->qualifyColumn('id'), $direction),
+                    ),
             ])
             ->filters([
                 SelectFilter::make('status')

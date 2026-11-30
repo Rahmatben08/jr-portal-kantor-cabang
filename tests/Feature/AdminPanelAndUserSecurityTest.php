@@ -92,7 +92,7 @@ test('login staf aktif memperbarui last_login_at dan mencatat jejak audit tanpa 
     expect($this->officerA->last_login_at)->not->toBeNull()
         ->and($this->officerA->last_login_at->timezone('Asia/Jakarta')->format('Y-m-d H:i:s'))->toBe('2026-11-21 10:00:00');
 
-    $audit = AuditLog::query()->where('user_id', $this->officerA->id)->latest()->first();
+    $audit = AuditLog::query()->where('user_id', $this->officerA->id)->latestChronological()->first();
     expect($audit)->not->toBeNull()
         ->and($audit->action)->toBe('auth.login')
         ->and($audit->subject_type)->toBe(User::class)

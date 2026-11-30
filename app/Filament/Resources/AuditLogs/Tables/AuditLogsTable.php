@@ -8,18 +8,28 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class AuditLogsTable
 {
     public static function configure(Table $table): Table
     {
         return $table
-            ->defaultSort('created_at', 'desc')
+            ->defaultSort(
+                fn (Builder $query, string $direction): Builder => $query
+                    ->orderBy($query->qualifyColumn('created_at'), $direction)
+                    ->orderBy($query->qualifyColumn('id'), $direction),
+                'desc',
+            )
             ->columns([
                 TextColumn::make('created_at')
                     ->label('Waktu Kejadian')
                     ->dateTime('d M Y H:i:s', 'Asia/Jakarta')
-                    ->sortable(),
+                    ->sortable(
+                        query: fn (Builder $query, string $direction): Builder => $query
+                            ->orderBy($query->qualifyColumn('created_at'), $direction)
+                            ->orderBy($query->qualifyColumn('id'), $direction),
+                    ),
 
                 TextColumn::make('user.name')
                     ->label('Staf Pelaksana')
