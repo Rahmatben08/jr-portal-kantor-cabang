@@ -36,24 +36,12 @@ class ConsultationResource extends Resource
         return false;
     }
 
+    /**
+     * @return Builder<Consultation>
+     */
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery();
-        $user = auth()->user();
-
-        if (! $user || ! $user->is_active) {
-            return $query->whereRaw('1 = 0');
-        }
-
-        if ($user->isSuperAdmin()) {
-            return $query;
-        }
-
-        if ($user->office_id !== null) {
-            return $query->where('office_id', $user->office_id);
-        }
-
-        return $query->whereRaw('1 = 0');
+        return Consultation::query()->visibleTo(auth()->user());
     }
 
     public static function form(Schema $schema): Schema

@@ -29,7 +29,7 @@ class EscalateConsultationAction
             throw new InvalidArgumentException('Kantor tujuan eskalasi harus berbeda dari kantor penangan saat ini.');
         }
 
-        if ($user->role->value !== 'super_admin' && $user->office_id !== $consultation->office_id) {
+        if (! $consultation->isVisibleTo($user)) {
             throw new AuthorizationException('Petugas tidak berwenang mengeskalasi tiket dari kantor cabang lain.');
         }
 

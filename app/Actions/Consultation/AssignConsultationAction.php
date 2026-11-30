@@ -18,8 +18,8 @@ class AssignConsultationAction
      */
     public function execute(Consultation $consultation, User $user): Consultation
     {
-        // Validasi otoritas kantor (petugas hanya boleh mengambil tiket kantornya sendiri, kecuali super_admin)
-        if ($user->role->value !== 'super_admin' && $user->office_id !== $consultation->office_id) {
+        // Validasi otoritas kantor terpusat (menolak pengguna nonaktif dan lintas kantor)
+        if (! $consultation->isVisibleTo($user)) {
             throw new AuthorizationException('Petugas tidak berwenang mengambil tiket dari kantor cabang lain.');
         }
 

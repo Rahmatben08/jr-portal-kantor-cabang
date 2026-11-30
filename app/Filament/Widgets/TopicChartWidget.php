@@ -16,18 +16,11 @@ class TopicChartWidget extends ChartWidget
     public function getData(): array
     {
         $user = auth()->user();
-        if (! $user) {
+        if (! $user || ! $user->is_active) {
             return [];
         }
 
-        $query = Consultation::query();
-        if (! $user->isSuperAdmin()) {
-            if ($user->office_id === null) {
-                $query->whereRaw('1 = 0');
-            } else {
-                $query->where('office_id', $user->office_id);
-            }
-        }
+        $query = Consultation::query()->visibleTo($user);
 
         $counts = $query
             ->select('topic', DB::raw('count(*) as total'))

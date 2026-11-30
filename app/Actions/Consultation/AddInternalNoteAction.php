@@ -22,7 +22,7 @@ class AddInternalNoteAction
             throw new InvalidArgumentException('Isi catatan internal tidak boleh kosong.');
         }
 
-        if ($user->role->value !== 'super_admin' && $user->office_id !== $consultation->office_id) {
+        if (! $consultation->isVisibleTo($user)) {
             throw new AuthorizationException('Petugas tidak berwenang menambahkan catatan internal pada tiket kantor lain.');
         }
 

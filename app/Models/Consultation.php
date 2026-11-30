@@ -6,6 +6,7 @@ use App\Enums\ConsultationStatus;
 use App\Enums\ConsultationTopic;
 use App\Models\Concerns\OrdersChronologically;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -148,5 +149,44 @@ class Consultation extends Model
     public function isClosed(): bool
     {
         return in_array($this->status, [ConsultationStatus::Closed, ConsultationStatus::Spam], true);
+    }
+
+    /**
+     * Scope terpusat pembatas akses tiket berdasarkan peran dan kantor pengguna (fail-closed).
+     *
+     * @param  Builder<$this>  $query
+     * @return Builder<$this>
+     */
+    public function scopeVisibleTo(Builder $query, ?User $user): Builder
+    {
+        if (! $user || ! $user->is_active) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        if ($user->isSuperAdmin()) {
+            return $query;
+        }
+
+        if ($user->office_id !== null) {
+            return $query->where($query->qualifyColumn('office_id'), $user->office_id);
+        }
+
+        return $query->whereRaw('1 = 0');
+    }
+
+    /**
+     * Memeriksa apakah instance tiket ini boleh diakses/ditangani oleh pengguna staf terkait.
+     */
+    public function isVisibleTo(?User $user): bool
+    {
+        if (! $user || ! $user->is_active) {
+            return false;
+        }
+
+        if ($user->isSuperAdmin()) {
+            return true;
+        }
+
+        return $user->office_id !== null && $user->office_id === $this->office_id;
     }
 }

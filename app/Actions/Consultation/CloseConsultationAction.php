@@ -18,7 +18,7 @@ class CloseConsultationAction
      */
     public function execute(Consultation $consultation, ?User $user = null, ?string $reason = null): Consultation
     {
-        if ($user && $user->role->value !== 'super_admin' && $user->office_id !== $consultation->office_id) {
+        if ($user !== null && ! $consultation->isVisibleTo($user)) {
             throw new AuthorizationException('Petugas tidak berwenang menutup tiket milik kantor cabang lain.');
         }
 
