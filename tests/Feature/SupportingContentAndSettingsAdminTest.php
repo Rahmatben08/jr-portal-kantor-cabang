@@ -119,7 +119,7 @@ test('halaman ManageSettings menyimpan parameter SLA dan otomatis menaikkan vers
         ->and(Setting::getValue('consent_version'))->toBe('1.1'); // Versi naik dari 1.0 ke 1.1
 
     // Jejak audit tercatat
-    $audit = AuditLog::query()->where('action', 'settings.updated')->latest()->first();
+    $audit = AuditLog::query()->where('action', 'settings.updated')->latestChronological()->first();
     expect($audit)->not->toBeNull()
         ->and($audit->user_id)->toBe($this->superAdmin->id)
         ->and($audit->changes['consent_version'])->toBe('1.1');
