@@ -8,7 +8,6 @@ use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
-use Illuminate\Support\Carbon;
 use UnitEnum;
 
 class ManageSettings extends Page
@@ -78,7 +77,7 @@ class ManageSettings extends Page
                 'consent_version' => $this->consent_version,
             ],
             'ip_hash' => AuditLog::hashCurrentRequestIp(),
-            'created_at' => Carbon::now('Asia/Jakarta'),
+            'created_at' => now(),
         ]);
 
         Notification::make()

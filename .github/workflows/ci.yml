@@ -1,87 +1,164 @@
-name: Continuous Integration (CI) - Pest & PostgreSQL
+name: CI
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main]
   pull_request:
-    branches: [ main, master ]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  pest-tests:
-    name: Run Pest Test Suite on PostgreSQL
+  ci:
+    name: ci
     runs-on: ubuntu-24.04
 
     services:
       postgres:
-        image: postgres:16-alpine
+        image: postgres:15
         env:
+          # Kredensial di bawah ini hanya akun uji sekali pakai di service container CI, bukan rahasia nyata.
+          # POSTGRES_USER otomatis menjadi superuser di dalam container agar migrasi dapat mengaktifkan pg_trgm dan unaccent.
           POSTGRES_DB: jr_portal_testing
-          POSTGRES_USER: test_user
-          POSTGRES_PASSWORD: test_password
+          POSTGRES_USER: jr_ci_user
+          POSTGRES_PASSWORD: jr_ci_test_password
         ports:
           - 5432:5432
         options: >-
-          --health-cmd pg_isready
+          --health-cmd "pg_isready -U jr_ci_user -d jr_portal_testing"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
 
     steps:
-      - name: Checkout Kode Sumber
+      - name: Checkout kode sumber
         uses: actions/checkout@v4
 
-      - name: Setup PHP 8.2 & Ekstensi
-        uses: shivammathur/setup-php@v2
+      - name: Setup PHP 8.3 dan ekstensi
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
         with:
-          php-version: '8.2'
-          extensions: mbstring, xml, ctype, iconv, intl, pdo, pgsql, pdo_pgsql, bcmath, gd, zip
+          php-version: '8.3'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo, pgsql, pdo_pgsql, bcmath, gd, zip, fileinfo, dom, simplexml, tokenizer, xmlreader, xmlwriter
+          tools: composer:v2
           coverage: none
 
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: 'npm'
-
-      - name: Pasang Dependensi Node & Kompilasi Aset Frontend
+      - name: Verifikasi versi PHP 8.3
         run: |
-          npm ci
-          npm run build
+          php -v
+          php -r 'if (PHP_MAJOR_VERSION !== 8 || PHP_MINOR_VERSION !== 3) { fwrite(STDERR, "Harus PHP 8.3, ditemukan: " . PHP_VERSION . PHP_EOL); exit(1); }'
 
-      - name: Cache Dependensi Composer
+      - name: Ambil direktori cache Composer
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache unduhan Composer
         uses: actions/cache@v4
         with:
-          path: vendor
+          path: ${{ steps.composer-cache.outputs.dir }}
           key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
           restore-keys: |
             ${{ runner.os }}-composer-
 
-      - name: Pasang Dependensi Composer
-        run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Pasang dependensi Composer
+        run: composer install --no-interaction --prefer-dist --no-progress
 
-      - name: Salin Berkas Konfigurasi Uji Lingkungan
-        run: cp .env.example .env
+      - name: Setup Node.js 22 LTS
+        # Sumber: node_modules/vite/package.json (vite 8.3.8 mensyaratkan engines.node: "^20.19.0 || >=22.12.0")
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
 
-      - name: Generate Application Key
-        run: php artisan key:generate
+      - name: Pasang dependensi Node
+        run: npm ci
 
-      - name: Jalankan Migrasi Basis Data PostgreSQL
-        env:
-          DB_CONNECTION: pgsql
-          DB_HOST: 127.0.0.1
-          DB_PORT: 5432
-          DB_DATABASE: jr_portal_testing
-          DB_USERNAME: test_user
-          DB_PASSWORD: test_password
+      - name: Bangun aset produksi (Vite)
+        run: npm run build
+
+      - name: Siapkan berkas .env uji dan APP_KEY
         run: |
-          php artisan migrate --force
+          cp .env.example .env
+          php artisan key:generate --no-interaction
 
-      - name: Jalankan Pest Test Suite
+      - name: Periksa PostgreSQL 15 dan ekstensi pg_trgm serta unaccent
         env:
+          # Akun uji sekali pakai untuk service container CI, bukan rahasia nyata.
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: jr_portal_testing
+          DB_USERNAME: jr_ci_user
+          DB_PASSWORD: jr_ci_test_password
+        run: |
+          php -r '
+          $dsn = sprintf("pgsql:host=%s;port=%s;dbname=%s", getenv("DB_HOST"), getenv("DB_PORT"), getenv("DB_DATABASE"));
+          $pdo = new PDO($dsn, getenv("DB_USERNAME"), getenv("DB_PASSWORD"), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+          $version = (string) $pdo->query("SELECT version()")->fetchColumn();
+          echo "PostgreSQL version: " . $version . PHP_EOL;
+          if (! str_contains($version, "PostgreSQL 15.")) {
+              fwrite(STDERR, "Harus PostgreSQL 15, ditemukan: " . $version . PHP_EOL);
+              exit(1);
+          }
+          $pdo->exec("CREATE EXTENSION IF NOT EXISTS pg_trgm");
+          $pdo->exec("CREATE EXTENSION IF NOT EXISTS unaccent");
+          $exts = $pdo->query("SELECT extname FROM pg_extension ORDER BY extname")->fetchAll(PDO::FETCH_COLUMN);
+          echo "Installed extensions (SELECT extname FROM pg_extension):" . PHP_EOL;
+          foreach ($exts as $ext) {
+              echo " - " . $ext . PHP_EOL;
+          }
+          foreach (["pg_trgm", "unaccent"] as $required) {
+              if (! in_array($required, $exts, true)) {
+                  fwrite(STDERR, "Ekstensi wajib tidak tersedia: " . $required . PHP_EOL);
+                  exit(1);
+              }
+          }
+          '
+
+      - name: Periksa gaya kode (Laravel Pint)
+        run: composer lint
+
+      - name: Analisis statis (Larastan Level 5)
+        run: composer analyse
+
+      - name: Jalankan suite pengujian (Pest pada PostgreSQL 15)
+        env:
+          # Akun uji sekali pakai untuk service container CI, bukan rahasia nyata.
           DB_CONNECTION: pgsql
           DB_HOST: 127.0.0.1
           DB_PORT: 5432
           DB_DATABASE: jr_portal_testing
-          DB_USERNAME: test_user
-          DB_PASSWORD: test_password
-        run: ./vendor/bin/pest
+          DB_USERNAME: jr_ci_user
+          DB_PASSWORD: jr_ci_test_password
+        run: composer test
+
+      - name: Audit dependensi PHP (non-blocking)
+        if: always()
+        continue-on-error: true
+        run: |
+          echo "### Ringkasan \`composer audit\` (non-blocking)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          set +e
+          composer audit --no-interaction >> "$GITHUB_STEP_SUMMARY" 2>&1
+          AUDIT_EXIT=$?
+          set -e
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "Exit code: \`${AUDIT_EXIT}\`" >> "$GITHUB_STEP_SUMMARY"
+          exit "$AUDIT_EXIT"
+
+      - name: Audit dependensi Node (non-blocking)
+        if: always()
+        continue-on-error: true
+        run: |
+          echo "### Ringkasan \`npm audit\` (non-blocking)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          set +e
+          npm audit --audit-level=low >> "$GITHUB_STEP_SUMMARY" 2>&1
+          AUDIT_EXIT=$?
+          set -e
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "Exit code: \`${AUDIT_EXIT}\`" >> "$GITHUB_STEP_SUMMARY"
+          exit "$AUDIT_EXIT"

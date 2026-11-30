@@ -113,6 +113,8 @@ sudo -u jr-portal cp .env.example .env
 # 4. Konfigurasi .env (diisi manual oleh administrator server):
 # APP_ENV=production
 # APP_DEBUG=false
+# APP_TIMEZONE=UTC        # WAJIB UTC (perhitungan & tampilan eksplisit Asia/Jakarta; zona server bukan dasar perhitungan)
+# DB_TIMEZONE=UTC         # WAJIB UTC agar sesi PostgreSQL konsisten lintas lingkungan
 # APP_URL=https://portal-cabang.jasaraharja.co.id
 # DB_CONNECTION=pgsql
 # DB_HOST=127.0.0.1

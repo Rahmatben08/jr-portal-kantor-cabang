@@ -119,7 +119,7 @@ class SlaService
 
         if ($this->isBreached($consultation, $asOf)) {
             $consultation->update([
-                'sla_breached_at' => $asOf ?? Carbon::now('Asia/Jakarta'),
+                'sla_breached_at' => $asOf ? $asOf->copy()->utc() : now(),
             ]);
 
             return true;
@@ -129,7 +129,35 @@ class SlaService
     }
 
     /**
-     * Menghitung jumlah jam kerja antara dua stempel waktu (Senin-Jumat, 08:00 - 17:00).
+     * Mengambil daftar tanggal hari libur nasional (format YYYY-MM-DD, kalender Asia/Jakarta) dari settings.holidays.
+     *
+     * @return list<string>
+     */
+    public function getHolidayDates(): array
+    {
+        $raw = Setting::getValue('holidays', []);
+
+        if (is_string($raw)) {
+            $decoded = json_decode($raw, true);
+            $raw = is_array($decoded) ? $decoded : [];
+        }
+
+        if (! is_array($raw)) {
+            return [];
+        }
+
+        $dates = [];
+        foreach ($raw as $item) {
+            if (is_string($item) && trim($item) !== '') {
+                $dates[] = trim($item);
+            }
+        }
+
+        return array_values(array_unique($dates));
+    }
+
+    /**
+     * Menghitung jumlah jam kerja antara dua stempel waktu (Senin-Jumat 08:00 - 17:00 WIB, dikurangi hari libur).
      */
     public function calculateBusinessHoursBetween(Carbon $start, Carbon $end): float
     {
@@ -139,32 +167,36 @@ class SlaService
     }
 
     /**
-     * Menghitung jumlah detik kerja antara dua waktu.
+     * Menghitung jumlah detik kerja antara dua waktu (selalu dihitung di zona Asia/Jakarta).
      */
     protected function calculateBusinessSecondsBetween(Carbon $start, Carbon $end): int
     {
-        if ($start >= $end) {
+        $startWib = $start->copy()->setTimezone('Asia/Jakarta');
+        $endWib = $end->copy()->setTimezone('Asia/Jakarta');
+
+        if ($startWib >= $endWib) {
             return 0;
         }
 
+        $holidays = $this->getHolidayDates();
         $totalSeconds = 0;
-        $current = $start->copy();
+        $current = $startWib->copy();
 
-        while ($current->isBefore($end)) {
-            // Hanya hari kerja: Senin (1) sampai Jumat (5)
-            if ($current->isWeekday()) {
+        while ($current->isBefore($endWib)) {
+            // Hanya hari kerja Senin (1) sampai Jumat (5) yang bukan hari libur di settings.holidays
+            if ($current->isWeekday() && ! in_array($current->toDateString(), $holidays, true)) {
                 $dayStart = $current->copy()->setTime(self::WORK_START_HOUR, 0, 0);
                 $dayEnd = $current->copy()->setTime(self::WORK_END_HOUR, 0, 0);
 
                 $windowStart = max($current->timestamp, $dayStart->timestamp);
-                $windowEnd = min($end->timestamp, $dayEnd->timestamp);
+                $windowEnd = min($endWib->timestamp, $dayEnd->timestamp);
 
                 if ($windowEnd > $windowStart) {
                     $totalSeconds += ($windowEnd - $windowStart);
                 }
             }
 
-            // Pindah ke awal hari berikutnya pada pukul 08:00
+            // Pindah ke awal hari berikutnya pada pukul 08:00 WIB
             $current->addDay()->setTime(self::WORK_START_HOUR, 0, 0);
         }
 

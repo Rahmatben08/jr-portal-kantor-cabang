@@ -7,7 +7,6 @@ use App\Models\ConsultationStatusHistory;
 use App\Models\Office;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -54,7 +53,7 @@ class EscalateConsultationAction
                 'to_office_id' => $targetOffice->id,
                 'user_id' => $user->id,
                 'note' => "Eskalasi ke {$targetOffice->name}: {$cleanReason}",
-                'created_at' => Carbon::now('Asia/Jakarta'),
+                'created_at' => now(),
             ]);
 
             return $consultation->refresh();

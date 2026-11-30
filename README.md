@@ -26,7 +26,7 @@ cd jr-portal-kantor-cabang
 cp .env.example .env
 ```
 
-Buka berkas `.env` dan sesuaikan kredensial koneksi PostgreSQL lokal Anda (`DB_USERNAME`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`). Buat dua database PostgreSQL:
+Buka berkas `.env` dan sesuaikan kredensial koneksi PostgreSQL lokal Anda (`DB_USERNAME`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`). Pastikan **`APP_TIMEZONE=UTC`** dan **`DB_TIMEZONE=UTC`** selalu aktif (wajib: seluruh penyimpanan stempel waktu di basis data menggunakan UTC, sementara perhitungan hari/jam kerja serta tampilan kalender dikonversi eksplisit ke `Asia/Jakarta`; zona waktu sistem operasi server tidak boleh menjadi dasar perhitungan). Buat dua database PostgreSQL:
 - `jr_portal` (untuk pengembangan lokal)
 - `jr_portal_testing` (khusus untuk pengujian otomatis Pest)
 
@@ -84,8 +84,12 @@ npm run build
 
 ## Deployment & CI/CD Otomatis
 
-Proyek ini telah dikonfigurasi dengan alur otomatisasi rilis berbasis GitHub Actions:
-- **Continuous Integration (`.github/workflows/ci.yml`):** Memvalidasi setiap Pull Request dan push ke `main` dengan menjalankan suite pengujian Pest di atas layanan PostgreSQL containerized. Pull Request diblokir jika terdapat tes yang gagal.
+Proyek ini telah dikonfigurasi dengan alur otomatisasi berbasis GitHub Actions:
+- **Continuous Integration (`.github/workflows/ci.yml`, status check: `ci`):** Berjalan otomatis pada setiap Pull Request dan `push` ke `main` menggunakan **PHP 8.3**, **Node.js 22 LTS**, dan **PostgreSQL 15** (service container dengan ekstensi `pg_trgm` dan `unaccent` pada database uji `jr_portal_testing`).
+- **Cara membaca hasil CI di GitHub Actions / Pull Request:**
+  - **Pemeriksaan wajib hijau (*blocking*):** `composer lint` (Pint), `composer analyse` (Larastan Level 5), `npm run build` (Vite), verifikasi versi PHP 8.3 & PostgreSQL 15 + ekstensi (`pg_trgm`, `unaccent`), serta `composer test` (Pest). Jika salah satu gagal, status check **`ci`** merah dan Pull Request tidak boleh di-merge sebelum diperbaiki.
+  - **Pemeriksaan informasional (*non-blocking*):** `composer audit` dan `npm audit` berjalan dengan `continue-on-error: true` dan menuliskan ringkasan temuan ke bagian **Summary** pada halaman run GitHub Actions. Temuan pada tahap ini tidak memblokir merge, tetapi dicatat untuk pembaruan dependensi berkala.
+  - Untuk melihat detail log kegagalan, buka tab **Checks** pada Pull Request → pilih status check **`ci`** → buka langkah yang bertanda silang merah (`x`).
 - **Continuous Deployment (`.github/workflows/deploy.yml`):** Menerapkan rilis produksi ke server Ubuntu LTS via SSH, memperbarui dependensi, menjalankan migrasi, membangun aset Vite, dan memverifikasi kesehatan endpoint `/up`.
 - **Mekanisme Rollback Otomatis:** Apabila endpoint `/up` gagal merespons `HTTP 200 OK` setelah deployment, skrip GitHub Actions seketika mengeksekusi `git reset --hard $PREV_COMMIT` dan mengembalikan sistem ke kondisi stabil sebelumnya.
 

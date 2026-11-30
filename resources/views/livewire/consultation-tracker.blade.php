@@ -152,7 +152,7 @@
                                     {{-- Pesan Pemohon (Biru, Kanan) --}}
                                     <div class="flex flex-col items-end space-y-1">
                                         <span class="text-xs text-slate-400">
-                                            Anda &bull; {{ $msg->created_at->translatedFormat('d M Y, H:i') }} WIB
+                                            Anda &bull; {{ $msg->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
                                         </span>
                                         <div class="bg-sky-50 border border-sky-200 rounded-2xl rounded-tr-xs p-4 sm:p-5 max-w-2xl text-sm text-slate-800 leading-relaxed shadow-xs">
                                             {!! nl2br(e($msg->body)) !!}
@@ -162,7 +162,7 @@
                                     {{-- Pesan Petugas (Putih/Border, Kiri) --}}
                                     <div class="flex flex-col items-start space-y-1">
                                         <span class="text-xs font-medium text-[#0B4F8A]">
-                                            Petugas {{ $consultation->office->name }} &bull; {{ $msg->created_at->translatedFormat('d M Y, H:i') }} WIB
+                                            Petugas {{ $consultation->office->name }} &bull; {{ $msg->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
                                         </span>
                                         <div class="bg-white border border-slate-300 rounded-2xl rounded-tl-xs p-4 sm:p-5 max-w-2xl text-sm text-slate-900 leading-relaxed shadow-xs">
                                             {!! nl2br(e($msg->body)) !!}
@@ -246,7 +246,7 @@
                                         } }}
                                     </p>
                                     <p class="text-xs text-slate-500">
-                                        {{ $hist->created_at->translatedFormat('d M Y, H:i') }} WIB
+                                        {{ $hist->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
                                     </p>
                                     @if ($hist->note)
                                         <p class="text-xs text-slate-600 bg-slate-50 rounded p-1.5 mt-1">

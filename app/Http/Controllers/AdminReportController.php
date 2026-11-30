@@ -7,7 +7,6 @@ use App\Enums\ConsultationTopic;
 use App\Models\AuditLog;
 use App\Models\Consultation;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -63,7 +62,7 @@ class AdminReportController extends Controller
                 'total_rows' => $records->count(),
             ],
             'ip_hash' => AuditLog::hashIp($request->ip()),
-            'created_at' => Carbon::now('Asia/Jakarta'),
+            'created_at' => now(),
         ]);
 
         $fileName = 'laporan-agregat-konsultasi-'.date('Ymd-His').'.csv';

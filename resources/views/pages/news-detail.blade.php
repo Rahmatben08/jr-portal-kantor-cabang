@@ -18,8 +18,8 @@
                         {{ $post->type->label() }}
                     </x-badge>
                 @endif
-                <time datetime="{{ $post->published_at?->toDateString() }}">
-                    {{ $post->published_at?->translatedFormat('d F Y') ?? '18 November 2026' }} (contoh)
+                <time datetime="{{ $post->published_at?->timezone('Asia/Jakarta')->toDateString() }}">
+                    {{ $post->published_at?->timezone('Asia/Jakarta')->translatedFormat('d F Y') ?? '18 November 2026' }} (contoh)
                 </time>
                 @if ($post->office)
                     <span>&bull;</span>
