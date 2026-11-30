@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ConsultationStatus;
 use App\Enums\ConsultationTopic;
+use App\Models\Concerns\OrdersChronologically;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -49,7 +50,7 @@ use Illuminate\Support\Carbon;
  */
 class Consultation extends Model
 {
-    use HasFactory;
+    use HasFactory, OrdersChronologically;
 
     protected $fillable = [
         'ticket_code',

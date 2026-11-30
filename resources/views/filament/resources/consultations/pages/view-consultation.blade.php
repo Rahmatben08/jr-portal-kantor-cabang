@@ -104,7 +104,7 @@
                     <p class="mt-1 text-xs text-gray-500">Kronologi percakapan resmi antara penanya dan petugas kantor cabang.</p>
 
                     <div class="mt-6 space-y-4">
-                        @foreach ($record->messages()->oldest()->get() as $msg)
+                        @foreach ($record->messages()->with('user')->chronological()->get() as $msg)
                             @if ($msg->is_internal)
                                 <!-- Catatan Internal Staf (Hanya Staf) -->
                                 <div class="rounded-lg border-2 border-dashed border-amber-400 bg-amber-50 p-4 dark:border-amber-600 dark:bg-amber-950/30">
@@ -169,7 +169,7 @@
                     <h4 class="text-sm font-semibold text-gray-900 uppercase tracking-wider dark:text-white">Riwayat Perjalanan Tiket</h4>
                     <div class="mt-4 flow-root">
                         <ul role="list" class="-mb-6">
-                            @foreach ($record->statusHistories()->oldest()->get() as $history)
+                            @foreach ($record->statusHistories()->with(['user', 'fromOffice', 'toOffice'])->chronological()->get() as $history)
                                 <li class="relative pb-6">
                                     @if (! $loop->last)
                                         <span class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200 dark:bg-gray-700" aria-hidden="true"></span>
