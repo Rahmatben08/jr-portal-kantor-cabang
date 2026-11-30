@@ -1,108 +1,108 @@
-<header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-xs" x-data="{ mobileMenuOpen: false }">
+<header
+    data-mobile-menu-root
+    class="sticky top-0 z-40 bg-white border-b border-slate-200 print:hidden"
+>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-18">
-            <!-- Identitas Brand / Logo -->
-            <div class="flex items-center gap-3">
-                <a href="{{ url('/') }}" class="flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A] rounded-md py-1">
-                    <div class="w-10 h-10 rounded-full bg-[#0B4F8A] text-white flex items-center justify-center font-bold text-sm tracking-tighter shrink-0 shadow-xs">
-                        JR
-                    </div>
-                    <div class="flex flex-col">
-                        <span class="font-bold text-sm sm:text-base text-slate-900 leading-tight">Portal Informasi Profil Kantor & Konsultasi</span>
-                        <span class="text-xs text-slate-500 leading-tight">Objek Penelitian: PT Jasa Raharja (Persero)</span>
-                    </div>
-                </a>
-            </div>
+        <div class="flex items-center justify-between gap-4 min-h-18 py-2.5">
+            <!-- Identitas Portal & Slot Logo -->
+            <a
+                href="{{ route('public.home') }}"
+                class="flex items-center gap-3 min-h-11 min-w-0 rounded-lg py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+            >
+                @if ($showOfficialLogo && $logoUrl)
+                    <img
+                        src="{{ $logoUrl }}"
+                        alt="Logo objek penelitian"
+                        width="40"
+                        height="40"
+                        class="w-10 h-10 object-contain shrink-0"
+                    >
+                @else
+                    <span
+                        data-branding-placeholder="header"
+                        aria-hidden="true"
+                        class="w-10 h-10 rounded-full bg-[#E0F2FE] border border-[#0B4F8A]/25 text-[#0B4F8A] inline-flex items-center justify-center shrink-0"
+                    >
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
+                        </svg>
+                    </span>
+                @endif
 
-            <!-- Navigasi Desktop -->
-            <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center gap-1 xl:gap-2">
-                <a href="{{ url('/') }}" class="px-3 py-2 text-sm font-medium rounded-md transition-colors {{ request()->is('/') ? 'text-[#0B4F8A] bg-sky-50 font-semibold' : 'text-slate-700 hover:text-[#0B4F8A] hover:bg-slate-50' }}">
-                    Beranda
-                </a>
-                <a href="{{ url('/kantor') }}" class="px-3 py-2 text-sm font-medium rounded-md transition-colors {{ request()->is('kantor*') ? 'text-[#0B4F8A] bg-sky-50 font-semibold' : 'text-slate-700 hover:text-[#0B4F8A] hover:bg-slate-50' }}">
-                    Kantor Cabang
-                </a>
-                <a href="{{ url('/panduan-santunan') }}" class="px-3 py-2 text-sm font-medium rounded-md transition-colors {{ request()->is('panduan-santunan*') ? 'text-[#0B4F8A] bg-sky-50 font-semibold' : 'text-slate-700 hover:text-[#0B4F8A] hover:bg-slate-50' }}">
-                    Panduan Santunan
-                </a>
-                <a href="{{ url('/konsultasi') }}" class="px-3 py-2 text-sm font-medium rounded-md transition-colors {{ request()->is('konsultasi') ? 'text-[#0B4F8A] bg-sky-50 font-semibold' : 'text-slate-700 hover:text-[#0B4F8A] hover:bg-slate-50' }}">
-                    Layanan Konsultasi
-                </a>
-                <a href="{{ url('/konsultasi/lacak') }}" class="px-3 py-2 text-sm font-medium rounded-md transition-colors {{ request()->is('konsultasi/lacak*') ? 'text-[#0B4F8A] bg-sky-50 font-semibold' : 'text-slate-700 hover:text-[#0B4F8A] hover:bg-slate-50' }}">
-                    Lacak Tiket
-                </a>
-                <a href="{{ url('/dasar-hukum') }}" class="px-3 py-2 text-sm font-medium rounded-md transition-colors {{ request()->is('dasar-hukum*') ? 'text-[#0B4F8A] bg-sky-50 font-semibold' : 'text-slate-700 hover:text-[#0B4F8A] hover:bg-slate-50' }}">
-                    Dasar Hukum
-                </a>
-                <a href="{{ url('/faq') }}" class="px-3 py-2 text-sm font-medium rounded-md transition-colors {{ request()->is('faq*') ? 'text-[#0B4F8A] bg-sky-50 font-semibold' : 'text-slate-700 hover:text-[#0B4F8A] hover:bg-slate-50' }}">
-                    FAQ
-                </a>
-                <a href="{{ url('/berita') }}" class="px-3 py-2 text-sm font-medium rounded-md transition-colors {{ request()->is('berita*') ? 'text-[#0B4F8A] bg-sky-50 font-semibold' : 'text-slate-700 hover:text-[#0B4F8A] hover:bg-slate-50' }}">
-                    Berita
-                </a>
+                <span class="flex flex-col min-w-0">
+                    <span class="font-bold text-sm sm:text-base text-[#0B4F8A] leading-tight">
+                        {{ $portalName }}
+                    </span>
+                    <span class="text-xs text-slate-600 leading-snug">
+                        {{ $subtitle }}
+                    </span>
+                </span>
+            </a>
+
+            <!-- Navigasi Desktop (>= 1024px) -->
+            <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center gap-1 shrink-0">
+                @foreach ($navItems as $item)
+                    <a
+                        href="{{ $item['url'] }}"
+                        @if ($item['active']) aria-current="page" @endif
+                        class="inline-flex items-center min-h-11 px-3 py-2 text-sm font-medium whitespace-nowrap rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A] {{ $item['active'] ? 'text-[#0B4F8A] bg-sky-50 font-semibold' : 'text-slate-800 hover:text-[#0B4F8A] hover:bg-slate-50' }}"
+                    >
+                        {{ $item['label'] }}
+                    </a>
+                @endforeach
             </nav>
 
-            <!-- Tombol Masuk Admin & Hamburger Mobile -->
-            <div class="flex items-center gap-2">
-                <a href="{{ url('/admin') }}" class="hidden sm:inline-flex items-center justify-center min-h-11 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#0B4F8A] bg-sky-50 hover:bg-sky-100 rounded-lg transition-colors border border-sky-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]">
-                    Panel Petugas
-                </a>
-
-                <!-- Tombol Menu Mobile -->
-                <button
-                    type="button"
-                    class="lg:hidden inline-flex items-center justify-center min-h-11 min-w-11 p-2 rounded-lg text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
-                    @click="mobileMenuOpen = !mobileMenuOpen"
-                    :aria-expanded="mobileMenuOpen"
-                    aria-controls="mobile-menu"
-                    aria-label="Buka menu navigasi"
+            <!-- Tombol Menu Mobile & Tablet (< 1024px) -->
+            <button
+                type="button"
+                data-mobile-menu-toggle
+                class="lg:hidden inline-flex items-center justify-center min-h-11 min-w-11 p-2 rounded-lg text-slate-700 hover:text-[#0B4F8A] hover:bg-slate-100 transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                aria-expanded="false"
+                aria-controls="mobile-menu"
+                aria-label="Buka menu navigasi"
+            >
+                <svg
+                    data-mobile-menu-icon="open"
+                    class="w-6 h-6"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="2"
+                    stroke="currentColor"
+                    aria-hidden="true"
                 >
-                    <svg x-show="!mobileMenuOpen" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-                    </svg>
-                    <svg x-show="mobileMenuOpen" x-cloak class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                </svg>
+                <svg
+                    data-mobile-menu-icon="close"
+                    class="w-6 h-6 hidden"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="2"
+                    stroke="currentColor"
+                    aria-hidden="true"
+                >
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
         </div>
     </div>
 
-    <!-- Panel Menu Mobile -->
-    <div
+    <!-- Panel Menu Mobile & Tablet -->
+    <nav
         id="mobile-menu"
-        x-show="mobileMenuOpen"
-        x-cloak
-        class="lg:hidden border-t border-slate-200 bg-white px-4 pt-2 pb-4 space-y-1 shadow-lg"
+        data-mobile-menu
+        aria-label="Navigasi Utama Mobile"
+        hidden
+        class="lg:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 shadow-md"
     >
-        <a href="{{ url('/') }}" class="block px-3 py-2.5 rounded-lg text-base font-medium {{ request()->is('/') ? 'text-[#0B4F8A] bg-sky-50 font-semibold' : 'text-slate-700 hover:bg-slate-50' }}">
-            Beranda
-        </a>
-        <a href="{{ url('/kantor') }}" class="block px-3 py-2.5 rounded-lg text-base font-medium {{ request()->is('kantor*') ? 'text-[#0B4F8A] bg-sky-50 font-semibold' : 'text-slate-700 hover:bg-slate-50' }}">
-            Kantor Cabang
-        </a>
-        <a href="{{ url('/panduan-santunan') }}" class="block px-3 py-2.5 rounded-lg text-base font-medium {{ request()->is('panduan-santunan*') ? 'text-[#0B4F8A] bg-sky-50 font-semibold' : 'text-slate-700 hover:bg-slate-50' }}">
-            Panduan Santunan
-        </a>
-        <a href="{{ url('/konsultasi') }}" class="block px-3 py-2.5 rounded-lg text-base font-medium {{ request()->is('konsultasi') ? 'text-[#0B4F8A] bg-sky-50 font-semibold' : 'text-slate-700 hover:bg-slate-50' }}">
-            Layanan Konsultasi
-        </a>
-        <a href="{{ url('/konsultasi/lacak') }}" class="block px-3 py-2.5 rounded-lg text-base font-medium {{ request()->is('konsultasi/lacak*') ? 'text-[#0B4F8A] bg-sky-50 font-semibold' : 'text-slate-700 hover:bg-slate-50' }}">
-            Lacak Tiket
-        </a>
-        <a href="{{ url('/dasar-hukum') }}" class="block px-3 py-2.5 rounded-lg text-base font-medium {{ request()->is('dasar-hukum*') ? 'text-[#0B4F8A] bg-sky-50 font-semibold' : 'text-slate-700 hover:bg-slate-50' }}">
-            Dasar Hukum
-        </a>
-        <a href="{{ url('/faq') }}" class="block px-3 py-2.5 rounded-lg text-base font-medium {{ request()->is('faq*') ? 'text-[#0B4F8A] bg-sky-50 font-semibold' : 'text-slate-700 hover:bg-slate-50' }}">
-            FAQ
-        </a>
-        <a href="{{ url('/berita') }}" class="block px-3 py-2.5 rounded-lg text-base font-medium {{ request()->is('berita*') ? 'text-[#0B4F8A] bg-sky-50 font-semibold' : 'text-slate-700 hover:bg-slate-50' }}">
-            Berita
-        </a>
-        <div class="pt-2 border-t border-slate-100">
-            <a href="{{ url('/admin') }}" class="block w-full text-center px-4 py-2.5 rounded-lg text-base font-semibold text-[#0B4F8A] bg-sky-50 border border-sky-200">
-                Masuk Panel Petugas
+        @foreach ($navItems as $item)
+            <a
+                href="{{ $item['url'] }}"
+                @if ($item['active']) aria-current="page" @endif
+                class="flex items-center min-h-11 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A] {{ $item['active'] ? 'text-[#0B4F8A] bg-sky-50 font-semibold' : 'text-slate-800 hover:text-[#0B4F8A] hover:bg-slate-50' }}"
+            >
+                {{ $item['label'] }}
             </a>
-        </div>
-    </div>
+        @endforeach
+    </nav>
 </header>
