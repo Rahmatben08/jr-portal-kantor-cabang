@@ -26,5 +26,21 @@
   {
     "key": "app_show_official_logo",
     "value": false
+  },
+  {
+    "key": "official_head_office_address",
+    "value": {
+      "value": "Jl. H. R. Rasuna Said Kav. C-2, Kuningan, Jakarta 12920",
+      "source_url": "https://www.jasaraharja.co.id/id",
+      "fetched_at": "2026-11-19"
+    }
+  },
+  {
+    "key": "official_website_url",
+    "value": {
+      "value": "https://www.jasaraharja.co.id/id",
+      "source_url": "https://www.jasaraharja.co.id/id",
+      "fetched_at": "2026-11-19"
+    }
   }
 ]

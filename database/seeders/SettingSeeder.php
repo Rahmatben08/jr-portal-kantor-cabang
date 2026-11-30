@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 class SettingSeeder extends Seeder
 {
     /**
-     * Mengisi pengaturan sistem awal (idempoten).
+     * Mengisi pengaturan sistem awal secara idempoten tanpa menimpa perubahan admin.
      */
     public function run(): void
     {
@@ -18,9 +18,12 @@ class SettingSeeder extends Seeder
         }
 
         $settings = json_decode((string) file_get_contents($filePath), true);
+        if (! is_array($settings)) {
+            return;
+        }
 
         foreach ($settings as $data) {
-            Setting::query()->updateOrCreate(
+            Setting::query()->firstOrCreate(
                 ['key' => $data['key']],
                 ['value' => $data['value']]
             );
