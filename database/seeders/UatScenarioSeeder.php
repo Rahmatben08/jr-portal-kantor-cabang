@@ -3,125 +3,146 @@
 namespace Database\Seeders;
 
 use App\Actions\Consultation\CreateConsultationAction;
-use App\Enums\ConsultationStatus;
 use App\Enums\ConsultationTopic;
 use App\Enums\OfficeType;
-use App\Models\ConsultationFeedback;
-use App\Models\ConsultationMessage;
+use App\Enums\UserRole;
+use App\Models\Consultation;
 use App\Models\Office;
+use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class UatScenarioSeeder extends Seeder
 {
     /**
-     * Mempersiapkan data uji simulasi fiktif untuk sesi pengujian UAT.
+     * Mempersiapkan data simulasi fiktif (2 kantor, 1 petugas per kantor, 1 tiket per kantor)
+     * khusus untuk pengujian isolasi lintas kantor dan UAT di lingkungan lokal/testing.
+     *
+     * Kredensial wajib diberikan melalui variabel lingkungan UAT_OFFICER_PASSWORD
+     * atau prompt interaktif (tidak ada kata sandi yang ditulis di kode seeder).
      */
     public function run(): void
     {
-        $palembang = Office::query()->where('slug', 'kantor-cabang-palembang')->first();
-        if (! $palembang) {
-            $palembang = Office::query()->create([
+        if (! app()->environment(['local', 'testing'])) {
+            throw new RuntimeException('UatScenarioSeeder hanya boleh dijalankan pada lingkungan local atau testing.');
+        }
+
+        $officerPassword = $this->resolveOfficerPassword();
+
+        $officeA = Office::query()->firstOrCreate(
+            ['slug' => 'kantor-cabang-simulasi-a-uat'],
+            [
                 'type' => OfficeType::Branch,
-                'name' => 'Kantor Cabang Palembang',
-                'slug' => 'kantor-cabang-palembang',
-                'address' => 'Jl. Kapten A. Rivai No. 18, Palembang',
-                'city' => 'Palembang',
+                'name' => 'Kantor Cabang Simulasi A (Palembang - Data Fiktif UAT)',
+                'address' => 'Jl. Simulasi Penelitian Blok A No. 1, Palembang (Data Fiktif UAT)',
+                'city' => 'Kota Palembang',
                 'province' => 'Sumatera Selatan',
-                'phone' => '0711-351224',
-                'latitude' => -2.9812,
-                'longitude' => 104.7562,
+                'phone' => '0711-000001 (Simulasi)',
                 'handles_claims' => true,
                 'is_active' => true,
-                'hours_source' => 'official',
-            ]);
-        }
+                'hours_source' => 'unknown',
+            ],
+        );
+
+        $officeB = Office::query()->firstOrCreate(
+            ['slug' => 'kantor-cabang-simulasi-b-uat'],
+            [
+                'type' => OfficeType::Branch,
+                'name' => 'Kantor Cabang Simulasi B (Surabaya - Data Fiktif UAT)',
+                'address' => 'Jl. Simulasi Penelitian Blok B No. 2, Surabaya (Data Fiktif UAT)',
+                'city' => 'Kota Surabaya',
+                'province' => 'Jawa Timur',
+                'phone' => '031-000002 (Simulasi)',
+                'handles_claims' => true,
+                'is_active' => true,
+                'hours_source' => 'unknown',
+            ],
+        );
+
+        $rawEmailA = getenv('UAT_OFFICER_A_EMAIL');
+        $rawEmailB = getenv('UAT_OFFICER_B_EMAIL');
+        $emailOfficerA = is_string($rawEmailA) && trim($rawEmailA) !== '' ? trim($rawEmailA) : 'petugas.uat.a@simulasi.test';
+        $emailOfficerB = is_string($rawEmailB) && trim($rawEmailB) !== '' ? trim($rawEmailB) : 'petugas.uat.b@simulasi.test';
+
+        $officerA = User::query()->updateOrCreate(
+            ['email' => $emailOfficerA],
+            [
+                'name' => 'Petugas UAT Kantor A (Palembang)',
+                'password' => Hash::make($officerPassword),
+                'role' => UserRole::Officer,
+                'office_id' => $officeA->id,
+                'is_active' => true,
+            ],
+        );
+
+        $officerB = User::query()->updateOrCreate(
+            ['email' => $emailOfficerB],
+            [
+                'name' => 'Petugas UAT Kantor B (Surabaya)',
+                'password' => Hash::make($officerPassword),
+                'role' => UserRole::Officer,
+                'office_id' => $officeB->id,
+                'is_active' => true,
+            ],
+        );
 
         $createAction = app(CreateConsultationAction::class);
 
-        // 1. Tiket Baru (Untuk Skenario UAT Petugas: Ambil Tanggung Jawab)
-        if (! DB::table('consultations')->where('ticket_code', 'KS-UAT-BARU01')->exists()) {
-            [$ticketBaru] = $createAction->execute([
-                'office_id' => $palembang->id,
+        // 1. Satu tiket fiktif untuk Kantor A
+        if (! Consultation::query()->where('office_id', $officeA->id)->exists()) {
+            [$ticketA, $pinA] = $createAction->execute([
+                'office_id' => $officeA->id,
                 'topic' => ConsultationTopic::Documents,
-                'requester_name' => 'Peserta UAT Baru',
-                'requester_email' => 'peserta.baru@simulasi.test',
-                'requester_phone' => '081211112222',
-                'subject' => 'Pertanyaan Kuitansi RS Mitra',
-                'body' => 'Apakah kuitansi biaya tindakan IGD di RS mitra dapat diajukan dengan foto salinan legalisir?',
+                'requester_name' => 'Pemohon Simulasi Kantor A (Fiktif)',
+                'requester_email' => 'pemohon.uat.a@simulasi.test',
+                'requester_phone' => '081200001111',
+                'subject' => 'Simulasi UAT Kelengkapan Berkas Kantor A',
+                'body' => 'Pertanyaan simulasi fiktif untuk pengujian isolasi tiket Kantor A.',
             ]);
 
-            DB::table('consultations')->where('id', $ticketBaru->id)->update([
-                'ticket_code' => 'KS-UAT-BARU01',
-                'pin_hash' => hash('sha256', '123456'),
-                'created_at' => Carbon::now()->subHours(2),
-            ]);
+            $this->command?->info("Tiket UAT Kantor A dibuat: [{$ticketA->ticket_code}] (PIN sekali tampil: {$pinA})");
         }
 
-        // 2. Tiket Dalam Proses (Untuk Skenario UAT: Penambahan Balasan & Catatan Internal)
-        if (! DB::table('consultations')->where('ticket_code', 'KS-UAT-PROS01')->exists()) {
-            [$ticketProses] = $createAction->execute([
-                'office_id' => $palembang->id,
+        // 2. Satu tiket fiktif untuk Kantor B
+        if (! Consultation::query()->where('office_id', $officeB->id)->exists()) {
+            [$ticketB, $pinB] = $createAction->execute([
+                'office_id' => $officeB->id,
                 'topic' => ConsultationTopic::Procedure,
-                'requester_name' => 'Peserta UAT Proses',
-                'requester_email' => 'peserta.proses@simulasi.test',
-                'requester_phone' => '081333334444',
-                'subject' => 'Prosedur Santunan Luka Ringan',
-                'body' => 'Bagaimana alur koordinasi Jasa Raharja dengan pihak asuransi BPJS Kesehatan?',
+                'requester_name' => 'Pemohon Simulasi Kantor B (Fiktif)',
+                'requester_email' => 'pemohon.uat.b@simulasi.test',
+                'requester_phone' => '081200002222',
+                'subject' => 'Simulasi UAT Prosedur Klaim Kantor B',
+                'body' => 'Pertanyaan simulasi fiktif untuk pengujian isolasi tiket Kantor B.',
             ]);
 
-            DB::table('consultations')->where('id', $ticketProses->id)->update([
-                'ticket_code' => 'KS-UAT-PROS01',
-                'pin_hash' => hash('sha256', '123456'),
-                'status' => ConsultationStatus::InProgress->value,
-                'first_response_at' => Carbon::now()->subHours(3),
-                'created_at' => Carbon::now()->subHours(6),
-            ]);
-
-            ConsultationMessage::query()->create([
-                'consultation_id' => $ticketProses->id,
-                'sender_type' => 'officer',
-                'user_id' => null,
-                'body' => 'Jasa Raharja bertindak sebagai penjamin pertama (first payer) hingga batas plafon santunan perawatan.',
-                'created_at' => Carbon::now()->subHours(3),
-            ]);
+            $this->command?->info("Tiket UAT Kantor B dibuat: [{$ticketB->ticket_code}] (PIN sekali tampil: {$pinB})");
         }
 
-        // 3. Tiket Selesai (Untuk Skenario UAT Publik: Pemberian Bintang Rating Kepuasan)
-        if (! DB::table('consultations')->where('ticket_code', 'KS-UAT-TUTUP1')->exists()) {
-            [$ticketTutup] = $createAction->execute([
-                'office_id' => $palembang->id,
-                'topic' => ConsultationTopic::Deadline,
-                'requester_name' => 'Peserta UAT Selesai',
-                'requester_email' => 'peserta.selesai@simulasi.test',
-                'requester_phone' => '081455556666',
-                'subject' => 'Kedaluwarsa Berkas Pengajuan',
-                'body' => 'Berapa lama batas maksimal pengajuan berkas setelah tanggal laporan polisi diterbitkan?',
-            ]);
+        $this->command?->info("Akun Petugas Kantor A: {$officerA->email} | Akun Petugas Kantor B: {$officerB->email}");
+    }
 
-            DB::table('consultations')->where('id', $ticketTutup->id)->update([
-                'ticket_code' => 'KS-UAT-TUTUP1',
-                'pin_hash' => hash('sha256', '123456'),
-                'status' => ConsultationStatus::Closed->value,
-                'first_response_at' => Carbon::now()->subDays(1),
-                'closed_at' => Carbon::now()->subHours(5),
-                'created_at' => Carbon::now()->subDays(1),
-            ]);
+    protected function resolveOfficerPassword(): string
+    {
+        $rawEnvPassword = getenv('UAT_OFFICER_PASSWORD');
+        $fromEnv = is_string($rawEnvPassword) ? trim($rawEnvPassword) : '';
+        if ($fromEnv !== '') {
+            if (strlen($fromEnv) < 8) {
+                throw new RuntimeException('UAT_OFFICER_PASSWORD wajib memiliki panjang minimal 8 karakter.');
+            }
 
-            ConsultationMessage::query()->create([
-                'consultation_id' => $ticketTutup->id,
-                'sender_type' => 'officer',
-                'user_id' => null,
-                'body' => 'Sesuai ketentuan UU 33/34 Tahun 1964, hak santunan kedaluwarsa jika tidak diajukan dalam waktu 6 bulan sejak kecelakaan.',
-                'created_at' => Carbon::now()->subDays(1)->addHour(),
-            ]);
-
-            ConsultationFeedback::query()->create([
-                'consultation_id' => $ticketTutup->id,
-                'rating' => 5,
-                'comment' => 'Penjelasan sangat jelas dan membantu pengurusan klaim keluarga kami.',
-            ]);
+            return $fromEnv;
         }
+
+        if ($this->command !== null) {
+            $prompted = trim((string) $this->command->secret('Masukkan kata sandi untuk akun petugas UAT (minimal 8 karakter):'));
+            if (strlen($prompted) >= 8) {
+                return $prompted;
+            }
+        }
+
+        throw new RuntimeException(
+            'Kata sandi petugas UAT belum diset. Jalankan dengan variabel lingkungan UAT_OFFICER_PASSWORD atau gunakan terminal interaktif.'
+        );
     }
 }
