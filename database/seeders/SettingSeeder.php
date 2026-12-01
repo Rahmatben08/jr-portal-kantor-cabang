@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Setting;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Artisan;
 
 class SettingSeeder extends Seeder
 {
@@ -28,5 +29,7 @@ class SettingSeeder extends Seeder
                 ['value' => $data['value']]
             );
         }
+
+        Artisan::call('settings:cleanup-legacy-sla');
     }
 }
