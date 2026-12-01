@@ -7,13 +7,16 @@ use App\Enums\OfficeType;
 use App\Enums\UserRole;
 use App\Filament\Pages\ManageSettings;
 use App\Filament\Resources\Consultations\Pages\ListConsultations;
+use App\Filament\Resources\Consultations\Pages\ViewConsultation;
 use App\Filament\Resources\Users\Pages\ListUsers;
+use App\Models\AuditLog;
 use App\Models\ConsultationStatusHistory;
 use App\Models\Office;
 use App\Models\Setting;
 use App\Models\User;
 use App\Providers\Filament\AdminPanelProvider;
 use App\Services\SlaService;
+use Database\Seeders\SettingSeeder;
 use Filament\Facades\Filament;
 use Filament\Panel;
 use Filament\Tables\Columns\Column;
@@ -145,6 +148,43 @@ test('label peran UserRole dan ConsultationStatus::adminLabel sesuai rancangan t
         ->and(ConsultationStatus::Spam->label())->toBe('Spam / Ditolak');
 });
 
+test('lencana status di halaman detail tiket admin memakai adminLabel sedangkan ekspor CSV agregat tetap memakai label', function (): void {
+    [$ticket] = app(CreateConsultationAction::class)->execute([
+        'office_id' => $this->officeA->id,
+        'topic' => ConsultationTopic::Documents,
+        'requester_name' => 'Pemohon Detail Status',
+        'requester_email' => 'detail.status@simulasi.test',
+        'subject' => 'Uji Lencana Status Detail Tiket',
+        'body' => 'Memastikan lencana status detail memakai adminLabel dan CSV tetap memakai label.',
+    ]);
+
+    $this->actingAs($this->superAdmin);
+
+    // Status awal (New): detail tiket memakai adminLabel() = "Baru", bukan "Baru Masuk"
+    $detailNewHtml = Livewire::test(ViewConsultation::class, ['record' => $ticket->getRouteKey()])
+        ->assertSuccessful()
+        ->html();
+
+    expect($detailNewHtml)->toMatch('/<span[^>]*>\s*'.preg_quote(ConsultationStatus::New->adminLabel(), '/').'\s*<\/span>/')
+        ->and($detailNewHtml)->not->toContain(ConsultationStatus::New->label());
+
+    // Ekspor CSV agregat sengaja tetap memakai label() = "Baru Masuk"
+    $csvResponse = $this->get('/admin/laporan/agregat-csv');
+    $csvResponse->assertSuccessful();
+    $csvContent = (string) $csvResponse->streamedContent();
+    expect($csvContent)->toContain(ConsultationStatus::New->label());
+
+    // Cek juga status WaitingRequester pada detail tiket: "Menunggu penanya", bukan "Menunggu Balasan Pemohon"
+    $ticket->update(['status' => ConsultationStatus::WaitingRequester]);
+
+    $detailWaitingHtml = Livewire::test(ViewConsultation::class, ['record' => $ticket->getRouteKey()])
+        ->assertSuccessful()
+        ->html();
+
+    expect($detailWaitingHtml)->toContain(ConsultationStatus::WaitingRequester->adminLabel())
+        ->and($detailWaitingHtml)->not->toContain(ConsultationStatus::WaitingRequester->label());
+});
+
 test('HTML daftar tiket admin termasuk atribut wire:snapshot bebas PII, hanya ticket_code yang searchable, dan tanpa kolom toggleable tersembunyi', function (): void {
     [$ticket] = app(CreateConsultationAction::class)->execute([
         'office_id' => $this->officeA->id,
@@ -221,7 +261,7 @@ test('HTML daftar tiket admin termasuk atribut wire:snapshot bebas PII, hanya ti
 test('algoritma tunggal SlaService menghitung penanda hari kerja untuk kasus normal, akhir pekan, hari libur, dijeda, melewati batas, selesai, serta konsisten dengan isBreached dan flag-sla', function (): void {
     $slaService = app(SlaService::class);
 
-    // 0. Kunci usang sla_response_hours diabaikan oleh SlaService dan dihapus saat ManageSettings disimpan
+    // 0. Kunci usang sla_response_hours diabaikan oleh SlaService dan tidak dihapus diam-diam oleh ManageSettings::save()
     Setting::query()->updateOrCreate(['key' => 'sla_first_response_days'], ['value' => 1]);
     Setting::query()->updateOrCreate(['key' => 'sla_response_hours'], ['value' => 999]);
 
@@ -234,7 +274,7 @@ test('algoritma tunggal SlaService menghitung penanda hari kerja untuk kasus nor
         ->call('save')
         ->assertHasNoErrors();
 
-    expect(Setting::query()->where('key', 'sla_response_hours')->exists())->toBeFalse();
+    expect(Setting::query()->where('key', 'sla_response_hours')->exists())->toBeTrue();
 
     // 1. Kasus Normal (Senin 23 Nov 2026 pukul 10:00 WIB, target 2 hari kerja -> batas Rabu 25 Nov 2026 pukul 10:00 WIB)
     Setting::query()->updateOrCreate(['key' => 'sla_first_response_days'], ['value' => 2]);
@@ -384,4 +424,44 @@ test('algoritma tunggal SlaService menghitung penanda hari kerja untuk kasus nor
     $this->artisan('consultations:flag-sla')->assertExitCode(0);
     expect($holidayTicket->fresh()->sla_breached_at)->not->toBeNull()
         ->and($normalTicket->fresh()->sla_breached_at)->toBeNull();
+});
+
+test('perintah settings:cleanup-legacy-sla dan SettingSeeder membersihkan kunci SLA usang secara idempoten dengan jejak audit tanpa data pribadi', function (): void {
+    Setting::query()->updateOrCreate(['key' => 'sla_first_response_days'], ['value' => 1]);
+    Setting::query()->updateOrCreate(['key' => 'sla_response_hours'], ['value' => 24]);
+    Setting::query()->updateOrCreate(['key' => 'sla_first_response_hours'], ['value' => 24]);
+
+    $this->artisan('settings:cleanup-legacy-sla')->assertExitCode(0);
+
+    expect(Setting::query()->where('key', 'sla_response_hours')->exists())->toBeFalse()
+        ->and(Setting::query()->where('key', 'sla_first_response_hours')->exists())->toBeFalse()
+        ->and((int) Setting::getValue('sla_first_response_days', 0))->toBe(1);
+
+    $audit = AuditLog::query()
+        ->where('action', 'settings.legacy_sla_keys_cleaned')
+        ->latestChronological()
+        ->first();
+
+    expect($audit)->not->toBeNull()
+        ->and($audit->user_id)->toBeNull()
+        ->and($audit->subject_type)->toBe(Setting::class)
+        ->and($audit->subject_id)->toBeNull()
+        ->and($audit->ip_hash)->toBeNull()
+        ->and($audit->changes)->toEqual([
+            'deleted_keys' => ['sla_first_response_hours', 'sla_response_hours'],
+            'deleted_count' => 2,
+            'channel' => 'artisan_cli',
+        ]);
+
+    // Jalankan ulang (idempoten): tidak menambah baris audit baru
+    $auditCountAfterFirst = AuditLog::query()->where('action', 'settings.legacy_sla_keys_cleaned')->count();
+    $this->artisan('settings:cleanup-legacy-sla')->assertExitCode(0);
+    expect(AuditLog::query()->where('action', 'settings.legacy_sla_keys_cleaned')->count())->toBe($auditCountAfterFirst);
+
+    // SettingSeeder juga memanggil pembersihan kunci SLA usang
+    Setting::query()->updateOrCreate(['key' => 'sla_response_hours'], ['value' => 48]);
+    $this->seed(SettingSeeder::class);
+
+    expect(Setting::query()->where('key', 'sla_response_hours')->exists())->toBeFalse()
+        ->and(AuditLog::query()->where('action', 'settings.legacy_sla_keys_cleaned')->count())->toBe($auditCountAfterFirst + 1);
 });

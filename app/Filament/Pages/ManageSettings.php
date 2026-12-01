@@ -62,7 +62,6 @@ class ManageSettings extends Page
         $this->sla_first_response_days = max(1, $this->sla_first_response_days);
 
         Setting::query()->updateOrCreate(['key' => 'sla_first_response_days'], ['value' => $this->sla_first_response_days]);
-        Setting::query()->whereIn('key', ['sla_response_hours', 'sla_first_response_hours'])->delete();
         Setting::query()->updateOrCreate(['key' => 'auto_close_days'], ['value' => $this->auto_close_days]);
         Setting::query()->updateOrCreate(['key' => 'anonymize_after_months'], ['value' => $this->anonymize_after_months]);
         Setting::query()->updateOrCreate(['key' => 'consent_text'], ['value' => $this->consent_text]);
