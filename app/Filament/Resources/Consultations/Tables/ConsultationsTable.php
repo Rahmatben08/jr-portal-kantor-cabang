@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Consultations\Tables;
 use App\Enums\ConsultationStatus;
 use App\Enums\ConsultationTopic;
 use App\Models\Consultation;
+use App\Services\SlaService;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -16,6 +17,16 @@ class ConsultationsTable
 {
     public static function configure(Table $table): Table
     {
+        $statusOptions = [];
+        foreach (ConsultationStatus::cases() as $statusCase) {
+            $statusOptions[$statusCase->value] = $statusCase->adminLabel();
+        }
+
+        $topicOptions = [];
+        foreach (ConsultationTopic::cases() as $topicCase) {
+            $topicOptions[$topicCase->value] = $topicCase->label();
+        }
+
         return $table
             ->defaultSort(
                 fn (Builder $query, string $direction): Builder => $query
@@ -33,29 +44,14 @@ class ConsultationsTable
                 TextColumn::make('topic')
                     ->label('Topik')
                     ->badge()
-                    ->formatStateUsing(fn ($state): string => match ($state instanceof ConsultationTopic ? $state->value : $state) {
-                        'documents' => 'Persyaratan Berkas',
-                        'deadline' => 'Batas Waktu Pengajuan',
-                        'procedure' => 'Prosedur & Alur',
-                        'office_info' => 'Informasi Kantor',
-                        'status_followup' => 'Tindak Lanjut Status',
-                        default => 'Lainnya',
-                    })
+                    ->formatStateUsing(fn ($state): string => ($state instanceof ConsultationTopic ? $state : ConsultationTopic::tryFrom((string) $state))?->label() ?? (string) $state)
                     ->color('primary')
                     ->sortable(),
 
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->formatStateUsing(fn ($state): string => match ($state instanceof ConsultationStatus ? $state->value : $state) {
-                        'new' => 'Baru',
-                        'in_progress' => 'Sedang Diproses',
-                        'waiting_requester' => 'Menunggu Penanya',
-                        'answered' => 'Telah Dijawab',
-                        'closed' => 'Selesai / Ditutup',
-                        'spam' => 'Spam / Tidak Relevan',
-                        default => (string) $state,
-                    })
+                    ->formatStateUsing(fn ($state): string => ($state instanceof ConsultationStatus ? $state : ConsultationStatus::tryFrom((string) $state))?->adminLabel() ?? (string) $state)
                     ->color(fn ($state): string => match ($state instanceof ConsultationStatus ? $state->value : $state) {
                         'new' => 'info',
                         'in_progress' => 'warning',
@@ -71,22 +67,16 @@ class ConsultationsTable
                     ->label('Kantor Cabang')
                     ->sortable(),
 
-                TextColumn::make('assignedTo.name')
+                TextColumn::make('assignedUser.name')
                     ->label('Petugas')
                     ->placeholder('Belum Ditugaskan')
                     ->sortable(),
 
                 TextColumn::make('sla_status')
-                    ->label('Indikator SLA')
+                    ->label('Penanda SLA')
                     ->badge()
-                    ->state(fn (Consultation $record): string => $record->sla_breached_at !== null
-                        ? 'Melewati Batas SLA'
-                        : ($record->isClosed() ? 'Selesai' : 'Dalam Batas SLA'))
-                    ->color(fn (string $state): string => match ($state) {
-                        'Melewati Batas SLA' => 'danger',
-                        'Selesai' => 'gray',
-                        default => 'success',
-                    }),
+                    ->state(fn (Consultation $record): string => app(SlaService::class)->evaluateFirstResponseSla($record)['label'])
+                    ->color(fn (Consultation $record): string => app(SlaService::class)->evaluateFirstResponseSla($record)['color']),
 
                 TextColumn::make('created_at')
                     ->label('Waktu Masuk')
@@ -100,30 +90,17 @@ class ConsultationsTable
             ->filters([
                 SelectFilter::make('status')
                     ->label('Status Tiket')
-                    ->options([
-                        ConsultationStatus::New->value => 'Baru',
-                        ConsultationStatus::InProgress->value => 'Sedang Diproses',
-                        ConsultationStatus::WaitingRequester->value => 'Menunggu Penanya',
-                        ConsultationStatus::Answered->value => 'Telah Dijawab',
-                        ConsultationStatus::Closed->value => 'Ditutup',
-                        ConsultationStatus::Spam->value => 'Spam',
-                    ]),
+                    ->options($statusOptions),
 
                 SelectFilter::make('topic')
                     ->label('Topik Konsultasi')
-                    ->options([
-                        ConsultationTopic::Documents->value => 'Persyaratan Berkas',
-                        ConsultationTopic::Deadline->value => 'Batas Waktu Pengajuan',
-                        ConsultationTopic::Procedure->value => 'Prosedur & Alur',
-                        ConsultationTopic::OfficeInfo->value => 'Informasi Kantor',
-                        ConsultationTopic::StatusFollowup->value => 'Tindak Lanjut Status',
-                        ConsultationTopic::Other->value => 'Lainnya',
-                    ]),
+                    ->options($topicOptions),
 
                 TernaryFilter::make('sla_breached')
                     ->label('Status Batas SLA')
-                    ->trueLabel('Melewati Batas SLA')
-                    ->falseLabel('Dalam Batas SLA')
+                    ->placeholder('Semua Tiket')
+                    ->trueLabel('Melewati batas SLA')
+                    ->falseLabel('Dalam batas SLA')
                     ->queries(
                         true: fn ($query) => $query->whereNotNull('sla_breached_at'),
                         false: fn ($query) => $query->whereNull('sla_breached_at'),

@@ -7,9 +7,9 @@
 
             <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
                 <div>
-                    <label for="sla_response_hours" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Target Waktu Respons Pertama (Jam Kerja)</label>
-                    <input type="number" id="sla_response_hours" wire:model="sla_response_hours" min="1" max="168" class="mt-2 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-blue-600 focus:ring-blue-600 dark:border-white/20 dark:bg-gray-800 dark:text-white" required>
-                    <span class="mt-1 block text-xs text-gray-500">Dihitung Senin–Jumat 08.00–17.00 WIB (default: 24 jam).</span>
+                    <label for="sla_first_response_days" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Target Waktu Respons Pertama (Hari Kerja)</label>
+                    <input type="number" id="sla_first_response_days" wire:model="sla_first_response_days" min="1" max="30" class="mt-2 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-blue-600 focus:ring-blue-600 dark:border-white/20 dark:bg-gray-800 dark:text-white" required>
+                    <span class="mt-1 block text-xs text-gray-500">Dihitung Senin–Jumat 08.00–17.00 WIB dikurangi hari libur (default: 1 hari kerja).</span>
                 </div>
 
                 <div>
