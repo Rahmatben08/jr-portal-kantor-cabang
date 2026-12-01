@@ -23,7 +23,7 @@
                         {{ $record->status->value === 'closed' ? 'bg-gray-100 text-gray-800 ring-1 ring-gray-600/20' : '' }}
                         {{ $record->status->value === 'spam' ? 'bg-red-50 text-red-700 ring-1 ring-red-700/10' : '' }}
                     ">
-                        {{ $record->status->label() }}
+                        {{ $record->status->adminLabel() }}
                     </span>
                 </div>
                 <div class="mt-2 text-xs text-gray-500">Topik: {{ $record->topic->label() }}</div>

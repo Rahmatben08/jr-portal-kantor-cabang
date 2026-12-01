@@ -7,6 +7,7 @@ use App\Enums\OfficeType;
 use App\Enums\UserRole;
 use App\Filament\Pages\ManageSettings;
 use App\Filament\Resources\Consultations\Pages\ListConsultations;
+use App\Filament\Resources\Consultations\Pages\ViewConsultation;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\ConsultationStatusHistory;
 use App\Models\Office;
@@ -143,6 +144,43 @@ test('label peran UserRole dan ConsultationStatus::adminLabel sesuai rancangan t
         ->and(ConsultationStatus::Answered->label())->toBe('Sudah Dijawab')
         ->and(ConsultationStatus::Closed->label())->toBe('Ditutup')
         ->and(ConsultationStatus::Spam->label())->toBe('Spam / Ditolak');
+});
+
+test('lencana status di halaman detail tiket admin memakai adminLabel sedangkan ekspor CSV agregat tetap memakai label', function (): void {
+    [$ticket] = app(CreateConsultationAction::class)->execute([
+        'office_id' => $this->officeA->id,
+        'topic' => ConsultationTopic::Documents,
+        'requester_name' => 'Pemohon Detail Status',
+        'requester_email' => 'detail.status@simulasi.test',
+        'subject' => 'Uji Lencana Status Detail Tiket',
+        'body' => 'Memastikan lencana status detail memakai adminLabel dan CSV tetap memakai label.',
+    ]);
+
+    $this->actingAs($this->superAdmin);
+
+    // Status awal (New): detail tiket memakai adminLabel() = "Baru", bukan "Baru Masuk"
+    $detailNewHtml = Livewire::test(ViewConsultation::class, ['record' => $ticket->getRouteKey()])
+        ->assertSuccessful()
+        ->html();
+
+    expect($detailNewHtml)->toMatch('/<span[^>]*>\s*'.preg_quote(ConsultationStatus::New->adminLabel(), '/').'\s*<\/span>/')
+        ->and($detailNewHtml)->not->toContain(ConsultationStatus::New->label());
+
+    // Ekspor CSV agregat sengaja tetap memakai label() = "Baru Masuk"
+    $csvResponse = $this->get('/admin/laporan/agregat-csv');
+    $csvResponse->assertSuccessful();
+    $csvContent = (string) $csvResponse->streamedContent();
+    expect($csvContent)->toContain(ConsultationStatus::New->label());
+
+    // Cek juga status WaitingRequester pada detail tiket: "Menunggu penanya", bukan "Menunggu Balasan Pemohon"
+    $ticket->update(['status' => ConsultationStatus::WaitingRequester]);
+
+    $detailWaitingHtml = Livewire::test(ViewConsultation::class, ['record' => $ticket->getRouteKey()])
+        ->assertSuccessful()
+        ->html();
+
+    expect($detailWaitingHtml)->toContain(ConsultationStatus::WaitingRequester->adminLabel())
+        ->and($detailWaitingHtml)->not->toContain(ConsultationStatus::WaitingRequester->label());
 });
 
 test('HTML daftar tiket admin termasuk atribut wire:snapshot bebas PII, hanya ticket_code yang searchable, dan tanpa kolom toggleable tersembunyi', function (): void {
