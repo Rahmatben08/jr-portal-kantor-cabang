@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\DB;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    Setting::query()->updateOrCreate(['key' => 'sla_response_hours'], ['value' => 24]);
+    Setting::query()->updateOrCreate(['key' => 'sla_first_response_days'], ['value' => 3]);
     Setting::query()->updateOrCreate(['key' => 'auto_close_days'], ['value' => 14]);
     Setting::query()->updateOrCreate(['key' => 'anonymize_after_months'], ['value' => 12]);
     Setting::query()->updateOrCreate(['key' => 'holidays'], ['value' => []]);

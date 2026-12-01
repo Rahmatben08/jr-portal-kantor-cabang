@@ -31,7 +31,7 @@ use Livewire\Livewire;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    Setting::query()->updateOrCreate(['key' => 'sla_response_hours'], ['value' => 24]);
+    Setting::query()->updateOrCreate(['key' => 'sla_first_response_days'], ['value' => 1]);
 
     $this->office = Office::query()->create([
         'name' => 'Kantor Cabang Sumatera Selatan',

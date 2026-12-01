@@ -15,7 +15,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     Setting::query()->updateOrCreate(['key' => 'auto_close_days'], ['value' => 14]);
-    Setting::query()->updateOrCreate(['key' => 'sla_response_hours'], ['value' => 24]);
+    Setting::query()->updateOrCreate(['key' => 'sla_first_response_days'], ['value' => 1]);
     Setting::query()->updateOrCreate(['key' => 'anonymize_after_months'], ['value' => 12]);
 
     $this->office = Office::query()->create([
