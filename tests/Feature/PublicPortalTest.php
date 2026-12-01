@@ -89,12 +89,30 @@ test('direktori kantor dapat diakses dan komponen livewire berfungsi sesuai Figm
         ->assertSee('Kantor Cabang Sumatera Selatan');
 });
 
-test('detail kantor aktif dapat dibuka dan kantor nonaktif mengembalikan 404', function () {
+test('detail kantor aktif (dengan dan tanpa jam layanan) dapat dibuka dan kantor nonaktif mengembalikan 404', function () {
     $response = $this->get('/kantor/kantor-cabang-sumatera-selatan');
     $response->assertStatus(200);
     $response->assertSee('Kantor Cabang Sumatera Selatan');
+    $response->assertSee('Kontak dan lokasi');
     $response->assertSee('Alamat');
-    $response->assertSee('Kontak Resmi');
+    $response->assertSee('Konsultasi di kantor ini');
+    // Belum ada baris office_hours -> tampilkan state 03b tanpa menebak jam buka/tutup
+    $response->assertSee('Jam layanan sedang diperbarui.');
+
+    // Tambah jam layanan terkonfirmasi -> tampilkan state 03 lengkap (Senin-Minggu)
+    $office = Office::query()->where('slug', 'kantor-cabang-sumatera-selatan')->firstOrFail();
+    $office->hours()->create([
+        'day_of_week' => 1,
+        'open_time' => '08:00:00',
+        'close_time' => '15:30:00',
+        'is_closed' => false,
+    ]);
+
+    $responseWithHours = $this->get('/kantor/kantor-cabang-sumatera-selatan');
+    $responseWithHours->assertStatus(200);
+    $responseWithHours->assertSee('Jam layanan tatap muka');
+    $responseWithHours->assertSee('08:00–15:30 WIB');
+    $responseWithHours->assertSee('Buka');
 
     // Kantor nonaktif harus 404
     $responseInactive = $this->get('/kantor/kantor-perwakilan-nonaktif');
