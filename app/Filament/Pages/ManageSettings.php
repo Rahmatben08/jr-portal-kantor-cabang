@@ -22,7 +22,7 @@ class ManageSettings extends Page
 
     protected string $view = 'filament.pages.manage-settings';
 
-    public int $sla_response_hours = 24;
+    public int $sla_first_response_days = 1;
 
     public int $auto_close_days = 14;
 
@@ -39,7 +39,7 @@ class ManageSettings extends Page
 
     public function mount(): void
     {
-        $this->sla_response_hours = (int) Setting::getValue('sla_response_hours', 24);
+        $this->sla_first_response_days = max(1, (int) Setting::getValue('sla_first_response_days', 1));
         $this->auto_close_days = (int) Setting::getValue('auto_close_days', 14);
         $this->anonymize_after_months = (int) Setting::getValue('anonymize_after_months', 12);
         $this->consent_version = (string) Setting::getValue('consent_version', '1.0');
@@ -59,7 +59,10 @@ class ManageSettings extends Page
             $this->consent_version = "{$major}.{$minor}";
         }
 
-        Setting::query()->updateOrCreate(['key' => 'sla_response_hours'], ['value' => $this->sla_response_hours]);
+        $this->sla_first_response_days = max(1, $this->sla_first_response_days);
+
+        Setting::query()->updateOrCreate(['key' => 'sla_first_response_days'], ['value' => $this->sla_first_response_days]);
+        Setting::query()->whereIn('key', ['sla_response_hours', 'sla_first_response_hours'])->delete();
         Setting::query()->updateOrCreate(['key' => 'auto_close_days'], ['value' => $this->auto_close_days]);
         Setting::query()->updateOrCreate(['key' => 'anonymize_after_months'], ['value' => $this->anonymize_after_months]);
         Setting::query()->updateOrCreate(['key' => 'consent_text'], ['value' => $this->consent_text]);
@@ -71,7 +74,7 @@ class ManageSettings extends Page
             'subject_type' => Setting::class,
             'subject_id' => null,
             'changes' => [
-                'sla_response_hours' => $this->sla_response_hours,
+                'sla_first_response_days' => $this->sla_first_response_days,
                 'auto_close_days' => $this->auto_close_days,
                 'anonymize_after_months' => $this->anonymize_after_months,
                 'consent_version' => $this->consent_version,

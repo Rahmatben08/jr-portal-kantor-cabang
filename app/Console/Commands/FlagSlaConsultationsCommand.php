@@ -31,10 +31,11 @@ class FlagSlaConsultationsCommand extends Command
      */
     public function handle(SlaService $slaService): int
     {
+        $targetDays = $slaService->getTargetDays();
         $targetHours = $slaService->getTargetHours();
         $isDryRun = (bool) $this->option('dry-run');
 
-        $this->info("Memeriksa tiket aktif terhadap target SLA ({$targetHours} jam kerja)...");
+        $this->info("Memeriksa tiket aktif terhadap target SLA ({$targetDays} hari kerja / {$targetHours} jam kerja)...");
 
         $activeTickets = Consultation::query()
             ->whereNull('sla_breached_at')
@@ -48,11 +49,11 @@ class FlagSlaConsultationsCommand extends Command
         $breachedTickets = [];
 
         foreach ($activeTickets as $ticket) {
-            if ($slaService->isBreached($ticket)) {
-                $elapsed = $slaService->calculateElapsedBusinessHours($ticket);
+            $evaluation = $slaService->evaluateFirstResponseSla($ticket);
+            if ($evaluation['is_breached']) {
                 $breachedTickets[] = [
                     'ticket' => $ticket,
-                    'elapsed' => $elapsed,
+                    'elapsed' => $evaluation['elapsed_business_hours'],
                 ];
             }
         }

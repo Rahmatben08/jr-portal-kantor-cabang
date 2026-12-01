@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Widgets\StatsOverviewWidget;
 use App\Filament\Widgets\TopicChartWidget;
+use App\Support\Branding;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -24,9 +25,8 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        $officialLogoRelative = 'images/merek/jasa-raharja-logo.png';
-        $showOfficialLogo = (bool) config('branding.show_official_logo', false)
-            && file_exists(public_path($officialLogoRelative));
+        $branding = Branding::resolve();
+        $logoUrl = $branding['show_official_logo'] ? $branding['logo_url'] : null;
 
         return $panel
             ->default()
@@ -34,13 +34,14 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->profile()
+            ->topNavigation()
             ->multiFactorAuthentication([
                 AppAuthentication::make(),
             ])
-            ->brandName('Portal Kantor Cabang — Panel Petugas')
-            ->brandLogo($showOfficialLogo ? asset($officialLogoRelative) : null)
+            ->brandName('Portal Kantor Cabang, Panel Petugas')
+            ->brandLogo($logoUrl)
             ->brandLogoHeight('2.5rem')
-            ->favicon($showOfficialLogo ? asset($officialLogoRelative) : null)
+            ->favicon($logoUrl)
             ->font('Public Sans')
             ->colors([
                 'primary' => Color::hex('#0B4F8A'),

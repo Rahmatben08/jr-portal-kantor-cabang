@@ -32,8 +32,8 @@ beforeEach(function () {
 
     // Pastikan setting SLA default tersedia
     Setting::query()->updateOrCreate(
-        ['key' => 'sla_response_hours'],
-        ['value' => 24]
+        ['key' => 'sla_first_response_days'],
+        ['value' => 1]
     );
 
     // Kantor Palembang & Kantor Wilayah Sumbagsel

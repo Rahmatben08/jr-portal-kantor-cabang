@@ -105,7 +105,7 @@ test('halaman ManageSettings menyimpan parameter SLA dan otomatis menaikkan vers
 
     Livewire::test(ManageSettings::class)
         ->assertSet('consent_version', '1.0')
-        ->set('sla_response_hours', 48)
+        ->set('sla_first_response_days', 2)
         ->set('auto_close_days', 21)
         ->set('anonymize_after_months', 24)
         ->set('consent_text', 'Teks klausul persetujuan baru yang telah diperbarui sesuai regulasi 2026.')
@@ -113,7 +113,7 @@ test('halaman ManageSettings menyimpan parameter SLA dan otomatis menaikkan vers
         ->assertHasNoErrors();
 
     // Verifikasi nilai baru di database
-    expect((int) Setting::getValue('sla_response_hours'))->toBe(48)
+    expect((int) Setting::getValue('sla_first_response_days'))->toBe(2)
         ->and((int) Setting::getValue('auto_close_days'))->toBe(21)
         ->and((int) Setting::getValue('anonymize_after_months'))->toBe(24)
         ->and(Setting::getValue('consent_version'))->toBe('1.1'); // Versi naik dari 1.0 ke 1.1
