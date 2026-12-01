@@ -1,137 +1,187 @@
+@php
+    $localHeroPhotoUrl = null;
+    foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
+        $candidate = "images/merek/beranda-tim-pelayanan.{$ext}";
+        if (is_file(public_path($candidate))) {
+            $localHeroPhotoUrl = asset($candidate);
+            break;
+        }
+    }
+@endphp
+
 <x-app-layout title="Beranda">
-    <!-- Hero Section -->
-    <section class="bg-gradient-to-b from-sky-50/70 to-slate-50 border-b border-slate-200/80 py-12 sm:py-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-100 text-[#0B4F8A] text-xs font-semibold">
-                <span>Prototipe Penelitian Tugas Akhir 2026</span>
-            </div>
+    <div class="bg-[#F8FAFC]">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 pt-5 pb-6 lg:py-10 flex flex-col gap-4 lg:gap-6">
+            <!-- Pengantar Layanan (Figma 58:2 Desktop & 58:72 Mobile) -->
+            <section aria-labelledby="beranda-heading" class="flex flex-col gap-3">
+                <h1
+                    id="beranda-heading"
+                    class="font-bold text-[24px] leading-[32px] text-[#0F172A] lg:text-[36px] lg:leading-[44px] lg:text-[#0B4F8A]"
+                >
+                    <span class="lg:hidden">Langkah awal informasi pengajuan santunan</span>
+                    <span class="hidden lg:inline">Panduan informasi kantor cabang &amp; santunan</span>
+                </h1>
 
-            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight max-w-4xl mx-auto leading-tight">
-                Informasi Kantor Cabang & Panduan Santunan Jasa Raharja
-            </h1>
+                <p class="lg:hidden text-[16px] font-normal leading-[25px] text-[#475569]">
+                    Temukan kantor terdekat, siapkan dokumen, dan konsultasikan langkah awal Anda.
+                </p>
 
-            <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-                Temukan alamat kantor cabang resmi, periksa estimasi hak santunan kecelakaan lalu lintas, dan ajukan konsultasi persyaratan klaim secara mudah.
-            </p>
-
-            <!-- Form Pencarian Cepat Kantor -->
-            <form action="{{ url('/kantor') }}" method="GET" class="max-w-2xl mx-auto pt-2">
-                <div class="flex flex-col sm:flex-row items-center gap-2 p-1.5 bg-white rounded-2xl border border-slate-300 shadow-sm focus-within:border-[#0B4F8A] focus-within:ring-2 focus-within:ring-[#0B4F8A]/20">
-                    <div class="relative w-full">
-                        <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-3" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-                        </svg>
-                        <input
-                            type="search"
-                            name="keyword"
-                            placeholder="Cari nama kantor cabang, kota, atau provinsi..."
-                            class="w-full min-h-11 pl-11 pr-4 text-sm sm:text-base text-slate-900 placeholder:text-slate-400 border-none focus:outline-hidden"
-                        />
-                    </div>
-                    <x-button type="submit" variant="primary" class="w-full sm:w-auto shrink-0">
-                        Cari Kantor
-                    </x-button>
+                <div class="hidden lg:block text-[17px] font-normal leading-[26px] text-[#475569] max-w-[1100px]">
+                    <p>Temukan kantor cabang Jasa Raharja terdekat, pahami langkah awal pengajuan santunan,</p>
+                    <p>atau kirim pertanyaan konsultasi melalui portal penelitian ini.</p>
                 </div>
-            </form>
-        </div>
-    </section>
+            </section>
 
-    <!-- 3 Alur Layanan Utama -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div class="text-center space-y-2 mb-10">
-            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                Layanan Informasi Mandiri
-            </h2>
-            <p class="text-sm sm:text-base text-slate-600 max-w-xl mx-auto">
-                Tiga fitur utama untuk mempermudah masyarakat memperoleh kepastian informasi dan konsultasi.
-            </p>
-        </div>
+            <!-- Kartu Pencarian Kantor Cabang -->
+            <section
+                aria-label="Pencarian kantor cabang"
+                class="bg-white border border-[#64748B] lg:border-[#E2E8F0] rounded-[12px] p-4 lg:p-6 flex flex-col gap-3.5 lg:gap-4"
+            >
+                <label
+                    for="home-office-search"
+                    class="lg:hidden text-[13px] font-semibold text-[#1E293B]"
+                >
+                    Cari kantor cabang atau kota
+                </label>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <!-- Kartu 1: Direktori Kantor -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 hover:border-sky-300 hover:shadow-md transition-all flex flex-col justify-between">
-                <div class="space-y-3">
-                    <div class="w-12 h-12 rounded-xl bg-sky-50 text-[#0B4F8A] flex items-center justify-center">
-                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
-                        </svg>
-                    </div>
-                    <h3 class="text-lg font-bold text-slate-900">Direktori Kantor Cabang</h3>
-                    <p class="text-sm text-slate-600 leading-relaxed">
-                        Cari alamat lengkap, nomor telepon, wilayah kerja, dan jam operasional kantor cabang serta kantor pelayanan di seluruh Indonesia.
+                <label
+                    for="home-office-search"
+                    class="hidden lg:block text-[20px] font-bold leading-[26px] text-[#0F172A]"
+                >
+                    Temukan kantor cabang terdekat
+                </label>
+
+                <form action="{{ route('public.offices') }}" method="GET" class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3.5 lg:gap-3 w-full">
+                    <input
+                        id="home-office-search"
+                        type="search"
+                        name="keyword"
+                        placeholder="Masukkan kota, kabupaten, atau alamat kantor"
+                        class="flex-1 min-h-12 lg:h-[50px] px-3.5 py-3 rounded-[8px] bg-[#F8FAFC] border border-[#CBD5E1] lg:border-[#64748B] text-[14px] lg:text-[15px] text-[#0F172A] placeholder:text-[#64748B] lg:placeholder:text-[#475569] focus:outline-hidden focus:border-[#0B4F8A] focus:ring-2 focus:ring-[#0B4F8A]/20"
+                    />
+                    <button
+                        type="submit"
+                        class="inline-flex items-center justify-center min-h-12 lg:h-[50px] lg:w-[148px] px-6 py-3 rounded-[8px] bg-[#0B4F8A] hover:bg-[#083B66] text-[16px] lg:text-[15px] font-semibold lg:font-bold text-white transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                    >
+                        Cari kantor
+                    </button>
+                </form>
+            </section>
+
+            <!-- Aksi Cepat Mobile (Figma 58:72) -->
+            <div class="lg:hidden flex flex-col gap-4">
+                <a
+                    href="{{ route('public.offices') }}"
+                    class="flex items-center min-h-14 p-4 rounded-[12px] bg-white border border-[#64748B] text-[16px] font-bold leading-[24px] text-[#0B4F8A] hover:bg-[#F8FAFC] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                >
+                    Lihat kantor cabang
+                </a>
+
+                <a
+                    href="{{ route('public.guide') }}"
+                    class="flex items-center min-h-14 p-4 rounded-[12px] bg-white border border-[#CBD5E1] text-[16px] font-bold leading-[24px] text-[#0B4F8A] hover:bg-[#F8FAFC] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                >
+                    Cek dokumen santunan
+                </a>
+
+                <a
+                    href="{{ route('public.consultation.form') }}"
+                    class="flex items-center min-h-14 p-4 rounded-[12px] bg-white border border-[#CBD5E1] text-[16px] font-bold leading-[24px] text-[#0B4F8A] hover:bg-[#F8FAFC] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                >
+                    Konsultasikan langkah awal
+                </a>
+
+                <div class="bg-white border border-[#0B4F8A] border-l-4 rounded-[8px] px-5 py-3.5 flex flex-col gap-1.5">
+                    <p class="text-[15px] font-bold text-[#0F172A]">
+                        Panduan awal, bukan keputusan klaim
+                    </p>
+                    <p class="text-[14px] font-normal leading-[20px] text-[#475569]">
+                        Informasi ini adalah panduan awal dan simulasi persyaratan. Penetapan hak dan persetujuan klaim sepenuhnya menjadi kewenangan pejabat penilai PT Jasa Raharja (Persero).
                     </p>
                 </div>
-                <div class="pt-4 border-t border-slate-100">
-                    <x-button variant="outline" href="{{ url('/kantor') }}" class="w-full">
-                        Lihat Direktori Kantor →
-                    </x-button>
-                </div>
             </div>
 
-            <!-- Kartu 2: Panduan Santunan -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 hover:border-sky-300 hover:shadow-md transition-all flex flex-col justify-between">
-                <div class="space-y-3">
-                    <div class="w-12 h-12 rounded-xl bg-sky-50 text-[#0B4F8A] flex items-center justify-center">
-                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
-                        </svg>
-                    </div>
-                    <h3 class="text-lg font-bold text-slate-900">Panduan Hak Santunan</h3>
-                    <p class="text-sm text-slate-600 leading-relaxed">
-                        Simulasi interaktif perhitungan plafon santunan meninggal dunia, luka-luka, dan cacat tetap sesuai PMK 15 & 16 / 2017 beserta lembar centang dokumen.
+            <!-- Konten Desktop (Figma 58:2) -->
+            <div class="hidden lg:flex flex-col gap-6">
+                <!-- Callout Informasi Awal tentang Klaim -->
+                <div class="bg-white border border-[#0B4F8A] border-l-4 rounded-[8px] px-5 py-3.5 flex flex-col gap-1.5">
+                    <p class="text-[15px] font-bold text-[#0F172A]">
+                        Sebagai panduan awal, bukan persetujuan klaim
+                    </p>
+                    <p class="text-[14px] font-normal text-[#475569]">
+                        Informasi di sini membantu Anda memulai. Persetujuan klaim tetap mengikuti proses pemeriksaan resmi.
                     </p>
                 </div>
-                <div class="pt-4 border-t border-slate-100">
-                    <x-button variant="outline" href="{{ url('/panduan-santunan') }}" class="w-full">
-                        Buka Panduan Santunan →
-                    </x-button>
-                </div>
-            </div>
 
-            <!-- Kartu 3: Layanan Konsultasi -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 hover:border-sky-300 hover:shadow-md transition-all flex flex-col justify-between">
-                <div class="space-y-3">
-                    <div class="w-12 h-12 rounded-xl bg-sky-50 text-[#0B4F8A] flex items-center justify-center">
-                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" />
-                        </svg>
+                <!-- Pilihan Bantuan (2 Kartu Sejajar) -->
+                <div class="grid grid-cols-2 gap-5">
+                    <a
+                        href="{{ route('public.guide') }}"
+                        class="group bg-white border border-[#E2E8F0] hover:border-[#0B4F8A] rounded-[12px] px-6 py-[22px] min-h-[166px] flex flex-col justify-between gap-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                    >
+                        <div class="flex flex-col gap-2">
+                            <h2 class="text-[20px] font-bold leading-[26px] text-[#0B4F8A]">
+                                Siapkan pengajuan santunan
+                            </h2>
+                            <p class="text-[16px] font-normal leading-[24px] text-[#475569]">
+                                Pelajari alur pengajuan, dokumen rumah sakit dan kepolisian, serta batas waktunya.
+                            </p>
+                        </div>
+                        <span class="text-[15px] font-bold text-[#016DB7] group-hover:underline">
+                            Lihat panduan →
+                        </span>
+                    </a>
+
+                    <a
+                        href="{{ route('public.consultation.form') }}"
+                        class="group bg-white border border-[#E2E8F0] hover:border-[#0B4F8A] rounded-[12px] px-6 py-[22px] min-h-[166px] flex flex-col justify-between gap-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                    >
+                        <div class="flex flex-col gap-2">
+                            <h2 class="text-[20px] font-bold leading-[26px] text-[#0B4F8A]">
+                                Ada yang ingin ditanyakan?
+                            </h2>
+                            <p class="text-[16px] font-normal leading-[24px] text-[#475569]">
+                                Sampaikan pertanyaan atau kendala klaim Anda kepada petugas kantor cabang.
+                            </p>
+                        </div>
+                        <span class="text-[15px] font-bold text-[#016DB7] group-hover:underline">
+                            Mulai konsultasi →
+                        </span>
+                    </a>
+                </div>
+
+                <!-- Kartu Pendampingan Empatik (Slot Foto Lokal Opsional Milik Penulis) -->
+                <section class="bg-white border border-[#E2E8F0] rounded-[12px] pl-5 pr-6 py-5 min-h-[178px] flex items-center gap-7">
+                    <div class="w-[236px] h-[138px] rounded-[8px] overflow-hidden shrink-0 bg-[#F1F5F9] border border-[#E2E8F0] flex flex-col items-center justify-center text-center px-4">
+                        @if ($localHeroPhotoUrl)
+                            <img
+                                src="{{ $localHeroPhotoUrl }}"
+                                alt="Dokumentasi tim pelayanan"
+                                class="w-full h-full object-cover"
+                            />
+                        @else
+                            <svg class="w-8 h-8 text-[#0B4F8A]/60 mb-1.5" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
+                            </svg>
+                            <span class="text-[11px] font-medium text-[#64748B] leading-snug">
+                                Slot foto dokumentasi lokal
+                            </span>
+                        @endif
                     </div>
-                    <h3 class="text-lg font-bold text-slate-900">Layanan Konsultasi Online</h3>
-                    <p class="text-sm text-slate-600 leading-relaxed">
-                        Ajukan pertanyaan persyaratan klaim langsung ke kantor cabang tujuan. Diproteksi PIN 6 digit dan aman tanpa meminta NIK maupun rekening bank.
-                    </p>
-                </div>
-                <div class="pt-4 border-t border-slate-100">
-                    <x-button variant="primary" href="{{ url('/konsultasi') }}" class="w-full">
-                        Ajukan Konsultasi Sekarang →
-                    </x-button>
-                </div>
+
+                    <div class="flex-1 flex flex-col gap-2.5 min-w-0">
+                        <h2 class="text-[20px] font-bold leading-[26px] text-[#0B4F8A]">
+                            Anda tidak perlu menghadapi proses ini sendiri
+                        </h2>
+                        <p class="text-[16px] font-normal leading-[24px] text-[#475569]">
+                            Petugas kantor cabang melayani penjelasan alur serta kelengkapan berkas santunan secara terbuka.
+                        </p>
+                        <p class="text-[12px] font-medium leading-[18px] text-[#64748B]">
+                            {{ $localHeroPhotoUrl ? 'Dokumentasi tim pelayanan' : 'Ilustrasi pendampingan layanan kantor cabang (prototipe penelitian)' }}
+                        </p>
+                    </div>
+                </section>
             </div>
         </div>
-    </section>
-
-    <!-- Kantor Cabang Unggulan -->
-    <section class="bg-slate-100/70 py-12 sm:py-16 border-y border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-            <div class="flex items-center justify-between flex-wrap gap-4">
-                <div class="space-y-1">
-                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                        Kantor Cabang Terdaftar
-                    </h2>
-                    <p class="text-sm text-slate-600">
-                        Menampilkan sebagian kantor cabang contoh dan wilayah penelitian.
-                    </p>
-                </div>
-                <x-button variant="outline" href="{{ url('/kantor') }}">
-                    Lihat Semua Kantor ({{ $stats['offices_count'] }}) →
-                </x-button>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                @foreach ($featuredOffices as $office)
-                    <x-office-card :office="$office" />
-                @endforeach
-            </div>
-        </div>
-    </section>
+    </div>
 </x-app-layout>

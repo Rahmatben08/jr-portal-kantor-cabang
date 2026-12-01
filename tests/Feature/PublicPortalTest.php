@@ -59,14 +59,16 @@ beforeEach(function () {
     ]);
 });
 
-test('beranda publik dapat diakses dan menampilkan konten esensial', function () {
+test('beranda publik dapat diakses dan menampilkan konten esensial sesuai Figma 01-Beranda', function () {
     $response = $this->get('/');
 
     $response->assertStatus(200);
-    $response->assertSee('Informasi Kantor Cabang');
-    $response->assertSee('Layanan Informasi Mandiri');
-    $response->assertSee('Direktori Kantor Cabang');
-    $response->assertSee('Panduan Hak Santunan');
+    $response->assertSee('Panduan informasi kantor cabang');
+    $response->assertSee('Temukan kantor cabang terdekat');
+    $response->assertSee('Sebagai panduan awal, bukan persetujuan klaim');
+    $response->assertSee('Siapkan pengajuan santunan');
+    $response->assertSee('Ada yang ingin ditanyakan?');
+    $response->assertSee('Anda tidak perlu menghadapi proses ini sendiri');
 });
 
 test('direktori kantor dapat diakses dan komponen livewire berfungsi', function () {
