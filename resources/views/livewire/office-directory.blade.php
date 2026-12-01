@@ -47,7 +47,7 @@
                 <select
                     id="filter-province"
                     wire:model.live="province"
-                    class="w-full h-11 px-3.5 rounded-[8px] bg-white border border-[#64748B] text-[14px] text-[#0F172A] focus:outline-hidden focus:border-[#0B4F8A] focus:ring-2 focus:ring-[#0B4F8A]/20"
+                    class="w-full min-h-12 lg:min-h-11 px-3.5 py-3 lg:py-2.5 leading-[22px] rounded-[8px] bg-white border border-[#64748B] text-[14px] text-[#0F172A] focus:outline-hidden focus:border-[#0B4F8A] focus:ring-2 focus:ring-[#0B4F8A]/20"
                 >
                     <option value="">Provinsi: Semua</option>
                     @foreach ($filterOptions['provinces'] as $prov)
@@ -67,7 +67,7 @@
                 <select
                     id="filter-type"
                     wire:model.live="type"
-                    class="w-full h-11 px-3.5 rounded-[8px] bg-white border border-[#64748B] text-[14px] text-[#0F172A] focus:outline-hidden focus:border-[#0B4F8A] focus:ring-2 focus:ring-[#0B4F8A]/20"
+                    class="w-full min-h-12 lg:min-h-11 px-3.5 py-3 lg:py-2.5 leading-[22px] rounded-[8px] bg-white border border-[#64748B] text-[14px] text-[#0F172A] focus:outline-hidden focus:border-[#0B4F8A] focus:ring-2 focus:ring-[#0B4F8A]/20"
                 >
                     <option value="">Kategori: Semua</option>
                     @foreach ($filterOptions['types'] as $t)
