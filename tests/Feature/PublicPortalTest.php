@@ -71,17 +71,22 @@ test('beranda publik dapat diakses dan menampilkan konten esensial sesuai Figma 
     $response->assertSee('Anda tidak perlu menghadapi proses ini sendiri');
 });
 
-test('direktori kantor dapat diakses dan komponen livewire berfungsi', function () {
+test('direktori kantor dapat diakses dan komponen livewire berfungsi sesuai Figma 02 & 02b', function () {
     $response = $this->get('/kantor');
     $response->assertStatus(200);
-    $response->assertSee('Direktori Kantor Cabang');
+    $response->assertSee('Temukan kantor Jasa Raharja terdekat');
+    $response->assertSee('Lihat profil');
 
     Livewire::test(OfficeDirectory::class)
         ->assertSee('Kantor Cabang Sumatera Selatan')
+        ->assertSee('Belum dikonfirmasi')
         ->set('keyword', 'Rivai')
         ->assertSee('Kantor Cabang Sumatera Selatan')
         ->set('keyword', 'TidakAdaDiManaMana')
-        ->assertSee('Tidak ada kantor yang cocok dengan kriteria');
+        ->assertSee('Kantor cabang belum ditemukan')
+        ->assertSee('Ulangi pencarian')
+        ->call('resetFilters')
+        ->assertSee('Kantor Cabang Sumatera Selatan');
 });
 
 test('detail kantor aktif dapat dibuka dan kantor nonaktif mengembalikan 404', function () {
