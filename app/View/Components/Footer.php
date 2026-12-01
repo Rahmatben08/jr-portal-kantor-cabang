@@ -44,7 +44,11 @@ class Footer extends Component
         $this->logoUrl = $branding['logo_url'];
         $this->officialLogoClause = $branding['official_logo_clause'];
 
-        $channels = Setting::getFooterOfficialChannels();
+        try {
+            $channels = Setting::getFooterOfficialChannels();
+        } catch (Throwable) {
+            $channels = [];
+        }
 
         $headOffice = $channels['official_head_office_address'] ?? ['value' => null, 'source_url' => null, 'fetched_at' => null];
         $website = $channels['official_website_url'] ?? ['value' => null, 'source_url' => null, 'fetched_at' => null];
@@ -76,7 +80,7 @@ class Footer extends Component
             ['label' => 'Dasar Hukum', 'url' => route('public.regulations')],
             ['label' => 'Penafian Penelitian', 'url' => route('public.disclaimer')],
             ['label' => 'Tanya Jawab (FAQ)', 'url' => route('public.faq')],
-            ['label' => 'Kanal Resmi', 'url' => route('public.channels')],
+            ['label' => 'Kanal Resmi Jasa Raharja', 'url' => route('public.channels')],
         ];
     }
 

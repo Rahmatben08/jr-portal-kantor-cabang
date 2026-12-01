@@ -1,20 +1,20 @@
-<footer class="bg-white text-slate-700 border-t border-slate-200 mt-16 print:hidden">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
-        <!-- Bagian 1: Slot Logo & Tentang Portal Ini -->
-        <div class="flex items-start gap-3.5">
+<footer class="bg-white text-[#475569] border-t border-[#E2E8F0] mt-auto print:hidden">
+    <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-6 sm:py-7 space-y-4">
+        <!-- Bagian 1: Logo & Penafian Tentang Portal Ini (Figma 235:2789 / 235:2846 + Pengecualian a) -->
+        <div class="flex items-start gap-3 sm:gap-4">
             @if ($showOfficialLogo && $logoUrl)
                 <img
                     src="{{ $logoUrl }}"
                     alt="Logo objek penelitian"
-                    width="40"
-                    height="40"
-                    class="w-10 h-10 object-contain shrink-0 mt-0.5"
+                    width="44"
+                    height="44"
+                    class="w-11 h-11 object-contain shrink-0 mt-0.5"
                 >
             @else
                 <span
                     data-branding-placeholder="footer"
                     aria-hidden="true"
-                    class="w-10 h-10 rounded-full bg-[#E0F2FE] border border-[#0B4F8A]/25 text-[#0B4F8A] inline-flex items-center justify-center shrink-0 mt-0.5"
+                    class="w-11 h-11 rounded-full bg-[#E0F2FE] border border-[#0B4F8A]/25 text-[#0B4F8A] inline-flex items-center justify-center shrink-0 mt-0.5"
                 >
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
@@ -22,48 +22,57 @@
                 </span>
             @endif
 
-            <div class="space-y-1.5 min-w-0">
-                <h2 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">
+            <div class="space-y-1 min-w-0">
+                <h2 class="text-[16px] font-bold text-[#0F172A] leading-[22px]">
                     Tentang portal ini
                 </h2>
-                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-4xl">
+                <p class="text-[14px] text-[#475569] leading-[20px] max-w-5xl">
                     Portal ini merupakan prototipe penelitian (karya akademik) untuk penyediaan informasi kantor cabang dan konsultasi awal, bukan situs maupun kanal klaim resmi. Untuk pengajuan klaim dan konfirmasi layanan operasional, silakan mengakses langsung saluran resmi PT Jasa Raharja (Persero).
                 </p>
             </div>
         </div>
 
-        <!-- Bagian 2: Kanal Resmi PT Jasa Raharja (Persero) — Sumber, Tanggal, Alamat, & Kontak dari Settings -->
+        <!-- Bagian 2: Kanal Resmi PT Jasa Raharja (Persero) — Alamat & Kontak dari Settings (Pengecualian b) -->
         <div class="space-y-2">
-            <h2 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">
-                Kanal resmi PT Jasa Raharja (Persero)
-            </h2>
-
-            @if ($sourceUrl || $formattedFetchedAt)
-                <p class="text-xs text-slate-600 leading-relaxed">
-                    @if ($sourceUrl)
-                        <span>Sumber data rujukan:</span>
-                        <a
-                            href="{{ $sourceUrl }}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="font-medium text-[#0B4F8A] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A] rounded-xs"
-                        >
-                            {{ $sourceHost }}
-                        </a>
-                    @endif
-                    @if ($sourceUrl && $formattedFetchedAt)
-                        <span aria-hidden="true"> · </span>
-                    @endif
-                    @if ($formattedFetchedAt)
-                        <span>Diambil {{ $formattedFetchedAt }} (WIB)</span>
-                    @endif
-                </p>
-            @endif
+            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h2 class="text-[14px] font-bold text-[#0F172A] leading-snug">
+                    Kanal resmi PT Jasa Raharja (Persero)
+                </h2>
+                @if ($sourceUrl || $formattedFetchedAt)
+                    <p class="text-[12px] text-[#64748B] leading-relaxed">
+                        @if ($sourceUrl)
+                            <span>Sumber data rujukan:</span>
+                            <a
+                                href="{{ $sourceUrl }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="font-medium text-[#0B4F8A] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A] rounded-xs"
+                            >
+                                {{ $sourceHost }}
+                            </a>
+                        @endif
+                        @if ($sourceUrl && $formattedFetchedAt)
+                            <span aria-hidden="true"> · </span>
+                        @endif
+                        @if ($formattedFetchedAt)
+                            <span>Diambil {{ $formattedFetchedAt }} (WIB)</span>
+                        @endif
+                    </p>
+                @endif
+            </div>
 
             @if ($headOfficeAddress || $websiteUrl || $callCenter || $smsWhatsapp)
-                <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-700">
+                <div class="flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center gap-y-2 sm:gap-x-8 text-[14px] leading-[20px]">
                     @if ($headOfficeAddress)
-                        <span>Kantor Pusat: {{ $headOfficeAddress }}</span>
+                        <span class="text-[#475569]">Kantor Pusat: {{ $headOfficeAddress }}</span>
+                    @endif
+
+                    @if ($callCenter)
+                        <span class="font-medium text-[#0B4F8A]">Contact Center: {{ $callCenter }}</span>
+                    @endif
+
+                    @if ($smsWhatsapp)
+                        <span class="font-medium text-[#0B4F8A]">SMS/WA: {{ $smsWhatsapp }}</span>
                     @endif
 
                     @if ($websiteUrl)
@@ -71,7 +80,7 @@
                             href="{{ $websiteUrl }}"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-flex items-center gap-1 font-semibold text-[#0B4F8A] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A] rounded-xs"
+                            class="inline-flex items-center gap-1 font-medium text-[#0B4F8A] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A] rounded-xs"
                         >
                             <span>Situs Resmi: {{ $websiteHost }}</span>
                             <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
@@ -79,33 +88,25 @@
                             </svg>
                         </a>
                     @endif
-
-                    @if ($callCenter)
-                        <span class="font-semibold text-[#0B4F8A]">Contact Center: {{ $callCenter }}</span>
-                    @endif
-
-                    @if ($smsWhatsapp)
-                        <span class="font-semibold text-[#0B4F8A]">SMS/WA: {{ $smsWhatsapp }}</span>
-                    @endif
                 </div>
             @endif
         </div>
 
-        <!-- Bagian 3: Tautan Informasi & Klausul Logo Kondisional -->
-        <div class="border-t border-slate-100 pt-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-            <nav aria-label="Navigasi Footer" class="flex flex-wrap items-center gap-x-5 gap-y-1">
+        <!-- Bagian 3: Tautan Informasi (Touch Targets >= 44px) & Klausul Logo Kondisional -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 pt-1">
+            <nav aria-label="Navigasi Footer" class="flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-1">
                 @foreach ($footerLinks as $link)
                     <a
                         href="{{ $link['url'] }}"
-                        class="inline-flex items-center min-h-11 text-xs sm:text-sm text-slate-700 hover:text-[#0B4F8A] hover:underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A] rounded-xs"
+                        class="inline-flex items-center min-h-11 px-1.5 sm:px-2 py-2 text-[13px] sm:text-[14px] font-medium text-[#475569] hover:text-[#0B4F8A] hover:underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A] rounded-xs"
                     >
                         {{ $link['label'] }}
                     </a>
                 @endforeach
             </nav>
 
-            @if ($showOfficialLogo)
-                <p class="text-xs font-medium text-slate-600 shrink-0">
+            @if ($showOfficialLogo && $logoUrl)
+                <p class="text-[12px] text-[#64748B] shrink-0">
                     {{ $officialLogoClause }}
                 </p>
             @endif
