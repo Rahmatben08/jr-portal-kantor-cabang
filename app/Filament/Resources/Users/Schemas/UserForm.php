@@ -66,7 +66,7 @@ class UserForm
                     ->preload()
                     ->visible(fn () => ! $isBranchAdmin)
                     ->required(fn ($get) => $get('role') !== UserRole::SuperAdmin->value)
-                    ->helperText('Wajib ditentukan untuk Administrator Cabang dan Petugas.'),
+                    ->helperText('Wajib ditentukan untuk Admin kantor dan Petugas Layanan.'),
 
                 Toggle::make('is_active')
                     ->label('Status Akun Aktif')
