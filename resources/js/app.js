@@ -5,6 +5,7 @@ function initPublicMobileMenu() {
         }
 
         const toggleButton = root.querySelector('[data-mobile-menu-toggle]');
+        const closeButton = root.querySelector('[data-mobile-menu-close]');
         const menuPanel = root.querySelector('[data-mobile-menu]');
 
         if (!toggleButton || !menuPanel) {
@@ -35,6 +36,12 @@ function initPublicMobileMenu() {
         toggleButton.addEventListener('click', () => {
             setMenuOpen(menuPanel.hidden);
         });
+
+        if (closeButton) {
+            closeButton.addEventListener('click', () => {
+                setMenuOpen(false, { restoreFocus: true });
+            });
+        }
 
         document.addEventListener('keydown', (event) => {
             if (event.key === 'Escape' && !menuPanel.hidden) {

@@ -2,9 +2,11 @@
 
 namespace App\View\Components;
 
+use App\Models\Setting;
 use App\Support\Branding;
 use Illuminate\View\Component;
 use Illuminate\View\View;
+use Throwable;
 
 class Header extends Component
 {
@@ -15,6 +17,10 @@ class Header extends Component
     public string $portalName;
 
     public string $subtitle;
+
+    public bool $isHomeActive;
+
+    public ?string $callCenter;
 
     /** @var list<array{label: string, url: string, active: bool}> */
     public array $navItems;
@@ -27,6 +33,14 @@ class Header extends Component
         $this->logoUrl = $branding['logo_url'];
         $this->portalName = $branding['portal_name'];
         $this->subtitle = $branding['subtitle'];
+        $this->isHomeActive = request()->routeIs('public.home');
+
+        try {
+            $channels = Setting::getFooterOfficialChannels();
+            $this->callCenter = $channels['official_call_center']['value'] ?? null;
+        } catch (Throwable) {
+            $this->callCenter = null;
+        }
 
         $this->navItems = [
             [
