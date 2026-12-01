@@ -5,50 +5,56 @@
 @source '../views/**/*.blade.php';
 
 @theme {
-    /* Tipografi (Keputusan Final 20 Nov 2026: Public Sans Tunggal) */
+    /* Tipografi (Figma 3:2 Fondasi — Public Sans Tunggal) */
     --font-heading: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
     --font-sans: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-    /* Warna Semantik Latar & Permukaan */
+    /* Warna Semantik Latar & Permukaan (Figma 3:2) */
     --color-canvas: #F8FAFC;
     --color-surface: #FFFFFF;
     --color-surface-muted: #F1F5F9;
 
-    /* Warna Semantik Teks */
+    /* Warna Semantik Teks (Figma 3:2) */
     --color-ink: #0F172A;
     --color-ink-secondary: #475569;
     --color-ink-muted: #64748B;
 
-    /* Warna Identitas / Aksi Utama */
+    /* Warna Identitas / Aksi Utama (Figma 3:2) */
     --color-brand-primary: #0B4F8A;
     --color-brand-primary-hover: #083B66;
     --color-brand-primary-soft: #E0F2FE;
+    --color-brand-surface: #EFF6FF;
     --color-brand-accent: #0284C7;
+    --color-brand-logo-blue: #016DB7;
+    --color-brand-logo-navy: #004D85;
 
-    /* Warna Garis Batas */
+    /* Warna Garis Batas (Figma 3:2) */
     --color-border-subtle: #E2E8F0;
+    --color-border-control: #CBD5E1;
     --color-border-default: #CBD5E1;
     --color-border-strong: #64748B;
 
-    /* Warna Status Semantik (Lulus Kontras WCAG 2.2 AA) */
+    /* Warna Status Semantik (Figma 3:2 — Lulus Kontras WCAG 2.2 AA) */
     --color-info-bg: #EFF6FF;
-    --color-info-border: #3B82F6;
+    --color-info-border: #0B4F8A;
     --color-info-ink: #1E3A8A;
 
     --color-warning-bg: #FFFBEB;
+    --color-warning-soft: #FEF3C7;
     --color-warning-border: #D97706;
-    --color-warning-ink: #78350F;
+    --color-warning-ink: #92400E;
 
     --color-danger-bg: #FEF2F2;
     --color-danger-border: #DC2626;
     --color-danger-ink: #991B1B;
 
     --color-success-bg: #F0FDF4;
+    --color-success-soft: #DCFCE7;
     --color-success-border: #16A34A;
-    --color-success-ink: #14532D;
+    --color-success-ink: #166534;
 
-    /* Radius & Bayangan */
+    /* Radius & Bayangan (Figma 3:2) */
     --radius-control: 0.5rem;
     --radius-card: 0.75rem;
     --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.05);
