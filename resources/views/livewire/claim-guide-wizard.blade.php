@@ -92,97 +92,221 @@
             </div>
         @endif
 
-    <!-- ========================================== -->
-    <!-- LANGKAH 2: PILIH JENIS KEJADIAN / PERLINDUNGAN -->
-    <!-- ========================================== -->
-    @if ($step === 2)
-        <div class="space-y-6">
-            <div class="text-center space-y-1">
-                <h2 class="text-lg font-bold text-slate-900">Pilih Jenis Kejadian Kecelakaan</h2>
-                <p class="text-xs sm:text-sm text-slate-500">Tentukan moda atau konteks kejadian untuk menghitung jenis perlindungan undang-undang yang berlaku:</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <!-- Opsi 1: Lalu Lintas Jalan -->
-                <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4 flex flex-col justify-between hover:border-sky-300 transition-all">
-                    <div class="space-y-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-sky-800 bg-sky-50 px-2.5 py-1 rounded">
-                            UU No. 34 / 1964
-                        </span>
-                        <h3 class="text-base font-bold text-slate-900">Lalu Lintas Jalan</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Kecelakaan di jalan raya yang melibatkan dua kendaraan atau lebih, atau pejalan kaki yang tertabrak kendaraan bermotor (bukan kecelakaan tunggal pribadi).
-                        </p>
-                    </div>
-                    <x-button variant="primary" wire:click="selectCoverage('road_traffic')" class="w-full">
-                        Pilih Lalu Lintas Jalan
-                    </x-button>
+        <!-- ========================================== -->
+        <!-- LANGKAH 2: PILIH JENIS KECELAKAAN (Figma 65:85 & 151:139) -->
+        <!-- ========================================== -->
+        @if ($step === 2)
+            <div class="flex flex-col gap-4 lg:gap-5">
+                <div class="flex flex-col gap-2">
+                    <h1 class="font-bold text-[22px] leading-[29px] text-[#1E293B] lg:text-[28px] lg:leading-[36px] lg:text-[#0B4F8A]">
+                        <span class="lg:hidden">Ceritakan kejadiannya</span>
+                        <span class="hidden lg:inline">Panduan dokumen santunan</span>
+                    </h1>
+                    <p class="hidden lg:block text-[16px] leading-[24px] text-[#475569]">
+                        Panduan ini membantu mengetahui dokumen yang umumnya disiapkan dan batas waktu pengajuan dalam 3 langkah.
+                    </p>
                 </div>
 
-                <!-- Opsi 2: Angkutan Umum Resmi -->
-                <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4 flex flex-col justify-between hover:border-sky-300 transition-all">
-                    <div class="space-y-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded">
-                            UU No. 33 / 1964
-                        </span>
-                        <h3 class="text-base font-bold text-slate-900">Penumpang Angkutan Umum</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Penumpang yang sah dan memiliki tiket pada angkutan umum resmi di darat, laut, sungai/danau, atau udara.
-                        </p>
-                        <!-- Pilihan Moda -->
-                        <div class="pt-2 space-y-1.5">
-                            <label class="text-xs font-semibold text-slate-700">Pilih Moda Transportasi:</label>
-                            <div class="grid grid-cols-3 gap-1.5 text-xs">
-                                <button
-                                    type="button"
-                                    wire:click="selectCoverage('public_transport', 'land')"
-                                    class="p-2 border rounded text-center font-medium transition-colors hover:bg-slate-50 cursor-pointer {{ $transportMode === 'land' ? 'border-[#0B4F8A] text-[#0B4F8A] font-bold bg-sky-50' : 'border-slate-300 text-slate-700' }}"
-                                >
-                                    Darat / KA
-                                </button>
-                                <button
-                                    type="button"
-                                    wire:click="selectCoverage('public_transport', 'sea')"
-                                    class="p-2 border rounded text-center font-medium transition-colors hover:bg-slate-50 cursor-pointer {{ $transportMode === 'sea' ? 'border-[#0B4F8A] text-[#0B4F8A] font-bold bg-sky-50' : 'border-slate-300 text-slate-700' }}"
-                                >
-                                    Laut / Feri
-                                </button>
-                                <button
-                                    type="button"
-                                    wire:click="selectCoverage('public_transport', 'air')"
-                                    class="p-2 border rounded text-center font-medium transition-colors hover:bg-slate-50 cursor-pointer {{ $transportMode === 'air' ? 'border-[#0B4F8A] text-[#0B4F8A] font-bold bg-sky-50' : 'border-slate-300 text-slate-700' }}"
-                                >
-                                    Udara
-                                </button>
-                            </div>
+                <!-- Kartu Mobile 151:139 -->
+                <div class="lg:hidden bg-white border border-[#E2E8F0] rounded-[12px] p-4 flex flex-col gap-3">
+                    <h2 class="font-bold text-[14px] leading-[21px] text-[#1E293B]">
+                        Kecelakaan seperti apa yang terjadi?
+                    </h2>
+
+                    <div role="radiogroup" aria-label="Pilih jenis kecelakaan" class="flex flex-col gap-3">
+                        <button
+                            type="button"
+                            role="radio"
+                            aria-checked="{{ $coverageType === 'road_traffic' ? 'true' : 'false' }}"
+                            wire:click="chooseCoverage('road_traffic')"
+                            class="w-full min-h-12 px-3.5 py-2.5 rounded-[8px] flex items-center text-left text-[14px] leading-[20px] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A] {{ $coverageType === 'road_traffic' ? 'bg-[#EFF6FF] border border-[#0B4F8A] border-l-[3px] font-bold text-[#0B4F8A]' : 'bg-white border border-[#CBD5E1] font-normal text-[#1E293B]' }}"
+                        >
+                            Tabrakan 2 kendaraan atau lebih
+                        </button>
+
+                        <div class="flex flex-col gap-2">
+                            <button
+                                type="button"
+                                role="radio"
+                                aria-checked="{{ $coverageType === 'public_transport' ? 'true' : 'false' }}"
+                                wire:click="chooseCoverage('public_transport', '{{ $transportMode }}')"
+                                class="w-full min-h-12 px-3.5 py-2.5 rounded-[8px] flex items-center text-left text-[14px] leading-[20px] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A] {{ $coverageType === 'public_transport' ? 'bg-[#EFF6FF] border border-[#0B4F8A] border-l-[3px] font-bold text-[#0B4F8A]' : 'bg-white border border-[#CBD5E1] font-normal text-[#1E293B]' }}"
+                            >
+                                Kecelakaan angkutan umum
+                            </button>
+
+                            @if ($coverageType === 'public_transport')
+                                <div class="grid grid-cols-3 gap-2 pl-2">
+                                    @foreach (['land' => 'Darat / KA', 'sea' => 'Laut / Feri', 'air' => 'Udara'] as $modeKey => $modeLabel)
+                                        <button
+                                            type="button"
+                                            wire:click="chooseCoverage('public_transport', '{{ $modeKey }}')"
+                                            class="min-h-11 px-2 py-2 rounded-[8px] text-[13px] font-semibold text-center border transition-colors cursor-pointer {{ $transportMode === $modeKey ? 'bg-[#0B4F8A] border-[#0B4F8A] text-white' : 'bg-white border-[#CBD5E1] text-[#1E293B]' }}"
+                                        >
+                                            {{ $modeLabel }}
+                                        </button>
+                                    @endforeach
+                                </div>
+                            @endif
                         </div>
+
+                        <button
+                            type="button"
+                            role="radio"
+                            aria-checked="{{ $coverageType === 'unknown' ? 'true' : 'false' }}"
+                            wire:click="chooseCoverage('unknown')"
+                            class="w-full min-h-12 px-3.5 py-2.5 rounded-[8px] flex items-center text-left text-[14px] leading-[20px] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A] {{ $coverageType === 'unknown' ? 'bg-[#EFF6FF] border border-[#0B4F8A] border-l-[3px] font-bold text-[#0B4F8A]' : 'bg-white border border-[#CBD5E1] font-normal text-[#1E293B]' }}"
+                        >
+                            Saya belum yakin
+                        </button>
                     </div>
+
+                    <button
+                        type="button"
+                        wire:click="proceedToStep3"
+                        class="w-full h-12 px-3 rounded-[8px] bg-[#0B4F8A] hover:bg-[#083B66] text-[14px] font-bold leading-[20px] text-white flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                    >
+                        Lihat berkas yang dibutuhkan →
+                    </button>
+
+                    <button
+                        type="button"
+                        wire:click="goToStep(1)"
+                        class="w-full min-h-11 px-3 py-2 rounded-[8px] text-[13px] font-medium text-[#475569] hover:text-[#0B4F8A] transition-colors cursor-pointer"
+                    >
+                        ← Kembali ke langkah 1
+                    </button>
                 </div>
 
-                <!-- Opsi 3: Belum Yakin / Ragu -->
-                <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4 flex flex-col justify-between hover:border-sky-300 transition-all">
-                    <div class="space-y-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-50 px-2.5 py-1 rounded">
-                            Komparasi Rezim
-                        </span>
-                        <h3 class="text-base font-bold text-slate-900">Belum Yakin</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Jika Anda masih ragu atau belum mengetahui jenis pertanggungan, pilih opsi ini untuk melihat perbandingan kedua aturan berdampingan.
+                <!-- Kartu Desktop 65:85 -->
+                <div class="hidden lg:flex bg-white border border-[#E2E8F0] rounded-[12px] px-7 py-6 flex-col gap-3">
+                    <div class="flex flex-col gap-1">
+                        <h2 class="font-bold text-[20px] leading-[28px] text-[#0F172A]">
+                            Kecelakaan seperti apa yang terjadi?
+                        </h2>
+                        <p class="text-[16px] leading-[24px] text-[#475569]">
+                            Pilih yang paling sesuai. Jika belum yakin, Anda tetap bisa melanjutkan.
                         </p>
                     </div>
-                    <x-button variant="outline" wire:click="selectCoverage('unknown')" class="w-full">
-                        Lihat Perbandingan Keduanya
-                    </x-button>
+
+                    <div role="radiogroup" aria-label="Pilih jenis kecelakaan" class="flex flex-col gap-3">
+                        <!-- Opsi 1: Lalu lintas jalan -->
+                        <button
+                            type="button"
+                            role="radio"
+                            aria-checked="{{ $coverageType === 'road_traffic' ? 'true' : 'false' }}"
+                            wire:click="chooseCoverage('road_traffic')"
+                            class="w-full min-h-[72px] px-5 py-3 rounded-[8px] flex items-center gap-4 text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A] {{ $coverageType === 'road_traffic' ? 'bg-[#EFF6FF] border-2 border-[#016DB7]' : 'bg-white border border-[#E2E8F0] hover:border-[#94A3B8]' }}"
+                        >
+                            <span
+                                aria-hidden="true"
+                                class="w-5 h-5 rounded-full bg-white flex items-center justify-center shrink-0 {{ $coverageType === 'road_traffic' ? 'border-[1.5px] border-[#016DB7]' : 'border-[1.5px] border-[#64748B]' }}"
+                            >
+                                @if ($coverageType === 'road_traffic')
+                                    <span class="w-2.5 h-2.5 rounded-full bg-[#016DB7]"></span>
+                                @endif
+                            </span>
+                            <span class="flex flex-col gap-1 flex-1 min-w-0">
+                                <span class="font-bold text-[16px] leading-[22px] text-[#0F172A]">
+                                    Kecelakaan lalu lintas jalan
+                                </span>
+                                <span class="text-[15px] leading-[22px] text-[#475569]">
+                                    Tabrakan antara dua kendaraan bermotor, atau pejalan kaki tertabrak kendaraan di jalan raya (UU No. 34/1964).
+                                </span>
+                            </span>
+                        </button>
+
+                        <!-- Opsi 2: Angkutan umum -->
+                        <div class="flex flex-col gap-2">
+                            <button
+                                type="button"
+                                role="radio"
+                                aria-checked="{{ $coverageType === 'public_transport' ? 'true' : 'false' }}"
+                                wire:click="chooseCoverage('public_transport', '{{ $transportMode }}')"
+                                class="w-full min-h-[72px] px-5 py-3 rounded-[8px] flex items-center gap-4 text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A] {{ $coverageType === 'public_transport' ? 'bg-[#EFF6FF] border-2 border-[#016DB7]' : 'bg-white border border-[#E2E8F0] hover:border-[#94A3B8]' }}"
+                            >
+                                <span
+                                    aria-hidden="true"
+                                    class="w-5 h-5 rounded-full bg-white flex items-center justify-center shrink-0 {{ $coverageType === 'public_transport' ? 'border-[1.5px] border-[#016DB7]' : 'border-[1.5px] border-[#64748B]' }}"
+                                >
+                                    @if ($coverageType === 'public_transport')
+                                        <span class="w-2.5 h-2.5 rounded-full bg-[#016DB7]"></span>
+                                    @endif
+                                </span>
+                                <span class="flex flex-col gap-1 flex-1 min-w-0">
+                                    <span class="font-bold text-[16px] leading-[22px] text-[#0F172A]">
+                                        Kecelakaan angkutan umum
+                                    </span>
+                                    <span class="text-[15px] leading-[22px] text-[#475569]">
+                                        Penumpang sah angkutan umum resmi di darat, laut, sungai, danau, atau udara (UU No. 33/1964).
+                                    </span>
+                                </span>
+                            </button>
+
+                            @if ($coverageType === 'public_transport')
+                                <div class="flex items-center gap-3 pl-9 pt-1">
+                                    <span class="text-[13px] font-semibold text-[#475569]">Moda angkutan:</span>
+                                    <div class="flex items-center gap-2">
+                                        @foreach (['land' => 'Darat / KA', 'sea' => 'Laut / Feri', 'air' => 'Udara'] as $modeKey => $modeLabel)
+                                            <button
+                                                type="button"
+                                                wire:click="chooseCoverage('public_transport', '{{ $modeKey }}')"
+                                                class="min-h-10 px-3.5 py-1.5 rounded-[8px] text-[13px] font-semibold border transition-colors cursor-pointer {{ $transportMode === $modeKey ? 'bg-[#0B4F8A] border-[#0B4F8A] text-white' : 'bg-white border-[#CBD5E1] text-[#0F172A] hover:border-[#0B4F8A]' }}"
+                                            >
+                                                {{ $modeLabel }}
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
+
+                        <!-- Opsi 3: Saya belum yakin -->
+                        <button
+                            type="button"
+                            role="radio"
+                            aria-checked="{{ $coverageType === 'unknown' ? 'true' : 'false' }}"
+                            wire:click="chooseCoverage('unknown')"
+                            class="w-full min-h-[72px] px-5 py-3 rounded-[8px] flex items-center gap-4 text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A] {{ $coverageType === 'unknown' ? 'bg-[#EFF6FF] border-2 border-[#016DB7]' : 'bg-white border border-[#E2E8F0] hover:border-[#94A3B8]' }}"
+                        >
+                            <span
+                                aria-hidden="true"
+                                class="w-5 h-5 rounded-full bg-white flex items-center justify-center shrink-0 {{ $coverageType === 'unknown' ? 'border-[1.5px] border-[#016DB7]' : 'border-[1.5px] border-[#64748B]' }}"
+                            >
+                                @if ($coverageType === 'unknown')
+                                    <span class="w-2.5 h-2.5 rounded-full bg-[#016DB7]"></span>
+                                @endif
+                            </span>
+                            <span class="flex flex-col gap-1 flex-1 min-w-0">
+                                <span class="font-bold text-[16px] leading-[22px] text-[#0F172A]">
+                                    Saya belum yakin
+                                </span>
+                                <span class="text-[15px] leading-[22px] text-[#475569]">
+                                    Lihat perbandingan kedua jenis perlindungan untuk membantu Anda memahami pilihan yang sesuai.
+                                </span>
+                            </span>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2">
+                        <button
+                            type="button"
+                            wire:click="goToStep(1)"
+                            class="inline-flex items-center justify-center min-h-11 px-5 py-3 rounded-[8px] bg-white border border-[#64748B] hover:bg-[#F8FAFC] text-[15px] font-medium leading-[22px] text-[#475569] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                        >
+                            ← Kembali
+                        </button>
+                        <button
+                            type="button"
+                            wire:click="proceedToStep3"
+                            class="inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-[8px] bg-[#0B4F8A] hover:bg-[#083B66] text-[15px] font-bold leading-[22px] text-white transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                        >
+                            Lihat dokumen yang diperlukan →
+                        </button>
+                    </div>
                 </div>
             </div>
-
-            <div class="flex items-center justify-between pt-4">
-                <x-button variant="ghost" wire:click="goToStep(1)">
-                    ← Kembali ke Langkah 1
-                </x-button>
-            </div>
-        </div>
-    @endif
+        @endif
 
     <!-- ========================================== -->
     <!-- LANGKAH 3: HASIL RINCIAN HAK & DOKUMEN -->
