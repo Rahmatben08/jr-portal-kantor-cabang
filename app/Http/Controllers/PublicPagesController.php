@@ -8,6 +8,7 @@ use App\Models\Faq;
 use App\Models\Office;
 use App\Models\Post;
 use App\Models\Regulation;
+use App\Models\Setting;
 use App\Services\GuideResolver;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -199,7 +200,13 @@ class PublicPagesController extends Controller
      */
     public function officialChannels(): View
     {
-        return view('pages.official-channels');
+        $channels = Setting::getFooterOfficialChannels();
+
+        return view('pages.official-channels', [
+            'officialCallCenter' => $channels['official_call_center']['value'],
+            'officialSmsWhatsapp' => $channels['official_sms_whatsapp']['value'],
+            'officialWebsiteUrl' => $channels['official_website_url']['value'],
+        ]);
     }
 
     /**

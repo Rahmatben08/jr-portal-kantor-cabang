@@ -1,85 +1,189 @@
-<x-app-layout title="Direktori Kanal Resmi">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        <x-breadcrumb :items="[['label' => 'Kanal Resmi']]" />
+@php
+    $websiteDisplay = null;
+    if (filled($officialWebsiteUrl)) {
+        $parsedHost = parse_url($officialWebsiteUrl, PHP_URL_HOST);
+        $websiteDisplay = is_string($parsedHost) && $parsedHost !== ''
+            ? $parsedHost
+            : preg_replace('#^https?://#i', '', rtrim($officialWebsiteUrl, '/'));
+    }
 
-        <div class="space-y-2">
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Direktori Kanal Komunikasi Resmi PT Jasa Raharja
+    $hasAnyChannelCard = filled($officialCallCenter) || filled($officialSmsWhatsapp) || filled($officialWebsiteUrl);
+@endphp
+
+<x-app-layout title="Kanal Resmi PT Jasa Raharja (Persero)">
+    <div class="bg-white lg:bg-[#F8FAFC]">
+        <div class="max-w-[1280px] mx-auto px-5 lg:px-12 pt-5 pb-6 lg:py-10 flex flex-col gap-3 lg:gap-5">
+            {{-- Tajuk & Pengantar (Figma 73:2 Desktop & 154:225 Mobile) --}}
+            <h1 class="font-bold text-[21px] leading-[28px] text-[#083B66] lg:text-[30px] lg:leading-[40px] lg:text-[#0B4F8A]">
+                <span class="lg:hidden">Kanal resmi Jasa Raharja</span>
+                <span class="hidden lg:inline">Kanal resmi PT Jasa Raharja (Persero)</span>
             </h1>
-            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-                Berikut adalah saluran komunikasi resmi operasional PT Jasa Raharja (Persero). Seluruh layanan dan pengurusan santunan Jasa Raharja bebas biaya (tidak dipungut biaya apapun).
+
+            <p class="lg:hidden text-[14px] leading-[20px] text-[#475569]">
+                Gunakan kanal resmi PT Jasa Raharja (Persero) di bawah ini untuk informasi, pengaduan, atau layanan resmi.
             </p>
-        </div>
+            <p class="hidden lg:block text-[16px] leading-[24px] text-[#475569]">
+                Temukan kanal resmi PT Jasa Raharja untuk informasi, pengaduan, dan layanan santunan.
+            </p>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Call Center 24 Jam -->
-            <x-card title="Pusat Panggilan (Call Center)">
-                <div class="space-y-3 text-sm">
-                    <p class="text-xs text-slate-500">Layanan suara resmi PT Jasa Raharja 24 jam sehari, 7 hari seminggu:</p>
-                    <div class="text-2xl font-extrabold text-[#0B4F8A] font-mono">
-                        1500020
+            {{-- Peringatan Penipuan & Calo (Figma 73:29 Desktop & 441:3029 Mobile) --}}
+            <section
+                role="note"
+                class="bg-white border border-[#D97706] border-l-4 rounded-[8px] px-5 py-3.5 lg:bg-[#FFFBEB] lg:border-[#FEF3C7] lg:border-l lg:rounded-[10px] lg:px-5 lg:py-4 flex flex-col gap-1.5 lg:gap-1"
+            >
+                <h2 class="font-bold text-[15px] leading-[20px] text-[#0F172A] lg:text-[16px] lg:leading-[24px] lg:text-[#92400E]">
+                    <span class="lg:hidden">Hati-hati penipuan santunan</span>
+                    <span class="hidden lg:inline">Pengajuan santunan gratis. Hindari penipuan dan calo.</span>
+                </h2>
+                <p class="lg:hidden text-[14px] leading-[20px] text-[#475569]">
+                    Pengurusan santunan 100% gratis, tanpa perantara. Jangan transfer uang ke rekening pribadi.
+                </p>
+                <p class="hidden lg:block text-[16px] leading-[24px] text-[#66513A]">
+                    Anda tidak perlu membayar perantara. Jangan pernah mengirim uang ke rekening perorangan.
+                </p>
+            </section>
+
+            {{-- Kartu Kanal Resmi — HANYA ditampilkan bila tersedia di tabel settings (Pengecualian b) --}}
+            @if ($hasAnyChannelCard)
+                <div class="flex flex-col lg:flex-row gap-3 lg:gap-5 items-stretch">
+                    @if (filled($officialCallCenter))
+                        <article class="flex-1 bg-white border border-[#E2E8F0] rounded-[12px] p-4 lg:p-6 flex flex-col gap-1.5 lg:gap-3">
+                            {{-- Mobile 154:211 --}}
+                            <h2 class="lg:hidden font-bold text-[14px] leading-[20px] text-[#083B66]">
+                                Layanan telepon 24 jam &bull; Bebas pulsa
+                            </h2>
+                            <a
+                                href="tel:{{ preg_replace('/[^0-9+]/', '', $officialCallCenter) }}"
+                                class="lg:hidden font-bold text-[22px] leading-[28px] text-[#016DB7] hover:underline"
+                            >
+                                {{ $officialCallCenter }}
+                            </a>
+                            <p class="lg:hidden text-[14px] leading-[20px] text-[#475569]">
+                                Butuh bantuan darurat atau informasi layanan resmi? Gunakan kanal resmi di bawah ini.
+                            </p>
+
+                            {{-- Desktop 73:34 --}}
+                            <span class="hidden lg:inline-flex self-start bg-[#F1F5F9] px-2 py-1 rounded-[4px] font-bold text-[11px] leading-[16px] tracking-[0.5px] text-[#0B4F8A]">
+                                BEBAS PULSA
+                            </span>
+                            <h2 class="hidden lg:block font-bold text-[20px] leading-[28px] text-[#0F172A]">
+                                Contact Center 24 Jam
+                            </h2>
+                            <p class="hidden lg:block text-[16px] leading-[24px] text-[#475569] flex-1">
+                                Gunakan kanal resmi di bawah ini untuk bantuan darurat kecelakaan dan pengecekan informasi.
+                            </p>
+                            <a
+                                href="tel:{{ preg_replace('/[^0-9+]/', '', $officialCallCenter) }}"
+                                class="hidden lg:inline-block font-bold text-[20px] leading-[28px] text-[#0B4F8A] hover:underline"
+                            >
+                                {{ $officialCallCenter }}
+                            </a>
+                        </article>
+                    @endif
+
+                    @if (filled($officialSmsWhatsapp))
+                        <article class="flex-1 bg-white border border-[#E2E8F0] rounded-[12px] p-4 lg:p-6 flex flex-col gap-1.5 lg:gap-3">
+                            {{-- Mobile 154:215 --}}
+                            <h2 class="lg:hidden font-bold text-[14px] leading-[20px] text-[#083B66]">
+                                SMS &amp; WhatsApp resmi
+                            </h2>
+                            <p class="lg:hidden font-bold text-[22px] leading-[28px] text-[#166534]">
+                                {{ $officialSmsWhatsapp }}
+                            </p>
+                            <p class="lg:hidden text-[14px] leading-[20px] text-[#475569]">
+                                Kirim pesan untuk konsultasi dan mendapatkan informasi yang Anda butuhkan.
+                            </p>
+
+                            {{-- Desktop 73:40 --}}
+                            <span class="hidden lg:inline-flex self-start bg-[#F1F5F9] px-2 py-1 rounded-[4px] font-bold text-[11px] leading-[16px] tracking-[0.5px] text-[#0B4F8A]">
+                                WHATSAPP RESMI
+                            </span>
+                            <h2 class="hidden lg:block font-bold text-[20px] leading-[28px] text-[#0F172A]">
+                                Layanan SMS / WhatsApp
+                            </h2>
+                            <p class="hidden lg:block text-[16px] leading-[24px] text-[#475569] flex-1">
+                                Gunakan kanal pesan resmi untuk bertanya mengenai layanan PT Jasa Raharja (Persero).
+                            </p>
+                            <p class="hidden lg:block font-bold text-[20px] leading-[28px] text-[#0B4F8A]">
+                                {{ $officialSmsWhatsapp }}
+                            </p>
+                        </article>
+                    @endif
+
+                    @if (filled($officialWebsiteUrl))
+                        <article class="flex-1 bg-white border border-[#E2E8F0] rounded-[12px] p-4 lg:p-6 flex flex-col gap-1.5 lg:gap-3">
+                            {{-- Mobile 154:222 --}}
+                            <h2 class="lg:hidden font-bold text-[14px] leading-[20px] text-[#083B66]">
+                                Situs resmi Jasa Raharja
+                            </h2>
+                            <a
+                                href="{{ $officialWebsiteUrl }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="lg:hidden font-bold text-[14px] leading-[20px] text-[#016DB7] hover:underline break-all"
+                            >
+                                {{ $websiteDisplay }}
+                            </a>
+
+                            {{-- Desktop 73:46 --}}
+                            <span class="hidden lg:inline-flex self-start bg-[#F1F5F9] px-2 py-1 rounded-[4px] font-bold text-[11px] leading-[16px] tracking-[0.5px] text-[#0B4F8A]">
+                                PORTAL UTAMA
+                            </span>
+                            <h2 class="hidden lg:block font-bold text-[20px] leading-[28px] text-[#0F172A]">
+                                Situs Web Resmi
+                            </h2>
+                            <p class="hidden lg:block text-[16px] leading-[24px] text-[#475569] flex-1">
+                                Temukan informasi lengkap PT Jasa Raharja (Persero) melalui situs resmi perusahaan.
+                            </p>
+                            <a
+                                href="{{ $officialWebsiteUrl }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="hidden lg:inline-block font-bold text-[20px] leading-[28px] text-[#0B4F8A] hover:underline break-all"
+                            >
+                                {{ $websiteDisplay }}
+                            </a>
+                        </article>
+                    @endif
+                </div>
+            @endif
+
+            {{-- Kartu Mobile Aplikasi JRku (Figma 154:219) --}}
+            <article class="lg:hidden bg-white border border-[#E2E8F0] rounded-[12px] p-4 flex flex-col gap-1.5">
+                <h2 class="font-bold text-[14px] leading-[20px] text-[#083B66]">
+                    Aplikasi JRku
+                </h2>
+                <p class="text-[14px] leading-[20px] text-[#475569]">
+                    Unduh di Google Play atau App Store.
+                </p>
+            </article>
+
+            {{-- Kartu Desktop Layanan Digital (Figma 73:52) --}}
+            <section class="hidden lg:flex bg-white border border-[#E2E8F0] rounded-[12px] p-6 flex-col gap-4">
+                <h2 class="font-bold text-[20px] leading-[28px] text-[#0F172A]">
+                    Layanan digital untuk kebutuhan Anda
+                </h2>
+                <div class="grid grid-cols-3 gap-8 text-[16px] leading-[24px]">
+                    <div class="flex flex-col gap-2">
+                        <h3 class="font-bold text-[#0B4F8A]">JRku / JR Connect</h3>
+                        <p class="text-[#475569]">
+                            Ajukan santunan dan bayar SWDKLLJ secara online melalui aplikasi.
+                        </p>
                     </div>
-                    <p class="text-xs text-slate-600">Dapat dihubungi dari telepon rumah maupun telepon seluler di seluruh wilayah Indonesia.</p>
-                </div>
-            </x-card>
-
-            <!-- SMS & WhatsApp Center -->
-            <x-card title="Pesan Singkat & WhatsApp Resmi">
-                <div class="space-y-3 text-sm">
-                    <p class="text-xs text-slate-500">Saluran informasi pesan teks resmi:</p>
-                    <div class="text-xl font-bold text-slate-900 font-mono">
-                        0812-10-500-020
+                    <div class="flex flex-col gap-2">
+                        <h3 class="font-bold text-[#0B4F8A]">JR Care</h3>
+                        <p class="text-[#475569]">
+                            Membantu rumah sakit mempercepat jaminan penanganan korban luka-luka.
+                        </p>
                     </div>
-                    <p class="text-xs text-slate-600">Layanan bantuan interaktif untuk pemantauan informasi santunan.</p>
+                    <div class="flex flex-col gap-2">
+                        <h3 class="font-bold text-[#0B4F8A]">Integrasi IRSMS Polri</h3>
+                        <p class="text-[#475569]">
+                            Menghubungkan laporan kepolisian untuk verifikasi keabsahan kecelakaan lalu lintas.
+                        </p>
+                    </div>
                 </div>
-            </x-card>
-
-            <!-- Situs Web Resmi -->
-            <x-card title="Situs Web Resmi Korporat">
-                <div class="space-y-3 text-sm">
-                    <p class="text-xs text-slate-500">Portal utama PT Jasa Raharja (Persero):</p>
-                    <a
-                        href="https://www.jasaraharja.co.id"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="text-base font-bold text-[#0B4F8A] hover:underline inline-flex items-center gap-1.5"
-                    >
-                        <span>www.jasaraharja.co.id</span>
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
-                        </svg>
-                    </a>
-                    <p class="text-xs text-slate-600">Memuat pengumuman perusahaan, laporan kinerja, dan publikasi resmi.</p>
-                </div>
-            </x-card>
-
-            <!-- Media Sosial Resmi -->
-            <x-card title="Media Sosial Terverifikasi">
-                <ul class="space-y-2 text-sm">
-                    <li class="flex items-center justify-between">
-                        <span class="text-slate-600">Instagram:</span>
-                        <a href="https://instagram.com/pt_jasaraharja" target="_blank" rel="noopener noreferrer" class="font-bold text-[#0B4F8A] hover:underline">
-                            @pt_jasaraharja
-                        </a>
-                    </li>
-                    <li class="flex items-center justify-between">
-                        <span class="text-slate-600">Twitter / X:</span>
-                        <a href="https://twitter.com/pt_jasaraharja" target="_blank" rel="noopener noreferrer" class="font-bold text-[#0B4F8A] hover:underline">
-                            @pt_jasaraharja
-                        </a>
-                    </li>
-                    <li class="flex items-center justify-between">
-                        <span class="text-slate-600">Facebook:</span>
-                        <a href="https://facebook.com/ptjasaraharjapersero" target="_blank" rel="noopener noreferrer" class="font-bold text-[#0B4F8A] hover:underline">
-                            PT Jasa Raharja
-                        </a>
-                    </li>
-                </ul>
-            </x-card>
+            </section>
         </div>
-
-        <x-alert type="warning" title="Waspada Penipuan & Praktik Calo">
-            Pengurusan klaim santunan PT Jasa Raharja <strong>TIDAK DIPUNGUT BIAYA APAPUN (GRATIS)</strong>. Hindari pihak-pihak yang menjanjikan pencairan dana dengan meminta imbalan atau uang muka. Hubungi kantor cabang terdekat atau Call Center 1500020 jika menemui indikasi kecurangan.
-        </x-alert>
     </div>
 </x-app-layout>
