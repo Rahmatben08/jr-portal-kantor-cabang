@@ -254,7 +254,7 @@ class ConsultationTracker extends Component
             'consultation' => $consultation,
             'messages' => $messages,
             'statusHistories' => $statusHistories,
-            'officialCallCenter' => Setting::getValue('official_call_center'),
+            'officialCallCenter' => Setting::getFooterOfficialChannels()['official_call_center']['value'],
         ]);
     }
 }
