@@ -248,11 +248,6 @@
                                     <p class="text-xs text-slate-500">
                                         {{ $hist->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y, H:i') }} WIB
                                     </p>
-                                    @if ($hist->note)
-                                        <p class="text-xs text-slate-600 bg-slate-50 rounded p-1.5 mt-1">
-                                            {{ $hist->note }}
-                                        </p>
-                                    @endif
                                 </li>
                             @endforeach
                         </ol>

@@ -283,25 +283,33 @@ test('ConsultationTracker mengurutkan pesan publik (id ASC) dan riwayat status (
     expect($hist1->id)->toBeLessThan($hist2->id);
 
     DB::enableQueryLog();
-    $html = Livewire::test(ConsultationTracker::class)
+    $component = Livewire::test(ConsultationTracker::class)
         ->set('ticket_code', 'KS-20261123-TRK1')
         ->set('pin', '654321')
-        ->call('verify')
-        ->html();
+        ->call('verify');
+
+    $html = $component->html();
+    $statusHistories = $component->viewData('statusHistories');
+    $statusLabels = $statusHistories
+        ->map(fn (ConsultationStatusHistory $history): string => ConsultationStatus::from($history->to_status)->label())
+        ->values()
+        ->all();
 
     $queries = collect(DB::getQueryLog())->pluck('query')->map(fn (string $q) => strtolower($q));
 
     $posMsg1 = strpos($html, 'PESAN_PUBLIK_PERTAMA_DETIK_SAMA');
     $posMsg2 = strpos($html, 'PESAN_PUBLIK_KEDUA_DETIK_SAMA');
-    $posHist1 = strpos($html, 'RIWAYAT_PERTAMA_DETIK_SAMA');
-    $posHist2 = strpos($html, 'RIWAYAT_KEDUA_DETIK_SAMA');
 
     expect($posMsg1)->not->toBeFalse()
         ->and($posMsg2)->not->toBeFalse()
         ->and($posMsg1)->toBeLessThan($posMsg2)
-        ->and($posHist2)->not->toBeFalse()
-        ->and($posHist1)->not->toBeFalse()
-        ->and($posHist2)->toBeLessThan($posHist1)
+        ->and($html)->not->toContain('RIWAYAT_PERTAMA_DETIK_SAMA')
+        ->and($html)->not->toContain('RIWAYAT_KEDUA_DETIK_SAMA')
+        ->and($statusHistories->pluck('id')->all())->toBe([$hist2->id, $hist1->id])
+        ->and($statusLabels)->toBe([
+            ConsultationStatus::WaitingRequester->label(),
+            ConsultationStatus::New->label(),
+        ])
         ->and($queries->contains(fn (string $sql) => str_contains($sql, 'order by "consultation_messages"."created_at" asc, "consultation_messages"."id" asc')))->toBeTrue()
         ->and($queries->contains(fn (string $sql) => str_contains($sql, 'order by "consultation_status_histories"."created_at" desc, "consultation_status_histories"."id" desc')))->toBeTrue();
 });

@@ -1,7 +1,11 @@
 <?php
 
 use App\Actions\Consultation\AddInternalNoteAction;
+use App\Actions\Consultation\AssignConsultationAction;
+use App\Actions\Consultation\CloseConsultationAction;
 use App\Actions\Consultation\CreateConsultationAction;
+use App\Actions\Consultation\EscalateConsultationAction;
+use App\Actions\Consultation\MarkAsSpamAction;
 use App\Actions\Consultation\ReplyConsultationAction;
 use App\Enums\ConsultationStatus;
 use App\Enums\ConsultationTopic;
@@ -193,4 +197,89 @@ test('tombol keluar sesi menghapus otorisasi pelacakan dari sesi pengguna', func
         ->assertSet('consultation_id', null)
         ->assertSee('Lacak Status')
         ->assertSee('Balasan Konsultasi');
+});
+
+test('riwayat status TIDAK PERNAH membocorkan note, nama petugas, atau alasan eskalasi, spam, maupun tutup ke HTML penanya', function () {
+    $targetOffice = Office::query()->create([
+        'name' => 'Kantor Perwakilan Lahat',
+        'slug' => 'kantor-perwakilan-lahat',
+        'type' => 'service_post',
+        'address' => 'Jl. Mayor Ruslan No. 45, Lahat',
+        'city' => 'Kabupaten Lahat',
+        'province' => 'Sumatera Selatan',
+        'hours_source' => 'official',
+        'is_active' => true,
+    ]);
+
+    $officerNamed = User::query()->create([
+        'name' => 'Petugas Rahasia Internal',
+        'email' => 'rahasia.petugas@jasaraharja.co.id',
+        'password' => bcrypt('PasswordAman123!'),
+        'role' => UserRole::Officer,
+        'office_id' => $this->office->id,
+        'is_active' => true,
+    ]);
+
+    $targetOfficer = User::query()->create([
+        'name' => 'Petugas Tujuan Rahasia',
+        'email' => 'tujuan.petugas@jasaraharja.co.id',
+        'password' => bcrypt('PasswordAman123!'),
+        'role' => UserRole::Officer,
+        'office_id' => $targetOffice->id,
+        'is_active' => true,
+    ]);
+
+    // 1. Tiket pertama: assign (nama petugas) -> escalate (alasan eskalasi) -> close (alasan tutup)
+    app(AssignConsultationAction::class)->execute($this->consultation, $officerNamed);
+    app(EscalateConsultationAction::class)->execute(
+        $this->consultation->refresh(),
+        $targetOffice->id,
+        'ALASAN_ESKALASI_INTERNAL_RAHASIA',
+        $officerNamed
+    );
+    app(CloseConsultationAction::class)->execute(
+        $this->consultation->refresh(),
+        $targetOfficer,
+        'ALASAN_TUTUP_INTERNAL_RAHASIA'
+    );
+
+    $htmlClosed = Livewire::test(ConsultationTracker::class)
+        ->set('ticket_code', $this->consultation->ticket_code)
+        ->set('pin', $this->plainPin)
+        ->call('verify')
+        ->assertHasNoErrors()
+        ->html();
+
+    expect($htmlClosed)
+        ->not->toContain('Petugas Rahasia Internal')
+        ->not->toContain('Petugas Tujuan Rahasia')
+        ->not->toContain('Tiket ditugaskan kepada petugas')
+        ->not->toContain('ALASAN_ESKALASI_INTERNAL_RAHASIA')
+        ->not->toContain('ALASAN_TUTUP_INTERNAL_RAHASIA');
+
+    // 2. Tiket kedua: mark as spam (alasan spam)
+    [$spamTicket, $spamPin] = app(CreateConsultationAction::class)->execute([
+        'office_id' => $this->office->id,
+        'topic' => ConsultationTopic::Other,
+        'requester_name' => 'Penanya Uji Spam',
+        'requester_email' => 'uji.spam@contoh.test',
+        'subject' => 'Subjek Uji Spam',
+        'body' => 'Pesan simulasi untuk memastikan alasan spam tidak bocor ke HTML penanya.',
+        'ip_address' => '127.0.0.1',
+    ]);
+
+    app(MarkAsSpamAction::class)->execute($spamTicket, $officerNamed, 'ALASAN_SPAM_INTERNAL_RAHASIA');
+
+    session()->forget(['tracked_consultation_id', 'tracked_consultation_expires_at']);
+
+    $htmlSpam = Livewire::test(ConsultationTracker::class)
+        ->set('ticket_code', $spamTicket->ticket_code)
+        ->set('pin', $spamPin)
+        ->call('verify')
+        ->assertHasNoErrors()
+        ->html();
+
+    expect($htmlSpam)
+        ->not->toContain('ALASAN_SPAM_INTERNAL_RAHASIA')
+        ->not->toContain('Petugas Rahasia Internal');
 });
