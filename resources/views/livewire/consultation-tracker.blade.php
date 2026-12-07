@@ -49,7 +49,7 @@
                         Coba lagi dalam&nbsp;<span x-text="formatted">{{ intdiv(max(1, $lockoutSeconds), 60) }} menit {{ str_pad((string) (max(1, $lockoutSeconds) % 60), 2, '0', STR_PAD_LEFT) }} detik</span>
                     </div>
                     <p class="text-[16px] leading-[24px] text-[#64748B]">
-                        Butuh bantuan terkait santunan? Kunjungi kanal resmi atau kantor cabang terdekat.
+                        {{ filled($officialCallCenter) ? 'Butuh bantuan terkait santunan? Hubungi Contact Center atau kunjungi kantor cabang terdekat.' : 'Butuh bantuan terkait santunan? Kunjungi kantor cabang terdekat.' }}
                     </p>
                     <div class="flex flex-wrap items-center gap-3 pt-1">
                         @if (filled($officialCallCenter))
@@ -58,13 +58,6 @@
                                 class="inline-flex items-center justify-center h-11 px-6 rounded-[8px] bg-[#0B4F8A] hover:bg-[#083B66] text-[14px] font-bold text-white transition-colors"
                             >
                                 Hubungi Contact Center {{ $officialCallCenter }}
-                            </a>
-                        @else
-                            <a
-                                href="{{ route('public.channels') }}"
-                                class="inline-flex items-center justify-center h-11 px-6 rounded-[8px] bg-[#0B4F8A] hover:bg-[#083B66] text-[14px] font-bold text-white transition-colors"
-                            >
-                                Lihat Kanal Resmi Jasa Raharja
                             </a>
                         @endif
                         <a
@@ -93,7 +86,7 @@
                             {{ intdiv(max(1, $lockoutSeconds), 60) }} menit {{ str_pad((string) (max(1, $lockoutSeconds) % 60), 2, '0', STR_PAD_LEFT) }} detik
                         </p>
                         <p class="text-[13px] leading-[20px] text-[#475569]">
-                            Butuh bantuan terkait santunan? Kunjungi kanal resmi atau kantor cabang terdekat.
+                            {{ filled($officialCallCenter) ? 'Butuh bantuan terkait santunan? Hubungi Contact Center atau kunjungi kantor cabang terdekat.' : 'Butuh bantuan terkait santunan? Kunjungi kantor cabang terdekat.' }}
                         </p>
                     </section>
 
@@ -103,13 +96,6 @@
                             class="w-full h-12 px-4 rounded-[8px] bg-white border-[1.5px] border-[#0B4F8A] text-[14px] font-bold text-[#0B4F8A] flex items-center justify-center"
                         >
                             Hubungi Contact Center {{ $officialCallCenter }}
-                        </a>
-                    @else
-                        <a
-                            href="{{ route('public.channels') }}"
-                            class="w-full h-12 px-4 rounded-[8px] bg-white border-[1.5px] border-[#0B4F8A] text-[14px] font-bold text-[#0B4F8A] flex items-center justify-center"
-                        >
-                            Lihat Kanal Resmi Jasa Raharja
                         </a>
                     @endif
 
