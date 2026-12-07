@@ -530,7 +530,10 @@
                             @endif
                         </div>
                     @else
-                        <p class="text-[14px] lg:text-[16px] leading-[21px] lg:leading-[24px] text-[#475569]">
+                        <p class="lg:hidden text-[14px] leading-[21px] text-[#475569]">
+                            Apakah jawaban petugas jelas dan mudah dipahami? Beri nilai 1–5, dari kurang puas hingga sangat puas.
+                        </p>
+                        <p class="hidden lg:block text-[16px] leading-[24px] text-[#475569]">
                             Seberapa puas Anda dengan kecepatan dan kejelasan tanggapan petugas?
                         </p>
 
