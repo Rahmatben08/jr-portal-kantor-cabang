@@ -1,61 +1,96 @@
-<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-    <!-- Breadcrumb -->
-    <x-breadcrumb :items="[['label' => 'Panduan Santunan']]" />
+<div class="bg-[#F8FAFC]">
+    <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-16 py-6 lg:py-8 flex flex-col gap-4 lg:gap-4">
+        <!-- Stepper Desktop (Figma 441:3035, 441:3049, 441:3063) -->
+        @php
+            $stepLabels = [
+                'Kondisi korban',
+                'Jenis kecelakaan',
+                $step === 3 ? 'Hasil & dokumen' : 'Dokumen & batas waktu',
+            ];
+            $mobileStepSubtitle = match ($step) {
+                1 => 'Langkah 1 dari 3 · Kondisi korban',
+                2 => 'Langkah 2 dari 3 · Kondisi & lokasi',
+                default => 'Langkah 3 dari 3 · Rekomendasi',
+            };
+        @endphp
 
-    <!-- Judul & Pengantar -->
-    <div class="space-y-2 text-center max-w-2xl mx-auto">
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Panduan Hak Santunan & Dokumen Persyaratan
-        </h1>
-        <p class="text-sm text-slate-600 leading-relaxed">
-            Ketahui estimasi hak santunan dan daftar kelengkapan dokumen klaim resmi berdasarkan ketentuan PMK 15 & 16 / 2017 dalam 3 langkah mudah.
-        </p>
-    </div>
+        @if (! ($step === 3 && $coverageType === 'unknown'))
+            <x-stepper :steps="$stepLabels" :current="$step" :interactive="true" />
+            <p class="lg:hidden text-[12px] font-bold leading-[18px] text-[#0B4F8A]">
+                {{ $mobileStepSubtitle }}
+            </p>
+        @endif
 
-    <!-- Stepper Navigasi Wizard -->
-    <x-stepper
-        :steps="['1. Kondisi Korban', '2. Jenis Kejadian', '3. Rincian Hak & Dokumen']"
-        :current="$step"
-    />
+        <!-- ========================================== -->
+        <!-- LANGKAH 1: PILIH KONDISI KORBAN (Figma 65:2 & 151:96) -->
+        <!-- ========================================== -->
+        @if ($step === 1)
+            <div class="flex flex-col gap-4">
+                <div class="flex flex-col gap-2">
+                    <h1 class="font-bold text-[20px] leading-[28px] text-[#1E293B] lg:text-[30px] lg:leading-[40px] lg:text-[#0B4F8A]">
+                        <span class="lg:hidden">Panduan dokumen santunan</span>
+                        <span class="hidden lg:inline">Siapkan dokumen santunan Anda</span>
+                    </h1>
+                    <p class="hidden lg:block text-[16px] leading-[24px] text-[#475569]">
+                        Panduan ini membantu menyiapkan dokumen dan memahami batas waktu pengajuan dalam 3 langkah.
+                    </p>
+                </div>
 
-    <!-- ========================================== -->
-    <!-- LANGKAH 1: PILIH KONDISI KORBAN -->
-    <!-- ========================================== -->
-    @if ($step === 1)
-        <div class="space-y-6">
-            <div class="text-center space-y-1">
-                <h2 class="text-lg font-bold text-slate-900">Pilih Kondisi Korban Akibat Kecelakaan</h2>
-                <p class="text-xs sm:text-sm text-slate-500">Klik pada salah satu kategori kondisi di bawah ini untuk melanjutkan:</p>
-            </div>
+                <div class="bg-white border border-[#E2E8F0] rounded-[12px] px-4 py-5 lg:p-6 flex flex-col gap-3">
+                    <div class="flex flex-col gap-1">
+                        <h2 class="font-bold text-[15px] leading-[22px] text-[#1E293B] lg:text-[20px] lg:leading-[28px] lg:text-[#0F172A]">
+                            Bagaimana kondisi korban setelah kecelakaan?
+                        </h2>
+                        <p class="text-[14px] leading-[20px] lg:text-[16px] lg:leading-[24px] text-[#475569]">
+                            Pilih kondisi yang sesuai untuk melihat dokumen yang dibutuhkan (sesuai Bagian 2.4).
+                        </p>
+                    </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                @foreach ($scenarios as $sc)
-                    <button
-                        type="button"
-                        wire:click="selectScenario('{{ $sc->code }}')"
-                        class="p-6 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between h-full group {{ $scenario === $sc->code ? 'border-[#0B4F8A] bg-sky-50/50 shadow-sm ring-2 ring-[#0B4F8A]/20' : 'border-slate-200 bg-white hover:border-sky-300 hover:shadow-xs' }}"
-                    >
-                        <div class="space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="w-8 h-8 rounded-full bg-sky-100 text-[#0B4F8A] flex items-center justify-center font-bold text-xs">
-                                    {{ $loop->iteration }}
+                    <div role="radiogroup" aria-label="Pilih kondisi korban setelah kecelakaan" class="flex flex-col gap-3">
+                        @foreach ($scenarios as $sc)
+                            @php
+                                $isSelected = $scenario === $sc->code;
+                            @endphp
+                            <button
+                                type="button"
+                                role="radio"
+                                aria-checked="{{ $isSelected ? 'true' : 'false' }}"
+                                wire:click="chooseScenario('{{ $sc->code }}')"
+                                class="w-full min-h-[66px] px-4 py-3 lg:px-5 lg:py-2.5 rounded-[8px] flex items-center gap-4 text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A] {{ $isSelected ? 'bg-[#EFF6FF] border-2 border-[#016DB7]' : 'bg-white border border-[#E2E8F0] hover:border-[#94A3B8]' }}"
+                            >
+                                <span
+                                    aria-hidden="true"
+                                    class="w-5 h-5 rounded-full bg-white flex items-center justify-center shrink-0 {{ $isSelected ? 'border-2 border-[#016DB7]' : 'border-[1.5px] border-[#64748B]' }}"
+                                >
+                                    @if ($isSelected)
+                                        <span class="w-2.5 h-2.5 rounded-full bg-[#016DB7]"></span>
+                                    @endif
                                 </span>
-                                <span class="text-xs font-semibold text-[#0B4F8A] group-hover:translate-x-1 transition-transform">
-                                    Pilih & Lanjut →
+                                <span class="flex flex-col gap-0.5 flex-1 min-w-0">
+                                    <span class="font-bold text-[15px] lg:text-[16px] leading-[22px] text-[#0F172A]">
+                                        {{ $sc->name }}
+                                    </span>
+                                    <span class="text-[13px] lg:text-[15px] leading-[20px] lg:leading-[22px] text-[#475569]">
+                                        {{ $sc->description }}
+                                    </span>
                                 </span>
-                            </div>
-                            <h3 class="text-base font-bold text-slate-900 group-hover:text-[#0B4F8A] transition-colors">
-                                {{ $sc->name }}
-                            </h3>
-                            <p class="text-xs text-slate-600 leading-relaxed">
-                                {{ $sc->description }}
-                            </p>
-                        </div>
-                    </button>
-                @endforeach
+                            </button>
+                        @endforeach
+                    </div>
+
+                    <div class="pt-1">
+                        <button
+                            type="button"
+                            wire:click="proceedToStep2"
+                            class="w-full lg:w-auto inline-flex items-center justify-center min-h-12 lg:min-h-11 px-5 py-3 rounded-[8px] bg-[#0B4F8A] hover:bg-[#083B66] text-[14px] lg:text-[15px] font-bold leading-[20px] text-white transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                        >
+                            <span class="lg:hidden">Lanjut ke langkah 2 →</span>
+                            <span class="hidden lg:inline">Lanjut: jenis moda kecelakaan &nbsp;→</span>
+                        </button>
+                    </div>
+                </div>
             </div>
-        </div>
-    @endif
+        @endif
 
     <!-- ========================================== -->
     <!-- LANGKAH 2: PILIH JENIS KEJADIAN / PERLINDUNGAN -->
@@ -295,4 +330,5 @@
             </div>
         </div>
     @endif
+    </div>
 </div>
