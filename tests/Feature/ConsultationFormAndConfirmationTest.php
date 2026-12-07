@@ -25,12 +25,14 @@ beforeEach(function () {
     ]);
 });
 
-test('halaman formulir konsultasi dapat diakses publik dengan peringatan privasi', function () {
+test('halaman formulir konsultasi dapat diakses publik dengan peringatan privasi sesuai Figma 08', function () {
     $response = $this->get('/konsultasi');
 
     $response->assertStatus(200);
-    $response->assertSee('Kirim Pertanyaan Konsultasi Santunan');
-    $response->assertSee('Jangan Tuliskan Data Kependudukan');
+    $response->assertSee('Ada pertanyaan tentang santunan?');
+    $response->assertSee('Panduan awal untuk Anda');
+    $response->assertSee('Jaga keamanan data pribadi Anda');
+    $response->assertSee('Pasal 20 ayat (2) huruf a UU No. 27 Tahun 2022');
     $response->assertSee('Kantor Cabang Sumatera Selatan');
 });
 
@@ -48,7 +50,8 @@ test('formulir memvalidasi kewajiban isian dan minimal satu kontak balasan', fun
         ->set('requester_name', '')
         ->set('consent', false)
         ->call('submit')
-        ->assertHasErrors(['office_id', 'subject', 'body', 'requester_name', 'consent']);
+        ->assertHasErrors(['office_id', 'subject', 'body', 'requester_name', 'consent'])
+        ->assertSee('Mohon periksa kembali');
 
     // Validasi kontak: harus ada minimal email atau telepon
     Livewire::test(ConsultationForm::class)
