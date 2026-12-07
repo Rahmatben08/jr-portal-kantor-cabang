@@ -8,18 +8,22 @@
             ← Kembali ke beranda
         </a>
 
-        {{-- Tajuk & Pengantar (Figma 66:2 Desktop & 153:39 Mobile) --}}
+        {{-- Tajuk & Pengantar (Figma 66:2 & 141:173 Desktop, 153:39 Mobile) --}}
         <div class="flex flex-col gap-2">
-            <h1 class="font-bold text-[24px] leading-[30px] text-[#1E293B] lg:text-[32px] lg:leading-[40px] lg:text-[#0B4F8A]">
+            <h1 class="font-bold text-[24px] leading-[30px] text-[#1E293B] lg:text-[32px] lg:leading-[40px] {{ $errors->any() ? 'lg:text-[#1E293B]' : 'lg:text-[#0B4F8A]' }}">
                 <span class="lg:hidden">Konsultasi santunan online</span>
-                <span class="hidden lg:inline">Ada pertanyaan tentang santunan?</span>
+                <span class="hidden lg:inline">
+                    {{ $errors->any() ? 'Formulir konsultasi santunan online' : 'Ada pertanyaan tentang santunan?' }}
+                </span>
             </h1>
             <p class="lg:hidden text-[14px] leading-[21px] text-[#475569]">
                 Ada pertanyaan tentang dokumen atau kantor cabang? Sampaikan di sini, petugas cabang terdekat siap membantu.
             </p>
-            <p class="hidden lg:block text-[16px] leading-[24px] text-[#475569]">
-                Sampaikan pertanyaan mengenai kelengkapan dokumen atau informasi kantor cabang melalui formulir konsultasi ini.
-            </p>
+            @if (! $errors->any())
+                <p class="hidden lg:block text-[16px] leading-[24px] text-[#475569]">
+                    Sampaikan pertanyaan mengenai kelengkapan dokumen atau informasi kantor cabang melalui formulir konsultasi ini.
+                </p>
+            @endif
         </div>
 
         {{-- Kotak Informasi 1: Panduan Awal (Figma 122:368 Desktop & 153:39 Mobile) --}}
