@@ -140,8 +140,11 @@
                             <span class="hidden lg:inline">Cek kabar konsultasi Anda</span>
                         @endif
                     </h1>
-                    <p class="text-[14px] leading-[21px] lg:text-[16px] lg:leading-[24px] text-[#475569]">
-                        Lihat status dan balasan petugas kantor cabang dengan kode tiket dan PIN Anda.
+                    <p class="lg:hidden text-[14px] leading-[21px] text-[#475569]">
+                        Masukkan kode tiket dan PIN 6 digit untuk melihat status serta balasan petugas.
+                    </p>
+                    <p class="hidden lg:block text-[16px] leading-[24px] text-[#475569]">
+                        {{ $hasVerificationError ? 'Lihat perkembangan konsultasi dan balasan petugas dengan kode tiket serta PIN 6 digit Anda.' : 'Lihat status dan balasan petugas kantor cabang dengan kode tiket dan PIN Anda.' }}
                     </p>
                 </div>
 
@@ -164,7 +167,7 @@
                 <form
                     wire:submit="verify"
                     novalidate
-                    class="bg-white border border-[#E2E8F0] rounded-[12px] p-5 lg:p-8 flex flex-col gap-6"
+                    class="lg:bg-white lg:border lg:border-[#E2E8F0] lg:rounded-[12px] lg:p-8 flex flex-col gap-5 lg:gap-6"
                     x-data="{
                         digits: ['', '', '', '', '', ''],
                         init() {
@@ -331,12 +334,12 @@
                     </div>
                 </form>
 
-                <p class="text-[13px] lg:text-[14px] leading-[20px] text-[#475569]">
-                    Belum memiliki tiket konsultasi?
-                    <a href="{{ route('public.consultation.form') }}" class="text-[#0B4F8A] font-semibold underline hover:text-[#083B66]">
-                        Ajukan pertanyaan baru
-                    </a>
-                </p>
+                @if (! $hasVerificationError && filled($officialCallCenter))
+                    <p class="lg:hidden text-[13px] leading-[20px] text-[#64748B]">
+                        Lupa kode tiket atau PIN?<br>
+                        Hubungi Contact Center {{ $officialCallCenter }}.
+                    </p>
+                @endif
             </div>
         @endif
     @else
