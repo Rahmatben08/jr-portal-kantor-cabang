@@ -127,20 +127,38 @@ class PublicPagesController extends Controller
      */
     public function faq(Request $request): View
     {
+        $activeCategory = trim((string) $request->query('kategori', ''));
+        $search = trim((string) $request->query('q', ''));
+
+        $categories = Faq::query()
+            ->where('is_published', true)
+            ->orderBy('sort')
+            ->pluck('category')
+            ->unique()
+            ->values();
+
         $query = Faq::query()->where('is_published', true);
 
-        if ($search = $request->input('q')) {
+        if ($activeCategory !== '' && $categories->contains($activeCategory)) {
+            $query->where('category', $activeCategory);
+        } else {
+            $activeCategory = '';
+        }
+
+        if ($search !== '') {
             $query->where(function ($q) use ($search): void {
                 $q->where('question', 'ILIKE', "%{$search}%")
                     ->orWhere('answer', 'ILIKE', "%{$search}%");
             });
         }
 
-        $faqs = $query->orderBy('sort')->get()->groupBy('category');
+        $faqItems = $query->orderBy('sort')->orderBy('id')->get();
 
         return view('pages.faq', [
-            'faqs' => $faqs,
-            'search' => $request->input('q', ''),
+            'faqItems' => $faqItems,
+            'categories' => $categories,
+            'activeCategory' => $activeCategory,
+            'search' => $search,
         ]);
     }
 
