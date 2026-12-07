@@ -1,23 +1,5 @@
 <x-app-layout title="Konfirmasi Tiket Konsultasi">
-    <div
-        class="bg-[#F8FAFC]"
-        x-data="{
-            ticketCopied: false,
-            pinCopied: false,
-            copyText(text, type) {
-                if (!navigator.clipboard) return;
-                navigator.clipboard.writeText(text).then(() => {
-                    if (type === 'ticket') {
-                        this.ticketCopied = true;
-                        setTimeout(() => this.ticketCopied = false, 2500);
-                    } else if (type === 'pin') {
-                        this.pinCopied = true;
-                        setTimeout(() => this.pinCopied = false, 2500);
-                    }
-                });
-            }
-        }"
-    >
+    <div class="bg-[#F8FAFC]">
         <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-12 py-6 lg:py-9 flex flex-col gap-5 lg:gap-6">
             @if ($ticketCode && $plainPin)
                 {{-- Header Berhasil (Figma 66:104 Desktop & 153:85 Mobile) --}}
@@ -55,7 +37,7 @@
                     </p>
                 </div>
 
-                {{-- Kartu Kredensial Kode Tiket & 6 Kotak Digit PIN (Figma 66:114) --}}
+                {{-- Kartu Kredensial Kode Tiket & PIN 6 Digit (Figma 66:114 Desktop & 153:85 Mobile) --}}
                 <section class="bg-white border border-[#E2E8F0] rounded-[12px] p-5 lg:p-7 flex flex-col gap-5">
                     {{-- Kode Tiket --}}
                     <div class="flex flex-col gap-2">
@@ -64,17 +46,14 @@
                         </span>
 
                         <div class="flex items-center justify-between gap-3 lg:bg-[#F8FAFC] lg:border lg:border-[#CBD5E1] lg:rounded-[8px] lg:h-[52px] lg:px-4 lg:max-w-[600px]">
-                            <span class="font-mono font-bold text-[20px] leading-[30px] text-[#0F172A] lg:text-[#0B4F8A]">
+                            <span class="font-mono font-bold text-[20px] leading-[30px] text-[#0F172A] lg:text-[#0B4F8A] whitespace-nowrap">
                                 {{ $ticketCode }}
                             </span>
                             <button
                                 type="button"
-                                @click="copyText('{{ $ticketCode }}', 'ticket')"
-                                class="inline-flex items-center justify-center min-h-11 px-3.5 py-2 rounded-[6px] bg-white border border-[#CBD5E1] hover:border-[#0B4F8A] text-[14px] font-medium text-[#0B4F8A] transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
-                            >
-                                <span x-show="!ticketCopied">Salin kode</span>
-                                <span x-show="ticketCopied" x-cloak class="text-[#166534] font-semibold">Tersalin!</span>
-                            </button>
+                                data-copy-ticket="{{ $ticketCode }}"
+                                class="hidden lg:inline-flex items-center justify-center min-h-[36px] px-3.5 py-1.5 rounded-[6px] bg-white border border-[#CBD5E1] hover:border-[#0B4F8A] text-[14px] font-medium text-[#0B4F8A] transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                            >Salin kode</button>
                         </div>
                     </div>
 
@@ -84,21 +63,18 @@
                             PIN rahasia · 6 digit
                         </span>
 
-                        <div class="flex flex-wrap items-center gap-2.5">
+                        {{-- Mobile: angka PIN besar kontras (Figma 153:85) --}}
+                        <p class="lg:hidden font-mono font-bold text-[30px] leading-[36px] tracking-[0.14em] text-[#0B4F8A]">
+                            {{ $plainPin }}
+                        </p>
+
+                        {{-- Desktop: 6 kotak digit (Figma 66:114) --}}
+                        <div class="hidden lg:flex items-center gap-2.5">
                             @foreach (str_split($plainPin) as $digit)
-                                <div class="w-11 h-12 lg:w-12 lg:h-12 rounded-[8px] bg-[#F8FAFC] border-[1.5px] border-[#CBD5E1] flex items-center justify-center font-mono font-bold text-[20px] lg:text-[22px] leading-[28px] text-[#0B4F8A] lg:text-[#0F172A]">
+                                <div class="w-12 h-12 rounded-[8px] bg-[#F8FAFC] border-[1.5px] border-[#CBD5E1] flex items-center justify-center font-mono font-bold text-[22px] leading-[28px] text-[#0F172A]">
                                     {{ $digit }}
                                 </div>
                             @endforeach
-
-                            <button
-                                type="button"
-                                @click="copyText('{{ $plainPin }}', 'pin')"
-                                class="inline-flex items-center justify-center min-h-11 px-3.5 py-2 rounded-[6px] bg-white border border-[#CBD5E1] hover:border-[#0B4F8A] text-[13px] font-medium text-[#0B4F8A] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
-                            >
-                                <span x-show="!pinCopied">Salin PIN</span>
-                                <span x-show="pinCopied" x-cloak class="text-[#166534] font-semibold">Tersalin!</span>
-                            </button>
                         </div>
 
                         <p class="lg:hidden text-[13px] leading-[20px] text-[#78350F]">
@@ -119,6 +95,24 @@
                         </a>
                     </div>
                 </section>
+
+                <script>
+                    document.querySelectorAll('[data-copy-ticket]').forEach((btn) => {
+                        btn.addEventListener('click', () => {
+                            const value = btn.getAttribute('data-copy-ticket');
+                            if (!value || !navigator.clipboard) return;
+                            navigator.clipboard.writeText(value).then(() => {
+                                const original = btn.textContent;
+                                btn.textContent = 'Tersalin!';
+                                btn.classList.add('text-[#166534]', 'font-semibold');
+                                setTimeout(() => {
+                                    btn.textContent = original;
+                                    btn.classList.remove('text-[#166534]', 'font-semibold');
+                                }, 2500);
+                            });
+                        });
+                    });
+                </script>
 
                 {{-- Tombol Aksi Mobile (Figma 153:85) --}}
                 <div class="lg:hidden flex flex-col gap-3">
