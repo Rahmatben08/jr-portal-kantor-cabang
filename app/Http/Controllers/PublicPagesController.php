@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\BenefitRule;
+use App\Models\ClaimRule;
 use App\Models\Faq;
 use App\Models\Office;
 use App\Models\Post;
 use App\Models\Regulation;
+use App\Services\GuideResolver;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -42,6 +44,65 @@ class PublicPagesController extends Controller
             'featuredOffices' => $featuredOffices,
             'latestPosts' => $latestPosts,
             'stats' => $stats,
+        ]);
+    }
+
+    /**
+     * Lembar Pratinjau & Cetak Panduan Santunan A4 (Figma 06c / 141:137).
+     */
+    public function guidePrint(Request $request, GuideResolver $resolver): View
+    {
+        $scenarioInput = (string) $request->query('scenario', 'luka');
+        $scenario = in_array($scenarioInput, ['luka', 'cacat', 'meninggal', 'kubur'], true)
+            ? $scenarioInput
+            : 'luka';
+
+        $coverageInput = (string) $request->query('coverageType', 'road_traffic');
+        $coverageType = in_array($coverageInput, ['road_traffic', 'public_transport', 'unknown'], true)
+            ? $coverageInput
+            : 'road_traffic';
+
+        $modeInput = (string) $request->query('transportMode', 'land');
+        $transportMode = in_array($modeInput, ['land', 'sea', 'air'], true)
+            ? $modeInput
+            : 'land';
+
+        $guideData = $resolver->resolve(
+            scenarioCode: $scenario,
+            coverageType: $coverageType,
+            transportMode: $transportMode
+        );
+
+        $deadlineCode = $coverageType === 'public_transport'
+            ? 'EXPIRATION_LIMIT_PUB'
+            : 'EXPIRATION_LIMIT_ROAD';
+
+        $deadlineRule = ClaimRule::query()
+            ->with('regulation')
+            ->where('code', $deadlineCode)
+            ->first();
+
+        $nowWib = now('Asia/Jakarta');
+        $refSuffix = strtoupper(substr(hash('sha256', "{$scenario}|{$coverageType}|{$transportMode}"), 0, 4));
+        $referenceCode = '#PND-'.$nowWib->format('Ym').'-'.$refSuffix;
+        $printedAtWib = $nowWib->copy()->locale('id')->translatedFormat('d M Y, H:i').' WIB';
+
+        $backUrl = route('public.guide', [
+            'step' => 3,
+            'scenario' => $scenario,
+            'coverageType' => $coverageType,
+            'transportMode' => $transportMode,
+        ]);
+
+        return view('pages.guide-print', [
+            'scenario' => $scenario,
+            'coverageType' => $coverageType,
+            'transportMode' => $transportMode,
+            'guideData' => $guideData,
+            'deadlineRule' => $deadlineRule,
+            'referenceCode' => $referenceCode,
+            'printedAtWib' => $printedAtWib,
+            'backUrl' => $backUrl,
         ]);
     }
 

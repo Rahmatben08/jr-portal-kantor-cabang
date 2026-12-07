@@ -31,8 +31,9 @@ Route::get('/', [PublicPagesController::class, 'home'])->name('public.home');
 Route::get('/kantor', OfficeDirectory::class)->name('public.offices');
 Route::get('/kantor/{slug}', [OfficePublicController::class, 'show'])->name('public.offices.detail');
 
-// Panduan & Alur Pengajuan Santunan (Wizard)
+// Panduan & Alur Pengajuan Santunan (Wizard & Cetak A4)
 Route::get('/panduan-santunan', ClaimGuideWizard::class)->name('public.guide');
+Route::get('/panduan-santunan/cetak', [PublicPagesController::class, 'guidePrint'])->name('public.guide.print');
 
 // Layanan Konsultasi Publik (Pengajuan, Konfirmasi Sekali Tampil, & Pelacakan Tiket Percakapan)
 Route::get('/konsultasi', ConsultationForm::class)->name('public.consultation.form');

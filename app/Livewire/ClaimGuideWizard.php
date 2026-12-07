@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\ClaimRule;
 use App\Models\ClaimScenario;
 use App\Services\GuideResolver;
 use Illuminate\Contracts\View\View;
@@ -9,7 +10,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
-#[Layout('layouts.app', ['title' => 'Panduan Hak Santunan & Persyaratan Klaim'])]
+#[Layout('layouts.app', ['title' => 'Panduan Dokumen Santunan'])]
 class ClaimGuideWizard extends Component
 {
     #[Url]
@@ -24,10 +25,34 @@ class ClaimGuideWizard extends Component
     #[Url]
     public string $transportMode = 'land'; // land, sea, air
 
+    public function chooseScenario(string $code): void
+    {
+        $this->scenario = $code;
+    }
+
+    public function proceedToStep2(): void
+    {
+        $this->step = 2;
+    }
+
     public function selectScenario(string $code): void
     {
         $this->scenario = $code;
         $this->step = 2;
+    }
+
+    public function chooseCoverage(string $type, ?string $mode = null): void
+    {
+        $this->coverageType = $type;
+
+        if ($mode !== null && in_array($mode, ['land', 'sea', 'air'], true)) {
+            $this->transportMode = $mode;
+        }
+    }
+
+    public function proceedToStep3(): void
+    {
+        $this->step = 3;
     }
 
     public function selectCoverage(string $type, ?string $mode = 'land'): void
@@ -57,17 +82,29 @@ class ClaimGuideWizard extends Component
         $scenarios = ClaimScenario::query()->where('is_active', true)->orderBy('sort')->get();
 
         $guideData = [];
+        $deadlineRule = null;
+
         if ($this->step === 3) {
             $guideData = $resolver->resolve(
                 scenarioCode: $this->scenario,
                 coverageType: $this->coverageType,
                 transportMode: $this->transportMode
             );
+
+            $deadlineCode = $this->coverageType === 'public_transport'
+                ? 'EXPIRATION_LIMIT_PUB'
+                : 'EXPIRATION_LIMIT_ROAD';
+
+            $deadlineRule = ClaimRule::query()
+                ->with('regulation')
+                ->where('code', $deadlineCode)
+                ->first();
         }
 
         return view('livewire.claim-guide-wizard', [
             'scenarios' => $scenarios,
             'guideData' => $guideData,
+            'deadlineRule' => $deadlineRule,
         ]);
     }
 }

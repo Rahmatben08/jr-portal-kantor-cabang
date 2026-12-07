@@ -123,18 +123,51 @@ test('detail kantor aktif (dengan dan tanpa jam layanan) dapat dibuka dan kantor
     $responseNotFound->assertStatus(404);
 });
 
-test('panduan wizard santunan dapat diakses dan berganti langkah', function () {
+test('panduan wizard santunan dapat diakses dan berganti langkah sesuai Figma 04, 05, 06, dan 06b', function () {
     $response = $this->get('/panduan-santunan');
     $response->assertStatus(200);
-    $response->assertSee('Panduan Hak Santunan');
-    $response->assertSee('Dokumen Persyaratan');
+    $response->assertSee('Siapkan dokumen santunan Anda');
+    $response->assertSee('Bagaimana kondisi korban setelah kecelakaan?');
 
     Livewire::test(ClaimGuideWizard::class)
-        ->assertSee('Pilih Kondisi Korban Akibat Kecelakaan')
-        ->call('selectScenario', 'luka')
-        ->assertSee('Pilih Jenis Kejadian Kecelakaan')
-        ->call('selectCoverage', 'road_traffic')
-        ->assertSee('Hasil Simulasi Panduan Santunan');
+        ->assertSee('Bagaimana kondisi korban setelah kecelakaan?')
+        ->call('chooseScenario', 'luka')
+        ->call('proceedToStep2')
+        ->assertSee('Kecelakaan seperti apa yang terjadi?')
+        ->call('chooseCoverage', 'road_traffic')
+        ->call('proceedToStep3')
+        ->assertSee('Hasil analisis santunan kecelakaan lalu lintas')
+        ->assertSee('Panduan awal, bukan keputusan klaim')
+        ->assertSee('Sedang diverifikasi terhadap sumber resmi (JDIH)')
+        ->assertSee('Rp 20.000.000')
+        ->assertSee('6 bulan sejak kejadian')
+        ->assertSee('Mari siapkan dokumen berikut')
+        ->assertDontSee('Berhak')
+        ->call('selectCoverage', 'unknown')
+        ->assertSee('Mari kenali situasi kecelakaan Anda')
+        ->assertSee('Ringkasan panduan belum dapat ditentukan');
+});
+
+test('halaman cetak panduan A4 sesuai Figma 06c dapat diakses untuk semua tipe perlindungan', function () {
+    $resRoad = $this->get('/panduan-santunan/cetak?scenario=luka&coverageType=road_traffic');
+    $resRoad->assertStatus(200);
+    $resRoad->assertSee('Panduan persyaratan');
+    $resRoad->assertSee('Simulasi riset akademis');
+    $resRoad->assertSee('Sedang diverifikasi terhadap sumber resmi (JDIH)');
+    $resRoad->assertSee('Maksimal 6 bulan sejak tanggal kecelakaan');
+    $resRoad->assertSee('Rp20.000.000');
+    $resRoad->assertSee('Berkas yang perlu Anda bawa');
+    $resRoad->assertSee('Pemohon / keluarga');
+    $resRoad->assertSee('Petugas verifikasi kantor cabang');
+
+    $resAir = $this->get('/panduan-santunan/cetak?scenario=luka&coverageType=public_transport&transportMode=air');
+    $resAir->assertStatus(200);
+    $resAir->assertSee('UU No. 33 Tahun 1964');
+    $resAir->assertSee('Rp25.000.000');
+
+    $resUnknown = $this->get('/panduan-santunan/cetak?scenario=meninggal&coverageType=unknown');
+    $resUnknown->assertStatus(200);
+    $resUnknown->assertSee('UU No. 33 &amp; UU No. 34 Tahun 1964', false);
 });
 
 test('halaman dasar hukum, faq, berita, kanal resmi, privasi, dan penafian dapat diakses', function () {
