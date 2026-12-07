@@ -22,25 +22,27 @@
             </p>
         </div>
 
-        {{-- Kotak Informasi 1: Panduan Awal (Figma 122:368) --}}
+        {{-- Kotak Informasi 1: Panduan Awal (Figma 122:368 Desktop & 153:39 Mobile) --}}
         <div class="bg-white border border-[#0B4F8A] border-l-4 rounded-[8px] px-4 py-3 lg:px-5 lg:py-3.5 flex flex-col gap-1.5">
             <p class="font-bold text-[14px] lg:text-[15px] leading-[20px] text-[#0F172A]">
                 <span class="lg:hidden">Sebagai panduan awal</span>
                 <span class="hidden lg:inline">Panduan awal untuk Anda</span>
             </p>
             <p class="text-[13px] lg:text-[14px] leading-[20px] text-[#475569]">
-                Informasi ini menjadi panduan awal, bukan persetujuan klaim resmi.
+                <span class="lg:hidden">Informasi yang diberikan bukan keputusan atau persetujuan klaim resmi.</span>
+                <span class="hidden lg:inline">Informasi ini menjadi panduan awal, bukan persetujuan klaim resmi.</span>
             </p>
         </div>
 
-        {{-- Kotak Informasi 2: Pengingat Privasi UU PDP (Figma 441:3002) --}}
+        {{-- Kotak Informasi 2: Pengingat Privasi UU PDP (Figma 441:3002 Desktop & 153:39 Mobile) --}}
         <div class="bg-white border border-[#D97706] border-l-4 rounded-[8px] px-4 py-3 lg:px-5 lg:py-3.5 flex flex-col gap-1.5">
             <p class="font-bold text-[14px] lg:text-[15px] leading-[20px] text-[#0F172A]">
                 <span class="lg:hidden">Mari jaga data pribadi Anda</span>
                 <span class="hidden lg:inline">Jaga keamanan data pribadi Anda</span>
             </p>
             <p class="text-[13px] lg:text-[14px] leading-[20px] text-[#475569]">
-                Cukup ceritakan pertanyaan Anda. Jangan sertakan NIK, nomor Kartu Keluarga, atau nomor rekening.
+                <span class="lg:hidden">Jangan cantumkan NIK KTP, nomor Kartu Keluarga, atau nomor rekening bank di formulir ini.</span>
+                <span class="hidden lg:inline">Cukup ceritakan pertanyaan Anda. Jangan sertakan NIK, nomor Kartu Keluarga, atau nomor rekening.</span>
             </p>
         </div>
 
@@ -91,11 +93,11 @@
             </div>
         @endif
 
-        {{-- Kartu Formulir Pertanyaan (Figma 66:33) --}}
+        {{-- Kartu Formulir Pertanyaan (Figma 66:33 Desktop, tanpa pembungkus kartu di 153:39 Mobile) --}}
         <form
             wire:submit="submit"
             novalidate
-            class="bg-white border border-[#E2E8F0] rounded-[12px] p-5 lg:p-7 flex flex-col gap-5"
+            class="lg:bg-white lg:border lg:border-[#E2E8F0] lg:rounded-[12px] lg:p-7 flex flex-col gap-5"
         >
             {{-- Honeypot bot protection (tersembunyi dari manusia) --}}
             <div class="hidden" aria-hidden="true">
