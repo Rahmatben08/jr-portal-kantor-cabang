@@ -59,35 +59,60 @@ beforeEach(function () {
     ]);
 });
 
-test('beranda publik dapat diakses dan menampilkan konten esensial', function () {
+test('beranda publik dapat diakses dan menampilkan konten esensial sesuai Figma 01-Beranda', function () {
     $response = $this->get('/');
 
     $response->assertStatus(200);
-    $response->assertSee('Informasi Kantor Cabang');
-    $response->assertSee('Layanan Informasi Mandiri');
-    $response->assertSee('Direktori Kantor Cabang');
-    $response->assertSee('Panduan Hak Santunan');
+    $response->assertSee('Panduan informasi kantor cabang');
+    $response->assertSee('Temukan kantor cabang terdekat');
+    $response->assertSee('Sebagai panduan awal, bukan persetujuan klaim');
+    $response->assertSee('Siapkan pengajuan santunan');
+    $response->assertSee('Ada yang ingin ditanyakan?');
+    $response->assertSee('Anda tidak perlu menghadapi proses ini sendiri');
 });
 
-test('direktori kantor dapat diakses dan komponen livewire berfungsi', function () {
+test('direktori kantor dapat diakses dan komponen livewire berfungsi sesuai Figma 02 & 02b', function () {
     $response = $this->get('/kantor');
     $response->assertStatus(200);
-    $response->assertSee('Direktori Kantor Cabang');
+    $response->assertSee('Temukan kantor Jasa Raharja terdekat');
+    $response->assertSee('Lihat profil');
 
     Livewire::test(OfficeDirectory::class)
         ->assertSee('Kantor Cabang Sumatera Selatan')
+        ->assertSee('Belum dikonfirmasi')
         ->set('keyword', 'Rivai')
         ->assertSee('Kantor Cabang Sumatera Selatan')
         ->set('keyword', 'TidakAdaDiManaMana')
-        ->assertSee('Tidak ada kantor yang cocok dengan kriteria');
+        ->assertSee('Kantor cabang belum ditemukan')
+        ->assertSee('Ulangi pencarian')
+        ->call('resetFilters')
+        ->assertSee('Kantor Cabang Sumatera Selatan');
 });
 
-test('detail kantor aktif dapat dibuka dan kantor nonaktif mengembalikan 404', function () {
+test('detail kantor aktif (dengan dan tanpa jam layanan) dapat dibuka dan kantor nonaktif mengembalikan 404', function () {
     $response = $this->get('/kantor/kantor-cabang-sumatera-selatan');
     $response->assertStatus(200);
     $response->assertSee('Kantor Cabang Sumatera Selatan');
+    $response->assertSee('Kontak dan lokasi');
     $response->assertSee('Alamat');
-    $response->assertSee('Kontak Resmi');
+    $response->assertSee('Konsultasi di kantor ini');
+    // Belum ada baris office_hours -> tampilkan state 03b tanpa menebak jam buka/tutup
+    $response->assertSee('Jam layanan sedang diperbarui.');
+
+    // Tambah jam layanan terkonfirmasi -> tampilkan state 03 lengkap (Senin-Minggu)
+    $office = Office::query()->where('slug', 'kantor-cabang-sumatera-selatan')->firstOrFail();
+    $office->hours()->create([
+        'day_of_week' => 1,
+        'open_time' => '08:00:00',
+        'close_time' => '15:30:00',
+        'is_closed' => false,
+    ]);
+
+    $responseWithHours = $this->get('/kantor/kantor-cabang-sumatera-selatan');
+    $responseWithHours->assertStatus(200);
+    $responseWithHours->assertSee('Jam layanan tatap muka');
+    $responseWithHours->assertSee('08:00–15:30 WIB');
+    $responseWithHours->assertSee('Buka');
 
     // Kantor nonaktif harus 404
     $responseInactive = $this->get('/kantor/kantor-perwakilan-nonaktif');

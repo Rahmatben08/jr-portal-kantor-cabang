@@ -1,238 +1,206 @@
+@php
+    $hasConfirmedHours = $office->hours_source !== null
+        && $office->hours_source !== \App\Enums\OfficeHoursSource::Unknown
+        && $office->hours->isNotEmpty();
+
+    $canShowOpenClosedBadge = in_array(
+        $office->hours_source,
+        [\App\Enums\OfficeHoursSource::Official, \App\Enums\OfficeHoursSource::Phone],
+        true,
+    );
+
+    $dayOrder = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 0 => 'Minggu / hari libur'];
+    $hoursByDay = $office->hours->keyBy('day_of_week');
+
+    $hoursVerifiedText = $office->hours_verified_at
+        ? $office->hours_verified_at->timezone('Asia/Jakarta')->locale('id')->translatedFormat('j F Y')
+        : null;
+
+    $officeVerifiedText = $office->verified_at
+        ? $office->verified_at->timezone('Asia/Jakarta')->locale('id')->translatedFormat('j M Y')
+        : null;
+
+    $mapsUrl = null;
+    if (filled($office->maps_url) && str_starts_with((string) $office->maps_url, 'https://')) {
+        $isPlaceholderCid = preg_match('/\?cid=[a-zA-Z_-]+$/', (string) $office->maps_url) === 1;
+        if (! $isPlaceholderCid) {
+            $mapsUrl = $office->maps_url;
+        }
+    }
+@endphp
+
 <x-app-layout :title="$office->name">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        <!-- Breadcrumb -->
-        <x-breadcrumb :items="[
-            ['label' => 'Kantor Cabang', 'url' => url('/kantor')],
-            ['label' => $office->name]
-        ]" />
-
-        <!-- Header Profil Kantor -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
-            <div class="flex items-center justify-between flex-wrap gap-3">
-                <div class="flex items-center gap-2">
-                    <x-badge type="info">{{ $office->type->label() }}</x-badge>
-                    @if ($office->handles_claims)
-                        <x-badge type="success">Melayani Konsultasi Klaim</x-badge>
-                    @endif
-                </div>
-
-                <!-- Status Jam Layanan Hari Ini (hanya tampil bila sumber terkonfirmasi official/phone) -->
-                @if (in_array($currentStatus['status'], ['open', 'closed'], true))
-                    <x-badge :type="$currentStatus['badge']">
-                        {{ $currentStatus['label'] }}
-                    </x-badge>
-                @endif
+    <div class="bg-[#F8FAFC]">
+        <div class="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-12 py-6 lg:pt-8 lg:pb-10 flex flex-col gap-4 lg:gap-5">
+            <!-- Tautan Kembali ke Direktori (Figma 100:2 Desktop & 417:2991 Mobile) -->
+            <div>
+                <a
+                    href="{{ route('public.offices') }}"
+                    class="inline-flex items-center min-h-11 py-1 text-[13px] lg:text-[14px] font-medium lg:font-semibold text-[#0B4F8A] hover:underline rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                >
+                    ← Kembali ke direktori kantor cabang
+                </a>
             </div>
 
-            <div class="space-y-2">
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <!-- Tajuk & Wilayah Layanan Kantor -->
+            <div class="flex flex-col gap-2">
+                <h1 class="font-bold text-[24px] leading-[30px] text-[#1E293B] lg:text-[32px] lg:leading-[40px] lg:text-[#0B4F8A]">
                     {{ $office->name }}
                 </h1>
-                <p class="text-sm sm:text-base text-slate-600 flex items-center gap-2">
-                    <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
-                    </svg>
-                    <span>{{ $office->city }}, {{ $office->province }}</span>
+                <p class="text-[14px] leading-[21px] lg:text-[16px] lg:leading-[24px] text-[#475569]">
+                    {{ $office->type->label() }}
+                    @if (filled($office->service_area))
+                        <span aria-hidden="true"> • </span>Melayani {{ $office->service_area }}
+                    @else
+                        <span aria-hidden="true"> • </span>{{ $office->city }}, {{ $office->province }}
+                    @endif
                 </p>
             </div>
-        </div>
 
-        <!-- Tata Letak 2 Kolom (Konten Utama 2/3 & Panel Samping 1/3) -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-            <!-- Kolom Utama (2/3) -->
-            <div class="lg:col-span-2 space-y-6">
-                <!-- Kartu Informasi Alamat & Kontak -->
-                <x-card title="Alamat & Kontak Resmi">
-                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                        <div class="sm:col-span-2 space-y-1">
-                            <dt class="text-xs font-bold uppercase tracking-wider text-slate-500">Alamat Lengkap</dt>
-                            <dd class="text-slate-900 font-medium leading-relaxed">{{ $office->address }}</dd>
-                            @if ($office->postal_code)
-                                <dd class="text-xs text-slate-500">Kode Pos: {{ $office->postal_code }}</dd>
-                            @endif
+            <!-- Grid 2 Kartu Sejajar 50/50 (Figma 58:226 & 234:2730) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+                <!-- Kartu Kiri: Kontak dan Lokasi -->
+                <section
+                    aria-labelledby="kontak-lokasi-heading"
+                    class="bg-white border border-[#E2E8F0] rounded-[12px] p-5 lg:px-7 lg:py-6 flex flex-col justify-between gap-5"
+                >
+                    <div class="flex flex-col gap-4">
+                        <h2 id="kontak-lokasi-heading" class="text-[17px] lg:text-[20px] font-bold leading-[24px] lg:leading-[28px] text-[#0F172A]">
+                            Kontak dan lokasi
+                        </h2>
+
+                        <div class="text-[14px] lg:text-[16px] leading-[21px] lg:leading-[24px] text-[#334155]">
+                            <p class="font-bold lg:font-normal text-[#0F172A] lg:text-[#334155]">Alamat</p>
+                            <p>
+                                {{ $office->address }}@if (filled($office->postal_code) && ! str_contains((string) $office->address, (string) $office->postal_code)), {{ $office->postal_code }}@endif
+                            </p>
                         </div>
 
-                        <div class="space-y-1">
-                            <dt class="text-xs font-bold uppercase tracking-wider text-slate-500">Nomor Telepon</dt>
-                            <dd class="text-slate-900 font-medium">
-                                @if ($office->phone)
-                                    <a href="tel:{{ $office->phone }}" class="text-[#0B4F8A] hover:underline">
-                                        {{ $office->phone }}
-                                    </a>
-                                @else
-                                    <span class="text-slate-400">Tidak tersedia</span>
-                                @endif
-                            </dd>
-                        </div>
+                        @if (filled($office->phone))
+                            <p class="text-[14px] lg:text-[16px] leading-[21px] lg:leading-[24px] text-[#334155]">
+                                <span class="font-bold lg:font-normal text-[#0F172A] lg:text-[#334155]">Telepon:</span>
+                                <a href="tel:{{ $office->phone }}" class="text-[#0B4F8A] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A] rounded-xs">
+                                    {{ $office->phone }}
+                                </a>
+                            </p>
+                        @endif
 
-                        <div class="space-y-1">
-                            <dt class="text-xs font-bold uppercase tracking-wider text-slate-500">Alamat Email</dt>
-                            <dd class="text-slate-900 font-medium">
-                                @if ($office->email)
-                                    <a href="mailto:{{ $office->email }}" class="text-[#0B4F8A] hover:underline">
-                                        {{ $office->email }}
-                                    </a>
-                                @else
-                                    <span class="text-slate-400">Tidak tersedia</span>
-                                @endif
-                            </dd>
-                        </div>
+                        @if (filled($office->email))
+                            <p class="text-[14px] lg:text-[16px] leading-[21px] lg:leading-[24px] text-[#334155]">
+                                <span class="font-bold lg:font-normal text-[#0F172A] lg:text-[#334155]">Email:</span>
+                                <a href="mailto:{{ $office->email }}" class="text-[#0B4F8A] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A] rounded-xs">
+                                    {{ $office->email }}
+                                </a>
+                            </p>
+                        @endif
 
-                        @if ($office->service_area)
-                            <div class="sm:col-span-2 space-y-1 pt-2 border-t border-slate-100">
-                                <dt class="text-xs font-bold uppercase tracking-wider text-slate-500">Wilayah Cakupan Layanan</dt>
-                                <dd class="text-slate-700 leading-relaxed">{{ $office->service_area }}</dd>
+                        @if ($mapsUrl)
+                            <div>
+                                <a
+                                    href="{{ $mapsUrl }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0B4F8A] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A] rounded-xs"
+                                >
+                                    <span>Buka lokasi di Google Maps</span>
+                                    <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                                    </svg>
+                                </a>
                             </div>
                         @endif
 
-                        @if ($office->head_position)
-                            <div class="sm:col-span-2 space-y-1 pt-2 border-t border-slate-100">
-                                <dt class="text-xs font-bold uppercase tracking-wider text-slate-500">Jabatan Pimpinan Kantor</dt>
-                                <dd class="text-slate-700">{{ $office->head_position }}</dd>
-                            </div>
+                        @if ($officeVerifiedText)
+                            <p class="text-[14px] leading-[22px] text-[#166534]">
+                                Informasi kantor telah diverifikasi pada {{ $officeVerifiedText }}.
+                            </p>
+                        @else
+                            <p class="text-[13px] leading-[20px] text-[#92400E]">
+                                Data kantor ini belum terverifikasi ulang. Hubungi kantor terkait untuk memastikan informasi terbaru.
+                            </p>
                         @endif
-                    </dl>
-                </x-card>
-
-                <!-- Kartu Jadwal Operasional Mingguan -->
-                <x-card title="Jadwal Jam Operasional">
-                    @php
-                        $hasConfirmedHoursSource = $office->hours_source !== null
-                            && $office->hours_source !== \App\Enums\OfficeHoursSource::Unknown;
-                    @endphp
-                    <div class="space-y-4">
-                        @if ($hasConfirmedHoursSource && $office->hours->isNotEmpty())
-                            <div class="overflow-hidden border border-slate-200 rounded-lg">
-                                <table class="w-full text-sm text-left">
-                                    <thead class="bg-slate-50 text-slate-700 text-xs uppercase font-semibold border-b border-slate-200">
-                                        <tr>
-                                            <th class="px-4 py-3">Hari</th>
-                                            <th class="px-4 py-3">Jam Buka</th>
-                                            <th class="px-4 py-3">Jam Tutup</th>
-                                            <th class="px-4 py-3">Status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-slate-100">
-                                        @php
-                                            $currentDayOfWeek = \Carbon\Carbon::now('Asia/Jakarta')->dayOfWeek;
-                                        @endphp
-                                        @foreach ($office->hours->sortBy('day_of_week') as $hour)
-                                            <tr class="{{ $hour->day_of_week === $currentDayOfWeek ? 'bg-sky-50/60 font-semibold text-[#0B4F8A]' : 'text-slate-700' }}">
-                                                <td class="px-4 py-2.5 flex items-center gap-1.5">
-                                                    <span>{{ $hour->dayName() }}</span>
-                                                    @if ($hour->day_of_week === $currentDayOfWeek)
-                                                        <span class="text-[10px] bg-[#0B4F8A] text-white px-1.5 py-0.2 rounded font-bold">Hari ini</span>
-                                                    @endif
-                                                </td>
-                                                <td class="px-4 py-2.5 font-mono text-xs">
-                                                    {{ $hour->is_closed || ! $hour->open_time ? '—' : substr((string) $hour->open_time, 0, 5) . ' WIB' }}
-                                                </td>
-                                                <td class="px-4 py-2.5 font-mono text-xs">
-                                                    {{ $hour->is_closed || ! $hour->close_time ? '—' : substr((string) $hour->close_time, 0, 5) . ' WIB' }}
-                                                </td>
-                                                <td class="px-4 py-2.5">
-                                                    @if ($hour->is_closed)
-                                                        <span class="text-rose-600 font-semibold text-xs">Tutup</span>
-                                                    @else
-                                                        <span class="text-emerald-700 font-semibold text-xs">Operasional</span>
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-                        @endif
-
-                        <x-alert type="info">
-                            <strong>Keterangan Jam Layanan:</strong> {{ $currentStatus['note'] }} (Sumber data: {{ $currentStatus['source_label'] }}).
-                        </x-alert>
                     </div>
-                </x-card>
 
-                <!-- Daftar Kantor Pelayanan Bawahan (Bila Kantor Cabang/Wilayah) -->
-                @if ($office->children->count() > 0)
-                    <x-card title="Kantor Pelayanan di Bawah Naungan Kantor Ini">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            @foreach ($office->children as $child)
-                                <div class="p-3.5 border border-slate-200 rounded-lg hover:border-sky-300 transition-colors bg-slate-50/50">
-                                    <h4 class="font-bold text-sm text-slate-900">
-                                        <a href="{{ url('/kantor/' . $child->slug) }}" class="hover:text-[#0B4F8A]">
-                                            {{ $child->name }}
-                                        </a>
-                                    </h4>
-                                    <p class="text-xs text-slate-500 mt-1">{{ $child->city }}, {{ $child->province }}</p>
-                                    @if ($child->phone)
-                                        <p class="text-xs text-slate-600 mt-1 font-mono">{{ $child->phone }}</p>
-                                    @endif
+                    <div class="pt-1">
+                        <a
+                            href="{{ route('public.consultation.form', ['office' => $office->id]) }}"
+                            class="inline-flex items-center justify-center w-full lg:w-[256px] h-12 px-6 rounded-[8px] bg-[#0B4F8A] hover:bg-[#083B66] text-[14px] lg:text-[15px] font-bold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                        >
+                            Konsultasi di kantor ini →
+                        </a>
+                    </div>
+                </section>
+
+                <!-- Kartu Kanan: Jam Layanan Tatap Muka (03) atau Tanpa Jam (03b) -->
+                <section
+                    aria-labelledby="jam-layanan-heading"
+                    class="bg-white border border-[#E2E8F0] rounded-[12px] p-5 lg:px-7 lg:py-6 flex flex-col gap-3"
+                >
+                    @if ($hasConfirmedHours)
+                        <h2 id="jam-layanan-heading" class="text-[17px] lg:text-[20px] font-bold leading-[24px] lg:leading-[28px] text-[#0F172A]">
+                            Jam layanan tatap muka
+                        </h2>
+
+                        <div class="text-[13px] lg:text-[14px] leading-[20px] text-[#475569]">
+                            <p>
+                                Jam layanan menurut {{ $currentStatus['source_label'] }}@if ($hoursVerifiedText) per {{ $hoursVerifiedText }}@endif.
+                            </p>
+                            <p>Sebelum berkunjung, hubungi kantor untuk memastikan jadwal.</p>
+                        </div>
+
+                        <div class="flex flex-col divide-y divide-[#F1F5F9] pt-1">
+                            @foreach ($dayOrder as $dayNumber => $dayLabel)
+                                @php
+                                    $hour = $hoursByDay->get($dayNumber);
+                                    $isClosedDay = $hour === null || $hour->is_closed || ! $hour->open_time || ! $hour->close_time;
+                                    $timeRange = $isClosedDay
+                                        ? '—'
+                                        : substr((string) $hour->open_time, 0, 5).'–'.substr((string) $hour->close_time, 0, 5).' WIB';
+                                @endphp
+                                <div class="grid grid-cols-3 items-center py-1.5 text-[14px] leading-[24px]">
+                                    <span class="font-medium text-[#334155]">{{ $dayLabel }}</span>
+                                    <span class="text-center text-[#475569]">{{ $timeRange }}</span>
+                                    <span class="text-right font-bold {{ ! $canShowOpenClosedBadge ? 'text-[#64748B]' : ($isClosedDay ? 'text-[#64748B]' : 'text-[#166534]') }}">
+                                        @if ($canShowOpenClosedBadge)
+                                            {{ $isClosedDay ? 'Tutup' : 'Buka' }}
+                                        @else
+                                            <span class="font-normal text-[12px]">Cek kantor</span>
+                                        @endif
+                                    </span>
                                 </div>
                             @endforeach
                         </div>
-                    </x-card>
-                @endif
-            </div>
+                    @else
+                        <!-- State 03b-Detail-Kantor-Tanpa-Jam (Figma 234:2722 Desktop & 234:2800 Mobile) -->
+                        <h2 id="jam-layanan-heading" class="text-[17px] lg:text-[18px] font-bold leading-[24px] text-[#0F172A]">
+                            Layanan tatap muka
+                        </h2>
 
-            <!-- Panel Samping (1/3) -->
-            <div class="space-y-6">
-                <!-- Aksi Konsultasi Cepat -->
-                <div class="bg-gradient-to-br from-sky-50 to-white rounded-xl border border-sky-200 p-6 space-y-4 shadow-xs">
-                    <div class="space-y-1">
-                        <h3 class="text-base font-bold text-slate-900 leading-snug">
-                            Butuh Informasi Santunan?
-                        </h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Ajukan pertanyaan secara daring ke petugas {{ $office->name }} tanpa perlu datang ke kantor.
-                        </p>
-                    </div>
-
-                    <x-button variant="primary" href="{{ url('/konsultasi?office=' . $office->id) }}" class="w-full">
-                        Ajukan Konsultasi ke Kantor Ini
-                    </x-button>
-
-                    <p class="text-[11px] text-slate-500 leading-tight">
-                        🔒 Kepatuhan UU PDP: Tidak meminta NIK, nomor KK, maupun rekening bank.
-                    </p>
-                </div>
-
-                <!-- Tautan Rute Peta Lokasi -->
-                <x-card title="Petunjuk Arah & Peta Lokasi">
-                    <div class="space-y-3">
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Buka rute perjalanan menuju kantor ini langsung melalui aplikasi navigasi di perangkat Anda.
-                        </p>
-                        @php
-                            $routeUrl = $office->maps_url ?: 'https://www.google.com/maps/search/?api=1&query=' . urlencode($office->name . ' ' . $office->address);
-                        @endphp
-                        <a
-                            href="{{ $routeUrl }}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="inline-flex items-center justify-center w-full min-h-11 px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 transition-colors gap-2"
-                        >
-                            <svg class="w-4 h-4 text-red-600 shrink-0" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-                            </svg>
-                            <span>Buka di Google Maps</span>
-                        </a>
-                    </div>
-                </x-card>
-
-                <!-- Kantor Induk (Bila Ada) -->
-                @if ($office->parent)
-                    <x-card title="Kantor Induk">
-                        <div class="space-y-2 text-sm">
-                            <p class="text-xs text-slate-500">Kantor ini berinduk secara struktural ke:</p>
-                            <p class="font-bold text-slate-900">
-                                <a href="{{ url('/kantor/' . $office->parent->slug) }}" class="text-[#0B4F8A] hover:underline">
-                                    {{ $office->parent->name }}
-                                </a>
+                        <div class="bg-[#FFFBEB] border border-[#D97706] border-l-4 rounded-[8px] px-5 py-3.5 flex flex-col gap-1.5">
+                            <p class="text-[15px] font-bold leading-[22px] text-[#0F172A]">
+                                Jam layanan sedang diperbarui. Sebelum berkunjung, silakan hubungi kantor cabang terkait untuk mengecek jadwal layanan atau gunakan formulir konsultasi daring.
                             </p>
-                            <p class="text-xs text-slate-600">{{ $office->parent->city }}, {{ $office->parent->province }}</p>
+                            <p class="text-[14px] font-normal leading-[20px] text-[#475569]">
+                                Informasi ini menjadi panduan awal, bukan persetujuan klaim resmi.
+                            </p>
                         </div>
-                    </x-card>
-                @endif
+                    @endif
+                </section>
             </div>
+
+            <!-- Daftar Kantor Pelayanan Bawahan (bila ada) -->
+            @if ($office->children->isNotEmpty())
+                <section class="bg-white border border-[#E2E8F0] rounded-[12px] p-5 lg:px-7 lg:py-6 flex flex-col gap-4">
+                    <h2 class="text-[18px] font-bold text-[#0F172A]">
+                        Kantor pelayanan di wilayah ini
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        @foreach ($office->children as $child)
+                            <x-office-card :office="$child" />
+                        @endforeach
+                    </div>
+                </section>
+            @endif
         </div>
     </div>
 </x-app-layout>
