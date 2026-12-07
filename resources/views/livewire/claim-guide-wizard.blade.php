@@ -308,151 +308,305 @@
             </div>
         @endif
 
-    <!-- ========================================== -->
-    <!-- LANGKAH 3: HASIL RINCIAN HAK & DOKUMEN -->
-    <!-- ========================================== -->
-    @if ($step === 3)
-        <div class="space-y-8 print:space-y-4">
-            <!-- Header Ringkasan & Tombol Cetak -->
-            <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-xs flex items-center justify-between flex-wrap gap-4 print:border-none print:shadow-none print:p-0">
-                <div class="space-y-1">
-                    <span class="text-xs font-bold text-[#0B4F8A] uppercase tracking-wider">
-                        Hasil Simulasi Panduan Santunan
-                    </span>
-                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
-                        {{ $guideData['scenario']->name ?? 'Rincian Hak Santunan' }}
-                    </h2>
-                    <p class="text-xs sm:text-sm text-slate-500">
-                        Rezim Perlindungan: <strong>{{ $coverageType === 'road_traffic' ? 'Kecelakaan Lalu Lintas Jalan (UU 34/1964)' : ($coverageType === 'public_transport' ? 'Penumpang Angkutan Umum (' . strtoupper($transportMode) . ' - UU 33/1964)' : 'Perbandingan Kedua Rezim Hukum') }}</strong>
-                    </p>
-                </div>
+        <!-- ========================================== -->
+        <!-- LANGKAH 3: HASIL & DOKUMEN (Figma 63:2, 151:180, 141:71, 231:2567) -->
+        <!-- ========================================== -->
+        @if ($step === 3)
+            @php
+                $benefits = $guideData['benefits'] ?? collect();
+                $documents = $guideData['documents'] ?? collect();
+                $primaryBenefit = $benefits->first();
+                $extraBenefits = $benefits->slice(1);
+                $deadlineMonths = $deadlineRule?->value_number ?? 6;
+                $deadlineText = $deadlineMonths . ' bulan sejak kejadian';
+                $needsJdihVerification = $benefits->contains(fn ($b) => (bool) $b->needs_verification)
+                    || (bool) ($deadlineRule?->needs_verification ?? true);
+                $lawLabel = $coverageType === 'public_transport' ? 'UU No. 33 Tahun 1964' : 'UU No. 34 Tahun 1964';
+                $desktopResultTitle = $coverageType === 'public_transport'
+                    ? 'Hasil analisis santunan penumpang angkutan umum'
+                    : 'Hasil analisis santunan kecelakaan lalu lintas';
+                $primaryMetricLabel = match ($scenario) {
+                    'luka' => 'Biaya perawatan maksimal',
+                    'cacat' => 'Santunan cacat tetap maksimal',
+                    'meninggal' => 'Santunan meninggal dunia',
+                    'kubur' => 'Biaya penguburan',
+                    default => $primaryBenefit?->name ?? 'Estimasi plafon santunan',
+                };
+                $printUrl = url('/panduan-santunan/cetak') . '?' . http_build_query([
+                    'scenario' => $scenario,
+                    'coverageType' => $coverageType,
+                    'transportMode' => $transportMode,
+                ]);
+            @endphp
 
-                <div class="flex items-center gap-2 print:hidden">
-                    <x-button variant="outline" onclick="window.print()">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24-1.076-.672-2.03-1.28-2.829H18.56c-.608.8-1.04 1.753-1.28 2.829M6.72 13.829A4.5 4.5 0 0012 18a4.5 4.5 0 005.28-4.171M6.72 13.829c-.45-.078-.9-.12-1.354-.12a4.5 4.5 0 01-4.5-4.5c0-.9.27-1.74.74-2.436M17.28 13.829c.45-.078.9-.12 1.354-.12a4.5 4.5 0 004.5-4.5c0-.9-.27-1.74-.74-2.436" />
-                        </svg>
-                        <span>Cetak Panduan</span>
-                    </x-button>
-                    <x-button variant="ghost" wire:click="resetWizard">
-                        Ulangi Panduan
-                    </x-button>
-                </div>
-            </div>
-
-            <!-- Bagian 1: Nominal Santunan -->
             @if ($coverageType !== 'unknown')
-                <div class="space-y-4">
-                    <h3 class="text-base sm:text-lg font-bold text-slate-900">
-                        Plafon Besaran Santunan yang Berhak Diterima
-                    </h3>
+                <!-- STATE 06-PANDUAN-HASIL (Desktop 63:2 & Mobile 151:180) -->
+                <div class="flex flex-col gap-4 lg:gap-6">
+                    <h1 class="font-bold text-[22px] leading-[28px] text-[#1E293B] lg:text-[28px] lg:leading-[38px] lg:text-[#0B4F8A]">
+                        <span class="lg:hidden">Panduan dokumen Anda</span>
+                        <span class="hidden lg:inline">{{ $desktopResultTitle }}</span>
+                    </h1>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        @foreach ($guideData['benefits'] as $benefit)
-                            <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-2 shadow-xs">
-                                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                                    {{ $benefit->kind->label() }}
-                                </span>
-                                <div class="text-xl sm:text-2xl font-extrabold text-[#0B4F8A]">
-                                    Rp {{ number_format($benefit->amount, 0, ',', '.') }}
-                                </div>
-                                <h4 class="font-bold text-sm text-slate-900 leading-snug">
-                                    {{ $benefit->name }}
-                                </h4>
-                                @if ($benefit->unit_note)
-                                    <p class="text-xs text-slate-600 leading-relaxed pt-1 border-t border-slate-100">
-                                        {{ $benefit->unit_note }}
-                                    </p>
-                                @endif
-                                <div class="text-[11px] text-slate-400 pt-1">
-                                    Dasar Hukum: {{ $benefit->regulation->title ?? 'PMK 2017' }} ({{ $benefit->article_ref ?? 'Pasal 3' }})
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-            @else
-                <!-- Tampilan Komparasi 2 Rezim -->
-                <div class="space-y-4">
-                    <x-alert type="info" title="Perbandingan Aturan Santunan: UU 34/1964 vs UU 33/1964">
-                        Karena Anda memilih belum yakin jenis perlindungan, berikut perbandingan besaran hak santunan antara Kecelakaan Lalu Lintas Jalan dan Penumpang Angkutan Umum:
-                    </x-alert>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <!-- Kolom Lalu Lintas Jalan -->
-                        <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-3 shadow-xs">
-                            <span class="text-xs font-bold text-sky-800 bg-sky-50 px-2 py-0.5 rounded">
-                                UU 34 / 1964 & PMK 16 / 2017
+                    <!-- Callout Panduan Awal (Mobile #EFF6FF + badge JDIH; Desktop putih garis kiri #0B4F8A) -->
+                    <div class="bg-[#EFF6FF] lg:bg-white border border-[#0B4F8A] border-l-4 rounded-[8px] px-3.5 py-3 lg:px-5 lg:py-3.5 flex flex-col gap-1.5">
+                        <p class="font-bold text-[13px] leading-[18px] text-[#083B66] lg:text-[15px] lg:leading-[22px] lg:text-[#0F172A]">
+                            Panduan awal, bukan keputusan klaim
+                        </p>
+                        <p class="lg:hidden text-[13px] leading-[18px] text-[#475569]">
+                            Daftar ini menjadi panduan awal untuk keperluan akademis.
+                        </p>
+                        <p class="hidden lg:block text-[14px] leading-[20px] text-[#475569]">
+                            Informasi ini membantu Anda menyiapkan pengajuan dan bukan merupakan persetujuan klaim resmi.
+                        </p>
+                        @if ($needsJdihVerification)
+                            <span class="lg:hidden inline-flex items-center self-start min-h-6 px-2.5 py-0.5 rounded-[6px] bg-[#FEF3C7] border border-[#D97706] text-[12px] font-semibold text-[#92400E]">
+                                Sedang diverifikasi terhadap sumber resmi (JDIH)
                             </span>
-                            <h4 class="font-bold text-base text-slate-900">Kecelakaan Lalu Lintas Jalan</h4>
-                            <div class="space-y-2 divide-y divide-slate-100">
-                                @foreach ($guideData['comparison']['road_traffic'] as $b)
-                                    <div class="pt-2 flex items-center justify-between text-xs">
-                                        <span class="text-slate-700 font-medium">{{ $b->name }}</span>
-                                        <strong class="text-[#0B4F8A]">Rp {{ number_format($b->amount, 0, ',', '.') }}</strong>
-                                    </div>
-                                @endforeach
+                        @endif
+                    </div>
+
+                    <!-- Kartu Ringkasan Indikasi Santunan (Desktop 63:34 + ringkasan plafon untuk Mobile) -->
+                    <section class="bg-white border border-[#E2E8F0] lg:border-[#CBD5E1] rounded-[10px] p-4 lg:px-7 lg:py-6 flex flex-col gap-4 lg:gap-5">
+                        <p class="hidden lg:block font-semibold text-[16px] leading-[24px] text-[#0F172A]">
+                            Ringkasan ini disusun dari pilihan Anda dan bukan penilaian atas kejadian Anda. Ketentuan {{ $lawLabel }} dijelaskan di bawah dan sedang diverifikasi terhadap sumber resmi.
+                        </p>
+
+                        @if ($needsJdihVerification)
+                            <span class="hidden lg:inline-flex items-center self-start min-h-6 px-2.5 py-0.5 rounded-[6px] bg-[#FEF3C7] border border-[#D97706] text-[12px] font-semibold text-[#92400E]">
+                                Sedang diverifikasi terhadap sumber resmi (JDIH)
+                            </span>
+                        @endif
+
+                        <div class="flex flex-wrap gap-x-10 lg:gap-x-16 gap-y-4">
+                            @if ($primaryBenefit)
+                                <div class="flex flex-col gap-1.5">
+                                    <span class="text-[13px] lg:text-[14px] leading-[20px] text-[#475569]">
+                                        {{ $primaryMetricLabel }}
+                                    </span>
+                                    <span class="font-bold text-[20px] lg:text-[22px] leading-[28px] lg:leading-[30px] text-[#0B4F8A]">
+                                        Rp {{ number_format($primaryBenefit->amount, 0, ',', '.') }}
+                                    </span>
+                                </div>
+                            @endif
+
+                            <div class="flex flex-col gap-1.5">
+                                <span class="text-[13px] lg:text-[14px] leading-[20px] text-[#475569]">
+                                    Batas pengajuan berkas
+                                </span>
+                                <span class="font-bold text-[20px] lg:text-[22px] leading-[28px] lg:leading-[30px] text-[#0B4F8A]">
+                                    {{ $deadlineText }}
+                                </span>
                             </div>
                         </div>
 
-                        <!-- Kolom Angkutan Umum -->
-                        <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-3 shadow-xs">
-                            <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded">
-                                UU 33 / 1964 & PMK 15 / 2017
-                            </span>
-                            <h4 class="font-bold text-base text-slate-900">Penumpang Angkutan Umum</h4>
-                            <div class="space-y-2 divide-y divide-slate-100">
-                                @foreach ($guideData['comparison']['public_transport'] as $b)
-                                    <div class="pt-2 flex items-center justify-between text-xs">
-                                        <span class="text-slate-700 font-medium">{{ $b->name }}</span>
-                                        <strong class="text-[#0B4F8A]">Rp {{ number_format($b->amount, 0, ',', '.') }}</strong>
-                                    </div>
+                        @if ($extraBenefits->isNotEmpty())
+                            <div class="pt-3 border-t border-[#E2E8F0] flex flex-wrap gap-x-8 gap-y-2 text-[13px] leading-[20px] text-[#475569]">
+                                @foreach ($extraBenefits as $extra)
+                                    <span>
+                                        {{ $extra->name }}:
+                                        <strong class="font-semibold text-[#0F172A]">Rp {{ number_format($extra->amount, 0, ',', '.') }}</strong>
+                                    </span>
                                 @endforeach
                             </div>
+                        @endif
+                    </section>
+
+                    <!-- Kartu Dokumen yang Perlu Disiapkan (Desktop 63:43 & Mobile 151:216) -->
+                    <section class="bg-white border border-[#E2E8F0] lg:border-[#CBD5E1] rounded-[10px] p-4 lg:px-7 lg:py-6 flex flex-col gap-3 lg:gap-3.5">
+                        <h2 class="font-bold text-[14px] leading-[20px] text-[#1E293B] lg:text-[18px] lg:leading-[24px] lg:text-[#0F172A]">
+                            <span class="lg:hidden">Berkas yang wajib Anda siapkan</span>
+                            <span class="hidden lg:inline">Mari siapkan dokumen berikut</span>
+                        </h2>
+
+                        <ol class="flex flex-col gap-2.5 lg:gap-3">
+                            @foreach ($documents as $doc)
+                                <li class="text-[13px] leading-[20px] text-[#475569] lg:text-[16px] lg:leading-[24px] lg:text-[#0F172A]">
+                                    <span class="hidden lg:inline font-normal">{{ $loop->iteration }}.&nbsp;&nbsp;</span>{{ $doc->name }}
+                                    @if ($doc->pivot?->note)
+                                        <span class="block text-[12px] lg:text-[13px] text-[#64748B] lg:pl-5 mt-0.5">
+                                            {{ $doc->pivot->note }}
+                                        </span>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ol>
+
+                        <!-- Tombol Utama Mobile di dalam kartu (Figma 151:222) -->
+                        <a
+                            href="{{ url('/konsultasi?scenario=' . $scenario) }}"
+                            class="lg:hidden mt-1 w-full h-11 px-4 rounded-[8px] bg-[#0B4F8A] hover:bg-[#083B66] text-[14px] font-bold leading-[20px] text-white flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                        >
+                            Konsultasi di kantor terdekat →
+                        </a>
+                    </section>
+
+                    <!-- Baris Aksi Selanjutnya (Desktop 92:2 + aksi sekunder Mobile) -->
+                    <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+                        <a
+                            href="{{ url('/konsultasi?scenario=' . $scenario) }}"
+                            class="hidden lg:inline-flex items-center justify-center h-11 px-5 rounded-[8px] bg-[#0B4F8A] hover:bg-[#083B66] text-[14px] font-semibold leading-[20px] text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                        >
+                            Konsultasikan berkas ke kantor cabang →
+                        </a>
+
+                        <a
+                            href="{{ route('public.offices') }}"
+                            class="inline-flex items-center justify-center h-11 px-[18px] rounded-[8px] bg-white border border-[#64748B] hover:bg-[#F8FAFC] text-[14px] font-semibold leading-[20px] text-[#0F172A] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                        >
+                            Cari kantor cabang terdekat
+                        </a>
+
+                        <button
+                            type="button"
+                            wire:click="resetWizard"
+                            class="inline-flex items-center justify-center h-11 px-3 rounded-[8px] text-[14px] font-medium leading-[20px] text-[#475569] hover:text-[#0B4F8A] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                        >
+                            Ulangi panduan
+                        </button>
+
+                        <a
+                            href="{{ $printUrl }}"
+                            class="inline-flex items-center justify-center h-11 px-5 lg:min-w-[160px] rounded-[8px] bg-white border-[1.5px] border-[#CBD5E1] hover:border-[#0B4F8A] text-[14px] font-semibold leading-[20px] text-[#0F172A] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                        >
+                            Cetak Berkas (A4)
+                        </a>
+                    </div>
+                </div>
+            @else
+                <!-- STATE 06b-PANDUAN-HASIL-SAYATIDAKTAHU (Desktop 141:71 & Mobile 231:2567) -->
+                <div class="flex flex-col gap-3 lg:gap-4">
+                    <!-- Versi Mobile 231:2567 -->
+                    <div class="lg:hidden flex flex-col gap-3">
+                        <section class="bg-white border border-[#D97706] border-l-4 rounded-[8px] p-5 flex flex-col gap-2.5">
+                            <h1 class="font-bold text-[16px] leading-[22px] text-[#0F172A]">
+                                Ringkasan panduan belum dapat ditentukan
+                            </h1>
+                            <p class="text-[14px] leading-[21px] text-[#0F172A]">
+                                Ringkasan ini disusun dari pilihan Anda dan bukan penilaian atas kejadian Anda. Petugas cabang dapat membantu menjelaskan ketentuan UU No. 33 dan 34 Tahun 1964 yang sedang diverifikasi terhadap sumber resmi.
+                            </p>
+                            <span class="inline-flex items-center self-start min-h-6 px-2.5 py-0.5 rounded-[6px] bg-[#FEF3C7] border border-[#D97706] text-[12px] font-semibold text-[#92400E]">
+                                Sedang diverifikasi terhadap sumber resmi (JDIH)
+                            </span>
+                        </section>
+
+                        <a
+                            href="{{ url('/konsultasi?scenario=' . $scenario) }}"
+                            class="w-full h-12 min-h-11 px-4 rounded-[8px] bg-[#0B4F8A] hover:bg-[#083B66] text-[14px] font-semibold leading-[20px] text-white flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                        >
+                            Konsultasi dengan petugas cabang →
+                        </a>
+
+                        <a
+                            href="{{ route('public.offices') }}"
+                            class="w-full h-12 min-h-11 px-4 rounded-[8px] bg-white border border-[#64748B] hover:bg-[#F8FAFC] text-[14px] font-semibold leading-[20px] text-[#0F172A] flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                        >
+                            Cari kantor cabang terdekat
+                        </a>
+
+                        <button
+                            type="button"
+                            wire:click="resetWizard"
+                            class="w-full min-h-11 px-3 py-2 rounded-[8px] text-[14px] font-medium text-[#475569] hover:text-[#0B4F8A] transition-colors cursor-pointer"
+                        >
+                            ← Ulangi panduan
+                        </button>
+                    </div>
+
+                    <!-- Versi Desktop 141:71 -->
+                    <div class="hidden lg:flex flex-col gap-4">
+                        <h1 class="font-bold text-[28px] leading-[38px] text-[#1E293B]">
+                            Mari kenali situasi kecelakaan Anda
+                        </h1>
+                        <p class="text-[15px] leading-[24px] text-[#475569] max-w-[1080px]">
+                            Belum yakin dengan kejadiannya? Tidak apa-apa. Bandingkan dua skenario berdasarkan UU No. 33 dan 34 Tahun 1964 berikut untuk memahami dokumen yang perlu Anda siapkan.
+                        </p>
+                        <span class="inline-flex items-center self-start min-h-6 px-2.5 py-0.5 rounded-[6px] bg-[#FEF3C7] border border-[#D97706] text-[12px] font-semibold text-[#92400E]">
+                            Sedang diverifikasi terhadap sumber resmi (JDIH)
+                        </span>
+
+                        <div class="grid grid-cols-2 gap-6 pt-1">
+                            <!-- Skenario A: Lingkup UU 34/1964 -->
+                            <section class="bg-white border border-[#E2E8F0] rounded-[12px] p-6 flex flex-col justify-between gap-4">
+                                <div class="flex flex-col gap-4">
+                                    <div class="bg-[#EFF6FF] rounded-[6px] px-2.5 py-2 text-[12px] font-bold leading-[16px] text-[#0B4F8A]">
+                                        Skenario A · Lingkup UU No. 34 Tahun 1964
+                                    </div>
+                                    <h2 class="font-bold text-[20px] leading-[28px] text-[#1E293B]">
+                                        Melibatkan dua kendaraan atau lebih
+                                    </h2>
+                                    <div class="flex flex-col gap-3 text-[14px] leading-[22px] text-[#475569]">
+                                        <p>
+                                            Ringkasan ini disusun dari pilihan Anda dan bukan penilaian atas kejadian Anda. Ketentuan UU No. 34 Tahun 1964 untuk kecelakaan yang melibatkan kendaraan lain, pejalan kaki, atau penumpang angkutan umum sedang diverifikasi terhadap sumber resmi.
+                                        </p>
+                                        <div>
+                                            <p class="font-medium text-[#1E293B] mb-1">Dokumen yang umumnya disiapkan:</p>
+                                            <ul class="space-y-1">
+                                                @foreach ($documents as $doc)
+                                                    <li>• {{ $doc->name }}</li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <a
+                                    href="{{ url('/konsultasi?scenario=' . $scenario) }}"
+                                    class="w-full h-12 px-4 rounded-[8px] bg-[#0B4F8A] hover:bg-[#083B66] text-[14px] font-bold leading-[20px] text-white flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                                >
+                                    Konsultasikan situasi Anda →
+                                </a>
+                            </section>
+
+                            <!-- Skenario B: Di luar jaminan UU 34/1964 -->
+                            <section class="bg-white border border-[#E2E8F0] rounded-[12px] p-6 flex flex-col justify-between gap-4">
+                                <div class="flex flex-col gap-4">
+                                    <div class="bg-[#F1F5F9] rounded-[6px] px-2.5 py-2 text-[12px] font-bold leading-[16px] text-[#475569]">
+                                        Skenario B · Di luar jaminan UU No. 34 Tahun 1964
+                                    </div>
+                                    <h2 class="font-bold text-[20px] leading-[28px] text-[#1E293B]">
+                                        Kendaraan pribadi jatuh atau menabrak sendiri
+                                    </h2>
+                                    <div class="flex flex-col gap-3 text-[14px] leading-[22px] text-[#475569]">
+                                        <p>
+                                            Contohnya, motor tergelincir tanpa melibatkan kendaraan lain. Berdasarkan Pasal 10 UU No. 34 Tahun 1964, kejadian ini tidak termasuk jaminan Jasa Raharja.
+                                        </p>
+                                        <div>
+                                            <p class="font-medium text-[#1E293B] mb-1">Anda dapat mempertimbangkan BPJS Kesehatan:</p>
+                                            <ul class="space-y-1">
+                                                <li>• Gunakan untuk biaya perawatan di fasilitas kesehatan</li>
+                                                <li>• Koordinasikan laporan polisi untuk verifikasi klaim</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <a
+                                    href="{{ route('public.faq') }}"
+                                    class="w-full h-12 px-4 rounded-[8px] bg-white border border-[#91B0CF] border-l-4 hover:bg-[#EFF6FF] text-[14px] font-bold leading-[20px] text-[#0B4F8A] flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A]"
+                                >
+                                    Pelajari pilihan BPJS Kesehatan →
+                                </a>
+                            </section>
+                        </div>
+
+                        <div class="flex items-center gap-3 pt-2">
+                            <button
+                                type="button"
+                                wire:click="resetWizard"
+                                class="inline-flex items-center justify-center h-11 px-4 rounded-[8px] bg-white border border-[#64748B] hover:bg-[#F8FAFC] text-[14px] font-medium text-[#475569] transition-colors cursor-pointer"
+                            >
+                                ← Ulangi panduan
+                            </button>
+                            <a
+                                href="{{ $printUrl }}"
+                                class="inline-flex items-center justify-center h-11 px-5 rounded-[8px] bg-white border-[1.5px] border-[#CBD5E1] hover:border-[#0B4F8A] text-[14px] font-semibold text-[#0F172A] transition-colors"
+                            >
+                                Cetak Berkas (A4)
+                            </a>
                         </div>
                     </div>
                 </div>
             @endif
-
-            <!-- Bagian 2: Dokumen Persyaratan -->
-            <div class="space-y-4">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h3 class="text-base sm:text-lg font-bold text-slate-900">
-                            Daftar Kelengkapan Dokumen Persyaratan
-                        </h3>
-                        <p class="text-xs text-slate-500">Centang dokumen yang telah Anda siapkan sebagai lembar periksa mandiri:</p>
-                    </div>
-                </div>
-
-                <x-document-checklist :documents="$guideData['documents']" />
-            </div>
-
-            <!-- Penafian Akademik & Batas Waktu -->
-            <x-alert type="warning" title="Batas Waktu Pengajuan & Penafian Penelitian">
-                <p>
-                    <strong>Batas Kedaluwarsa:</strong> Berdasarkan Pasal 10 PP No. 17 & 18 Tahun 1965, klaim hak santunan gugur jika tidak diajukan dalam tempo <strong>6 (enam) bulan</strong> sejak tanggal terjadinya kecelakaan.
-                </p>
-                <p class="mt-1 text-xs text-slate-600">
-                    * Nominal di atas bersifat informatif dan disesuaikan dengan ketentuan peraturan perundang-undangan. Keputusan persetujuan dan pencairan santunan sepenuhnya merupakan wewenang verifikasi petugas resmi PT Jasa Raharja.
-                </p>
-            </x-alert>
-
-            <!-- Aksi Lanjutan Konsultasi -->
-            <div class="bg-sky-50 border border-sky-200 rounded-xl p-6 text-center space-y-3 print:hidden">
-                <h3 class="text-base font-bold text-slate-900">
-                    Masih Ragu Mengenai Persyaratan atau Perhitungan Santunan?
-                </h3>
-                <p class="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto">
-                    Kirimkan pertanyaan Anda secara langsung melalui Layanan Konsultasi Online kami ke petugas kantor cabang terkait.
-                </p>
-                <div>
-                    <x-button variant="primary" href="{{ url('/konsultasi?scenario=' . $scenario) }}">
-                        Ajukan Pertanyaan Konsultasi Sekarang →
-                    </x-button>
-                </div>
-            </div>
-        </div>
-    @endif
+        @endif
     </div>
 </div>
