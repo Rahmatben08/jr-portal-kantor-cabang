@@ -58,8 +58,8 @@ test('halaman lacak tiket dapat diakses publik dan mendukung prefill kode via qu
     $response = $this->get('/konsultasi/lacak?kode='.$this->consultation->ticket_code);
 
     $response->assertStatus(200);
-    $response->assertSee('Lacak Status');
-    $response->assertSee('Balasan Konsultasi');
+    $response->assertSee('Cek kabar konsultasi Anda');
+    $response->assertSee('Kode tiket konsultasi');
     $response->assertSee($this->consultation->ticket_code);
 });
 
@@ -88,9 +88,11 @@ test('verifikasi kode dan PIN menerapkan pesan galat identik dan penguncian 5x g
         $component->set('pin', '11111'.$i)->call('verify');
     }
 
-    // Percobaan ke-5 memicu pesan penguncian sementara
+    // Percobaan ke-5 memicu pesan penguncian sementara (state 10c)
     $component->set('pin', '999999')->call('verify')
         ->assertHasErrors(['verification'])
+        ->assertSet('isLocked', true)
+        ->assertSee('Pelacakan dijeda sementara')
         ->assertSee('Pelacakan dijeda dulu karena sudah 5 kali tidak cocok');
 });
 
@@ -195,8 +197,7 @@ test('tombol keluar sesi menghapus otorisasi pelacakan dari sesi pengguna', func
         ->assertSet('consultation_id', $this->consultation->id)
         ->call('logout')
         ->assertSet('consultation_id', null)
-        ->assertSee('Lacak Status')
-        ->assertSee('Balasan Konsultasi');
+        ->assertSee('Cek kabar konsultasi Anda');
 });
 
 test('riwayat status TIDAK PERNAH membocorkan note, nama petugas, atau alasan eskalasi, spam, maupun tutup ke HTML penanya', function () {

@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Actions\Consultation\ReplyConsultationAction;
 use App\Actions\Consultation\SubmitFeedbackAction;
 use App\Models\Consultation;
+use App\Models\Setting;
 use App\Services\PinService;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -45,9 +46,19 @@ class ConsultationTracker extends Component
      */
     public ?int $consultation_id = null;
 
+    /**
+     * Status penguncian sementara (5x gagal berturut-turut).
+     */
+    public bool $isLocked = false;
+
+    /**
+     * Sisa durasi penguncian sementara dalam detik.
+     */
+    public int $lockoutSeconds = 0;
+
     public function mount(PinService $pinService): void
     {
-        $this->ticket_code = trim($this->ticket_code);
+        $this->ticket_code = strtoupper(trim($this->ticket_code));
 
         // Periksa apakah sudah ada sesi pelacakan aktif yang belum kedaluwarsa (30 menit)
         $sessionConsultationId = session('tracked_consultation_id');
@@ -60,7 +71,14 @@ class ConsultationTracker extends Component
                 session(['tracked_consultation_expires_at' => now()->addMinutes(30)->timestamp]);
                 $this->consultation_id = $consultation->id;
                 $this->ticket_code = $consultation->ticket_code;
+
+                return;
             }
+        }
+
+        if ($this->ticket_code !== '' && $pinService->isLockedOut($this->ticket_code, request()->ip())) {
+            $this->isLocked = true;
+            $this->lockoutSeconds = $pinService->lockoutRemainingSeconds($this->ticket_code, request()->ip());
         }
     }
 
@@ -85,6 +103,8 @@ class ConsultationTracker extends Component
 
         // 1. Cek penguncian sementara (Lockout 5x gagal)
         if ($pinService->isLockedOut($this->ticket_code, $ip)) {
+            $this->isLocked = true;
+            $this->lockoutSeconds = $pinService->lockoutRemainingSeconds($this->ticket_code, $ip);
             $this->addError('verification', $pinService->getLockoutMessage());
 
             return;
@@ -100,8 +120,12 @@ class ConsultationTracker extends Component
             $attempts = $pinService->recordFailedAttempt($this->ticket_code, $ip);
 
             if ($attempts >= PinService::MAX_ATTEMPTS) {
+                $this->isLocked = true;
+                $this->lockoutSeconds = $pinService->lockoutRemainingSeconds($this->ticket_code, $ip);
                 $this->addError('verification', $pinService->getLockoutMessage());
             } else {
+                $this->isLocked = false;
+                $this->lockoutSeconds = 0;
                 $this->addError('verification', $pinService->getGenericMismatchMessage());
             }
 
@@ -110,6 +134,8 @@ class ConsultationTracker extends Component
 
         // 4. Verifikasi Berhasil: Bersihkan catatan percobaan gagal
         $pinService->clearAttempts($this->ticket_code, $ip);
+        $this->isLocked = false;
+        $this->lockoutSeconds = 0;
 
         // Simpan otorisasi di sesi selama 30 menit
         session([
@@ -228,6 +254,7 @@ class ConsultationTracker extends Component
             'consultation' => $consultation,
             'messages' => $messages,
             'statusHistories' => $statusHistories,
+            'officialCallCenter' => Setting::getValue('official_call_center'),
         ]);
     }
 }
