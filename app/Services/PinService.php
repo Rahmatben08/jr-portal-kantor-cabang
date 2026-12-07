@@ -91,11 +91,39 @@ class PinService
      */
     public function lockout(string $ticketCode, ?string $ip = null): void
     {
-        Cache::put("consultation_lockout:{$ticketCode}", true, now()->addSeconds(self::LOCKOUT_DURATION_SECONDS));
+        $expiresAt = now()->addSeconds(self::LOCKOUT_DURATION_SECONDS)->timestamp;
+
+        Cache::put("consultation_lockout:{$ticketCode}", $expiresAt, now()->addSeconds(self::LOCKOUT_DURATION_SECONDS));
 
         if ($ip) {
-            Cache::put("consultation_lockout_ip:{$ticketCode}:".md5($ip), true, now()->addSeconds(self::LOCKOUT_DURATION_SECONDS));
+            Cache::put("consultation_lockout_ip:{$ticketCode}:".md5($ip), $expiresAt, now()->addSeconds(self::LOCKOUT_DURATION_SECONDS));
         }
+    }
+
+    /**
+     * Mengembalikan sisa waktu penguncian sementara dalam satuan detik.
+     */
+    public function lockoutRemainingSeconds(string $ticketCode, ?string $ip = null): int
+    {
+        $candidates = [];
+
+        $codeVal = Cache::get("consultation_lockout:{$ticketCode}");
+        if (is_int($codeVal)) {
+            $candidates[] = max(0, $codeVal - now()->timestamp);
+        } elseif ($codeVal === true) {
+            $candidates[] = self::LOCKOUT_DURATION_SECONDS;
+        }
+
+        if ($ip) {
+            $ipVal = Cache::get("consultation_lockout_ip:{$ticketCode}:".md5($ip));
+            if (is_int($ipVal)) {
+                $candidates[] = max(0, $ipVal - now()->timestamp);
+            } elseif ($ipVal === true) {
+                $candidates[] = self::LOCKOUT_DURATION_SECONDS;
+            }
+        }
+
+        return $candidates === [] ? 0 : max($candidates);
     }
 
     /**

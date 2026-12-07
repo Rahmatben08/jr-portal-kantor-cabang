@@ -568,7 +568,7 @@
                                     </h2>
                                     <div class="flex flex-col gap-3 text-[14px] leading-[22px] text-[#475569]">
                                         <p>
-                                            Contohnya, motor tergelincir tanpa melibatkan kendaraan lain. Berdasarkan Pasal 10 UU No. 34 Tahun 1964, kejadian ini tidak termasuk jaminan Jasa Raharja.
+                                            Contohnya, motor tergelincir tanpa melibatkan kendaraan lain. Berdasarkan Pasal 4 ayat (1) UU No. 34 Tahun 1964 jo. Pasal 13 PP No. 18 Tahun 1965, kejadian ini tidak termasuk jaminan Jasa Raharja.
                                         </p>
                                         <div>
                                             <p class="font-medium text-[#1E293B] mb-1">Anda dapat mempertimbangkan BPJS Kesehatan:</p>

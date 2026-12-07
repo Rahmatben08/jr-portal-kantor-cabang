@@ -25,12 +25,14 @@ beforeEach(function () {
     ]);
 });
 
-test('halaman formulir konsultasi dapat diakses publik dengan peringatan privasi', function () {
+test('halaman formulir konsultasi dapat diakses publik dengan peringatan privasi sesuai Figma 08', function () {
     $response = $this->get('/konsultasi');
 
     $response->assertStatus(200);
-    $response->assertSee('Kirim Pertanyaan Konsultasi Santunan');
-    $response->assertSee('Jangan Tuliskan Data Kependudukan');
+    $response->assertSee('Ada pertanyaan tentang santunan?');
+    $response->assertSee('Panduan awal untuk Anda');
+    $response->assertSee('Jaga keamanan data pribadi Anda');
+    $response->assertSee('Pasal 20 ayat (2) huruf a UU No. 27 Tahun 2022');
     $response->assertSee('Kantor Cabang Sumatera Selatan');
 });
 
@@ -48,7 +50,8 @@ test('formulir memvalidasi kewajiban isian dan minimal satu kontak balasan', fun
         ->set('requester_name', '')
         ->set('consent', false)
         ->call('submit')
-        ->assertHasErrors(['office_id', 'subject', 'body', 'requester_name', 'consent']);
+        ->assertHasErrors(['office_id', 'subject', 'body', 'requester_name', 'consent'])
+        ->assertSee('Mohon periksa kembali');
 
     // Validasi kontak: harus ada minimal email atau telepon
     Livewire::test(ConsultationForm::class)
@@ -133,9 +136,9 @@ test('halaman konfirmasi menampilkan PIN sekali lihat dan menyembunyikannya saat
 
     $response->assertStatus(200);
     $response->assertHeader('Cache-Control', 'max-age=0, must-revalidate, no-cache, no-store, private');
-    $response->assertSee('Pertanyaan Konsultasi Berhasil Dicatat');
+    $response->assertSee('Pertanyaan Anda berhasil dicatat');
     $response->assertSee('KS-20261121-ABCD');
-    $response->assertSee('SIMPAN KODE &amp; PIN ANDA SEKARANG', false);
+    $response->assertSee('Simpan kode tiket dan PIN Anda');
     // Cek masing-masing digit PIN tampil
     foreach (str_split('482915') as $digit) {
         $response->assertSee($digit);
@@ -147,5 +150,5 @@ test('halaman konfirmasi menampilkan PIN sekali lihat dan menyembunyikannya saat
     $responseReload->assertStatus(200);
     $responseReload->assertSee('Informasi Kredensial Telah Diamankan');
     $responseReload->assertDontSee('KS-20261121-ABCD');
-    $responseReload->assertDontSee('SIMPAN KODE &amp; PIN ANDA SEKARANG', false);
+    $responseReload->assertDontSee('Simpan kode tiket dan PIN Anda');
 });
