@@ -1,134 +1,215 @@
-<x-app-layout title="Dasar Hukum & Besaran Santunan">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        <x-breadcrumb :items="[['label' => 'Dasar Hukum & Besaran Santunan']]" />
+@php
+    $allBenefits = $benefitsRoad->concat($benefitsPub)->keyBy('code');
+    $formatRupiah = static fn (?int $amount): string => $amount !== null
+        ? 'Rp'.number_format($amount, 0, ',', '.')
+        : '—';
+    $formatJuta = static fn (?int $amount): string => $amount !== null
+        ? 'Rp'.number_format($amount / 1_000_000, 0, ',', '.').' juta'
+        : '—';
 
-        <div class="space-y-2">
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Dasar Hukum & Besaran Santunan Resmi
+    $deathAmount = $allBenefits->get('DEATH_ROAD')?->amount;
+    $medicalRoadAmount = $allBenefits->get('MEDICAL_ROAD')?->amount;
+    $medicalAirAmount = $allBenefits->get('MEDICAL_PUB_AIR')?->amount;
+    $disabilityAmount = $allBenefits->get('PERM_DISABILITY_ROAD')?->amount;
+    $burialAmount = $allBenefits->get('BURIAL_ROAD')?->amount;
+    $firstAidAmount = $allBenefits->get('FIRST_AID_ROAD')?->amount;
+    $ambulanceAmount = $allBenefits->get('AMBULANCE_ROAD')?->amount;
+
+    $hasUnverified = $regulations->contains('needs_verification', true);
+    $jdihUrl = $regulations->firstWhere('code', 'PMK-15-2017')?->source_url
+        ?? $regulations->first()?->source_url
+        ?? 'https://jdih.jasaraharja.co.id';
+@endphp
+
+<x-app-layout title="Dasar Hukum Layanan Jasa Raharja">
+    <div class="bg-white lg:bg-[#F8FAFC]">
+        <div class="max-w-[1280px] mx-auto px-5 lg:px-12 py-6 lg:py-10 flex flex-col gap-4 lg:gap-5">
+            {{-- Tajuk & Pengantar (Figma 72:2 Desktop & 154:27 Mobile) --}}
+            <h1 class="font-bold text-[20px] leading-[26px] text-[#1E293B] lg:text-[32px] lg:leading-[40px] lg:text-[#0B4F8A]">
+                <span class="lg:hidden">Dasar hukum &amp; regulasi</span>
+                <span class="hidden lg:inline">Dasar hukum layanan Jasa Raharja</span>
             </h1>
-            <p class="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
-                Seluruh besaran santunan dan mekanisme penjaminan kecelakaan PT Jasa Raharja bersumber murni dari teks peraturan perundang-undangan Republik Indonesia yang berlaku secara sah.
+
+            <p class="lg:hidden text-[14px] leading-[20px] text-[#64748B]">
+                Kenali aturan yang menjadi dasar perlindungan kecelakaan dari PT Jasa Raharja.
             </p>
+            <p class="hidden lg:block text-[17px] leading-[26px] text-[#475569]">
+                Kenali aturan yang mendasari perlindungan penumpang dan korban kecelakaan lalu lintas jalan.
+            </p>
+
+            {{-- Kotak Panduan Awal (Figma 196:12 Desktop & 196:15 Mobile) --}}
+            <section class="bg-[#EFF6FF] border border-[#CBD5E1] rounded-[10px] lg:rounded-[12px] p-3.5 lg:px-6 lg:py-5 flex flex-col gap-2 lg:gap-1.5">
+                <h2 class="font-bold text-[13px] leading-[19px] text-[#1E293B] lg:text-[16px] lg:leading-[24px] lg:text-[#0F172A]">
+                    Panduan awal, bukan keputusan klaim
+                </h2>
+                <p class="lg:hidden text-[13px] leading-[19px] text-[#334155]">
+                    Informasi dan simulasi persyaratan di sini membantu Anda memahami langkah awal. Penetapan hak dan persetujuan klaim tetap menjadi kewenangan pejabat penilai PT Jasa Raharja (Persero).
+                </p>
+                <p class="hidden lg:block text-[16px] leading-[24px] text-[#475569]">
+                    Informasi dan simulasi persyaratan di portal ini membantu Anda memahami proses klaim. Penetapan hak dan persetujuan klaim tetap menjadi kewenangan pejabat penilai PT Jasa Raharja (Persero).
+                </p>
+            </section>
+
+            {{-- Status Verifikasi Sumber (Figma 72:29 Desktop & 154:11 Mobile) --}}
+            @if ($hasUnverified)
+                <div class="lg:hidden inline-flex items-start self-start bg-[#FFFBEB] border border-[#FDE68A] rounded-[6px] px-2.5 py-2">
+                    <p class="font-bold text-[12px] leading-[18px] text-[#92400E]">
+                        Sedang diverifikasi ke sumber resmi (JDIH)
+                    </p>
+                </div>
+
+                <section class="hidden lg:flex bg-[#FFFBEB] border border-[#FEF3C7] rounded-[12px] px-6 py-5 flex-col gap-1">
+                    <h2 class="font-bold text-[16px] leading-[24px] text-[#78350F]">
+                        Verifikasi sumber masih berlangsung
+                    </h2>
+                    <p class="text-[16px] leading-[24px] text-[#665638]">
+                        Ringkasan di bawah ini sedang dicocokkan dengan sumber resmi. Rujukan: jdih.jasaraharja.co.id.
+                    </p>
+                </section>
+            @endif
+
+            {{-- Kartu 1: UU No. 33 Tahun 1964 (Figma 72:33 Desktop & 154:13 Mobile) --}}
+            <article class="bg-white border border-[#E2E8F0] rounded-[10px] lg:rounded-[12px] p-4 lg:px-7 lg:py-6 flex flex-col gap-2 lg:gap-3.5">
+                <div class="lg:hidden flex flex-col gap-2">
+                    <h2 class="font-bold text-[16px] leading-[22px] text-[#1E293B]">
+                        UU No. 33 Tahun 1964
+                    </h2>
+                    <p class="font-semibold text-[14px] leading-[20px] text-[#016DB7]">
+                        Dana Pertanggungan Wajib Kecelakaan Penumpang
+                    </p>
+                    <p class="text-[14px] leading-[20px] text-[#334155]">
+                        Melindungi penumpang sah angkutan umum darat, laut, danau, sungai, dan udara, sejak naik hingga tiba di tujuan yang sah.
+                    </p>
+                </div>
+
+                <div class="hidden lg:flex flex-col gap-3.5">
+                    <div class="flex items-center justify-between gap-4">
+                        <h2 class="font-bold text-[20px] leading-[28px] text-[#0F172A]">
+                            Undang-Undang Dana Pertanggungan Wajib Kecelakaan Penumpang
+                        </h2>
+                        <span class="bg-[#F1F5F9] px-3 py-1.5 rounded-[6px] font-bold text-[14px] leading-[20px] text-[#0B4F8A] whitespace-nowrap shrink-0">
+                            UU No. 33 Tahun 1964
+                        </span>
+                    </div>
+                    <p class="text-[16px] leading-[24px] text-[#475569]">
+                        Mengatur jaminan bagi penumpang sah angkutan umum darat, laut, danau, sungai, dan udara, sejak naik hingga tiba di pelabuhan atau tujuan yang sah.
+                    </p>
+                    <ul class="flex flex-col gap-2 text-[16px] leading-[24px]">
+                        <li class="flex items-start gap-2.5">
+                            <span class="font-bold text-[#0B4F8A]" aria-hidden="true">•</span>
+                            <span class="font-medium text-[#0F172A]">Santunan diberikan untuk korban luka-luka, cacat tetap, atau meninggal dunia melalui ahli waris yang sah.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="font-bold text-[#0B4F8A]" aria-hidden="true">•</span>
+                            <span class="font-medium text-[#0F172A]">Iuran Wajib (IW) dibayarkan bersamaan dengan pembelian tiket resmi angkutan umum.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="font-bold text-[#0B4F8A]" aria-hidden="true">•</span>
+                            <span class="font-medium text-[#0F172A]">Berkas santunan diajukan paling lambat 6 bulan setelah kecelakaan.</span>
+                        </li>
+                    </ul>
+                </div>
+            </article>
+
+            {{-- Kartu 2: UU No. 34 Tahun 1964 (Figma 72:49 Desktop & 154:17 Mobile) --}}
+            <article class="bg-white border border-[#E2E8F0] rounded-[10px] lg:rounded-[12px] p-4 lg:px-7 lg:py-6 flex flex-col gap-2 lg:gap-3.5">
+                <div class="lg:hidden flex flex-col gap-2">
+                    <h2 class="font-bold text-[16px] leading-[22px] text-[#1E293B]">
+                        UU No. 34 Tahun 1964
+                    </h2>
+                    <p class="font-semibold text-[14px] leading-[20px] text-[#016DB7]">
+                        Dana Kecelakaan Lalu Lintas Jalan
+                    </p>
+                    <p class="text-[14px] leading-[20px] text-[#334155]">
+                        Memberikan santunan bagi pihak ketiga yang menjadi korban kecelakaan akibat kendaraan bermotor lain. Tidak mencakup kecelakaan tunggal kendaraan pribadi.
+                    </p>
+                </div>
+
+                <div class="hidden lg:flex flex-col gap-3.5">
+                    <div class="flex items-center justify-between gap-4">
+                        <h2 class="font-bold text-[20px] leading-[28px] text-[#0F172A]">
+                            Undang-Undang Dana Kecelakaan Lalu Lintas Jalan
+                        </h2>
+                        <span class="bg-[#F1F5F9] px-3 py-1.5 rounded-[6px] font-bold text-[14px] leading-[20px] text-[#0B4F8A] whitespace-nowrap shrink-0">
+                            UU No. 34 Tahun 1964
+                        </span>
+                    </div>
+                    <p class="text-[16px] leading-[24px] text-[#475569]">
+                        Mengatur jaminan bagi pihak ketiga di luar kendaraan bermotor penyebab kecelakaan lalu lintas ganda, termasuk pejalan kaki dan pengendara lain yang tertabrak.
+                    </p>
+                    <ul class="flex flex-col gap-2 text-[16px] leading-[24px]">
+                        <li class="flex items-start gap-2.5">
+                            <span class="font-bold text-[#0B4F8A]" aria-hidden="true">•</span>
+                            <span class="font-medium text-[#0F172A]">SWDKLLJ (Sumbangan Wajib Dana Kecelakaan Lalu Lintas Jalan) dibayar bersama PKB tahunan di Samsat.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="font-bold text-[#0B4F8A]" aria-hidden="true">•</span>
+                            <span class="font-medium text-[#0F172A]">Perlindungan mencakup kecelakaan antar kendaraan bermotor atau kendaraan yang menabrak pejalan kaki.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="font-bold text-[#0B4F8A]" aria-hidden="true">•</span>
+                            <span class="font-medium text-[#0F172A]">Perlu diketahui: kecelakaan tunggal kendaraan pribadi umumnya berada di luar lingkup perlindungan UU No. 34/1964.</span>
+                        </li>
+                    </ul>
+                </div>
+            </article>
+
+            {{-- Kartu 3: PMK No. 15 & 16 / PMK.010 / 2017 (Figma 72:65 Desktop & 154:21 Mobile) --}}
+            <article class="bg-white border border-[#E2E8F0] rounded-[10px] lg:rounded-[12px] p-4 lg:px-7 lg:py-6 flex flex-col gap-2 lg:gap-3.5">
+                <div class="lg:hidden flex flex-col gap-2">
+                    <h2 class="font-bold text-[16px] leading-[22px] text-[#1E293B]">
+                        PMK No. 15 &amp; 16/PMK.010/2017
+                    </h2>
+                    <p class="font-semibold text-[14px] leading-[20px] text-[#016DB7]">
+                        Besaran santunan &amp; batas biaya perawatan
+                    </p>
+                    <p class="text-[14px] leading-[20px] text-[#334155]">
+                        Mengatur santunan meninggal dunia {{ $formatJuta($deathAmount) }}, cacat tetap maksimal {{ $formatJuta($disabilityAmount) }}, serta penggantian biaya perawatan medis di rumah sakit {{ $formatJuta($medicalRoadAmount) }}.
+                    </p>
+                </div>
+
+                <div class="hidden lg:flex flex-col gap-3.5">
+                    <div class="flex items-center justify-between gap-4">
+                        <h2 class="font-bold text-[20px] leading-[28px] text-[#0F172A]">
+                            Besaran santunan dan biaya perawatan
+                        </h2>
+                        <span class="bg-[#F1F5F9] px-3 py-1.5 rounded-[6px] font-bold text-[14px] leading-[20px] text-[#0B4F8A] whitespace-nowrap shrink-0">
+                            PMK No. 15 &amp; 16 / PMK.010 / 2017
+                        </span>
+                    </div>
+                    <p class="text-[16px] leading-[24px] text-[#475569]">
+                        Mengatur batas maksimal santunan yang berlaku di seluruh Indonesia.
+                    </p>
+                    <ul class="flex flex-col gap-2 text-[16px] leading-[24px]">
+                        <li class="flex items-start gap-2.5">
+                            <span class="font-bold text-[#0B4F8A]" aria-hidden="true">•</span>
+                            <span class="font-medium text-[#0F172A]">Meninggal dunia: {{ $formatRupiah($deathAmount) }}, diberikan kepada ahli waris yang sah.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="font-bold text-[#0B4F8A]" aria-hidden="true">•</span>
+                            <span class="font-medium text-[#0F172A]">Perawatan dan pengobatan luka-luka: maksimal {{ $formatRupiah($medicalRoadAmount) }} (darat/laut) atau {{ $formatRupiah($medicalAirAmount) }} (udara).</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="font-bold text-[#0B4F8A]" aria-hidden="true">•</span>
+                            <span class="font-medium text-[#0F172A]">Cacat tetap: maksimal {{ $formatRupiah($disabilityAmount) }}.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="font-bold text-[#0B4F8A]" aria-hidden="true">•</span>
+                            <span class="font-medium text-[#0F172A]">Biaya penguburan bagi korban tanpa ahli waris sah: {{ $formatRupiah($burialAmount) }}; P3K: {{ $formatRupiah($firstAidAmount) }}; ambulans: {{ $formatRupiah($ambulanceAmount) }}.</span>
+                        </li>
+                    </ul>
+                </div>
+            </article>
+
+            {{-- Tombol Mobile Sumber Resmi JDIH (Figma 154:25) --}}
+            <a
+                href="{{ $jdihUrl }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="lg:hidden w-full h-12 px-3 rounded-[8px] bg-white border border-[#016DB7] hover:bg-[#EFF6FF] font-bold text-[14px] leading-[20px] text-[#016DB7] flex items-center justify-center transition-colors"
+            >
+                Lihat sumber resmi di JDIH →
+            </a>
         </div>
-
-        <!-- Tabel Peraturan Perundang-undangan -->
-        <x-card title="Daftar Peraturan Perundang-undangan Acuan">
-            <div class="overflow-x-auto border border-slate-200 rounded-lg">
-                <table class="w-full text-sm text-left">
-                    <thead class="bg-slate-50 text-slate-700 text-xs uppercase font-semibold border-b border-slate-200">
-                        <tr>
-                            <th class="px-4 py-3">Kode</th>
-                            <th class="px-4 py-3">Nama Peraturan</th>
-                            <th class="px-4 py-3">Nomor & Tahun</th>
-                            <th class="px-4 py-3">Mulai Berlaku</th>
-                            <th class="px-4 py-3">Teks Primer Resmi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @foreach ($regulations as $reg)
-                            <tr class="hover:bg-slate-50/60 transition-colors">
-                                <td class="px-4 py-3 font-mono text-xs font-bold text-[#0B4F8A]">
-                                    {{ $reg->code }}
-                                </td>
-                                <td class="px-4 py-3 font-medium text-slate-900">
-                                    {{ $reg->title }}
-                                </td>
-                                <td class="px-4 py-3 text-slate-600">
-                                    {{ $reg->number }}
-                                </td>
-                                <td class="px-4 py-3 text-slate-600 font-mono text-xs">
-                                    {{ $reg->effective_from?->format('d M Y') ?? '—' }}
-                                </td>
-                                <td class="px-4 py-3">
-                                    <a
-                                        href="{{ $reg->source_url }}"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        class="inline-flex items-center gap-1 text-xs font-semibold text-[#0B4F8A] hover:underline"
-                                    >
-                                        <span>Buka Dokumen</span>
-                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
-                                        </svg>
-                                    </a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </x-card>
-
-        <!-- Tabel Besaran Santunan Lalu Lintas Jalan (PMK 16/2017) -->
-        <x-card title="Plafon Santunan Kecelakaan Lalu Lintas Jalan (UU 34/1964 & PMK 16/2017)">
-            <div class="overflow-x-auto border border-slate-200 rounded-lg">
-                <table class="w-full text-sm text-left">
-                    <thead class="bg-slate-50 text-slate-700 text-xs uppercase font-semibold border-b border-slate-200">
-                        <tr>
-                            <th class="px-4 py-3">Jenis Hak Santunan</th>
-                            <th class="px-4 py-3">Sifat Plafon</th>
-                            <th class="px-4 py-3">Besaran Maksimal</th>
-                            <th class="px-4 py-3">Penerima Hak / Rujukan</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @foreach ($benefitsRoad as $b)
-                            <tr class="hover:bg-slate-50/60 transition-colors">
-                                <td class="px-4 py-3 font-semibold text-slate-900">
-                                    {{ $b->name }}
-                                </td>
-                                <td class="px-4 py-3">
-                                    <x-badge type="info">{{ $b->kind->label() }}</x-badge>
-                                </td>
-                                <td class="px-4 py-3 font-extrabold text-[#0B4F8A] font-mono">
-                                    Rp {{ number_format($b->amount, 0, ',', '.') }}
-                                </td>
-                                <td class="px-4 py-3 text-xs text-slate-600">
-                                    {{ $b->unit_note ?? $b->article_ref }}
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </x-card>
-
-        <!-- Tabel Besaran Santunan Penumpang Angkutan Umum (PMK 15/2017) -->
-        <x-card title="Plafon Santunan Penumpang Angkutan Umum (UU 33/1964 & PMK 15/2017)">
-            <div class="overflow-x-auto border border-slate-200 rounded-lg">
-                <table class="w-full text-sm text-left">
-                    <thead class="bg-slate-50 text-slate-700 text-xs uppercase font-semibold border-b border-slate-200">
-                        <tr>
-                            <th class="px-4 py-3">Moda Transportasi</th>
-                            <th class="px-4 py-3">Jenis Santunan</th>
-                            <th class="px-4 py-3">Besaran Maksimal</th>
-                            <th class="px-4 py-3">Rujukan Ketentuan</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @foreach ($benefitsPub as $b)
-                            <tr class="hover:bg-slate-50/60 transition-colors">
-                                <td class="px-4 py-3 font-bold text-slate-700 uppercase text-xs">
-                                    {{ $b->transport_mode?->label() ?? 'Semua Moda' }}
-                                </td>
-                                <td class="px-4 py-3 font-semibold text-slate-900">
-                                    {{ $b->name }}
-                                </td>
-                                <td class="px-4 py-3 font-extrabold text-[#0B4F8A] font-mono">
-                                    Rp {{ number_format($b->amount, 0, ',', '.') }}
-                                </td>
-                                <td class="px-4 py-3 text-xs text-slate-600">
-                                    {{ $b->article_ref ?? 'PMK 15/2017' }}
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </x-card>
-
-        <x-alert type="info" title="Penafian Status Data Hukum">
-            Data hukum di atas disajikan untuk tujuan informatif dan akademik. Keputusan persetujuan dan verifikasi keabsahan klaim dilakukan secara resmi oleh petugas kantor cabang PT Jasa Raharja yang berwenang.
-        </x-alert>
     </div>
 </x-app-layout>
