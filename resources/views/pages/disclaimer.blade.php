@@ -1,63 +1,87 @@
-<x-app-layout title="Penafian Akademik & Batasan Sistem">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        <x-breadcrumb :items="[['label' => 'Penafian Akademik']]" />
-
-        <div class="space-y-2">
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Penafian Akademik & Batasan Sistem
+<x-app-layout title="Penafian Hukum & Akademik">
+    <div class="bg-white lg:bg-[#F8FAFC]">
+        <div class="max-w-[1280px] mx-auto px-4 lg:px-12 py-5 lg:py-9 flex flex-col gap-3 lg:gap-4">
+            {{-- Tajuk & Pengantar (Figma 73:152 Desktop & 154:316 Mobile) --}}
+            <h1 class="font-bold text-[20px] leading-[28px] text-[#1E293B] lg:text-[30px] lg:leading-[38px] lg:text-[#0B4F8A]">
+                <span class="lg:hidden">Informasi hukum &amp; akademik</span>
+                <span class="hidden lg:inline">Penafian hukum &amp; akademik</span>
             </h1>
-            <p class="text-sm text-slate-500">
-                Pernyataan Resmi Batasan Prototipe Penelitian Tugas Akhir 2026.
+
+            <p class="hidden lg:block text-[16px] leading-[24px] text-[#475569]">
+                Kenali tujuan prototipe ini, penggunaan data simulasi, dan kanal layanan resmi sebelum melanjutkan.
             </p>
-        </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6 text-sm text-slate-700 leading-relaxed shadow-xs">
-            <section class="space-y-2">
-                <h2 class="text-base font-bold text-slate-900">1. Identitas Penulis dan Penelitian</h2>
-                <p>
-                    Aplikasi ini dirancang dan dikembangkan sebagai produk penelitian Tugas Akhir oleh:
-                </p>
-                <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-1 font-mono text-xs text-slate-800">
-                    <p><strong>Nama Peneliti:</strong> Ghali Rahmat Ben Bela</p>
-                    <p><strong>Nomor Induk Mahasiswa (NIM):</strong> 062440833380</p>
-                    <p><strong>Kelas:</strong> 5MIO</p>
-                    <p><strong>Program Studi:</strong> Sarjana Terapan (D-IV) Manajemen Informatika</p>
-                    <p><strong>Jurusan:</strong> Manajemen Informatika</p>
-                    <p><strong>Institusi:</strong> Politeknik Negeri Sriwijaya (Polsri), Palembang</p>
-                    <p><strong>Tahun Akademik:</strong> 2026</p>
-                </div>
-            </section>
+            {{-- Versi Mobile (Figma 154:302–315) --}}
+            <div class="lg:hidden flex flex-col gap-3">
+                <section class="bg-[#FFFBEB] border border-[#DE9E4D] border-l-[3px] rounded-[8px] p-3.5 flex flex-col gap-2 text-[14px] leading-[20px]">
+                    <h2 class="font-bold text-[#1E293B]">Prototipe akademik, bukan situs resmi</h2>
+                    <p class="text-[#334155]">
+                        Ini bukan situs resmi PT Jasa Raharja (Persero). Untuk pengajuan resmi, silakan gunakan kanal resmi perusahaan.
+                    </p>
+                </section>
 
-            <section class="space-y-2 pt-4 border-t border-slate-100">
-                <h2 class="text-base font-bold text-slate-900">2. Penegasan Status Non-Resmi</h2>
-                <p>
-                    Situs web ini <strong>BUKAN SITUS RESMI OPERASIONAL PT JASA RAHARJA (PERSERO)</strong>. Seluruh merek, lambang, nama korporat, serta format peraturan perundang-undangan digunakan semata-mata sebagai objek kajian perancangan sistem informasi akademik Tugas Akhir mahasiswa.
-                </p>
-            </section>
+                <section class="bg-white border border-[#E2E8F0] rounded-[8px] p-3.5 flex flex-col gap-2 text-[14px] leading-[20px]">
+                    <h2 class="font-bold text-[#1E293B]">1. Tujuan penelitian</h2>
+                    <p class="text-[#334155]">
+                        Prototipe ini dikembangkan khusus untuk Tugas Akhir / Skripsi tahun 2026 pada Program Studi D-IV Manajemen Informatika, Politeknik Negeri Sriwijaya (Polsri), Palembang.
+                    </p>
+                </section>
 
-            <section class="space-y-2 pt-4 border-t border-slate-100">
-                <h2 class="text-base font-bold text-slate-900">3. Sifat Layanan Non-Transaksional</h2>
-                <p>
-                    Sistem ini bersifat murni <strong>informatif dan konsultatif edukatif</strong>:
-                </p>
-                <ul class="list-disc list-inside space-y-1 pl-2 text-slate-600">
-                    <li>Tidak memproses pencairan atau pembayaran dana santunan secara riil.</li>
-                    <li>Tidak melakukan penetapan keputusan sah atas penerimaan atau penolakan berkas klaim santunan.</li>
-                    <li>Tidak terhubung secara langsung (*direct integration*) dengan basis data operasional rahasia internal PT Jasa Raharja.</li>
-                </ul>
-            </section>
+                <section class="bg-white border border-[#E2E8F0] rounded-[8px] p-3.5 flex flex-col gap-2 text-[14px] leading-[20px]">
+                    <h2 class="font-bold text-[#1E293B]">2. Data hanya untuk simulasi</h2>
+                    <p class="text-[#334155]">
+                        Nomor telepon, alamat kantor cabang, jadwal layanan, dan tiket di sini adalah data tiruan yang digunakan hanya untuk uji coba sistem.
+                    </p>
+                </section>
 
-            <section class="space-y-2 pt-4 border-t border-slate-100">
-                <h2 class="text-base font-bold text-slate-900">4. Prosedur Klaim Santunan yang Sah</h2>
-                <p>
-                    Bagi masyarakat yang mengalami musibah kecelakaan lalu lintas atau keluarganya menjadi korban kecelakaan, prosedur pengurusan santunan yang sah wajib dilakukan melalui:
-                </p>
-                <ol class="list-decimal list-inside space-y-1 pl-2 text-slate-600">
-                    <li>Melaporkan kejadian kepada unit Satlantas Polres setempat untuk diterbitkan Laporan Polisi (LP).</li>
-                    <li>Menghubungi petugas Jasa Raharja di rumah sakit yang merawat atau mendatangi kantor cabang resmi terdekat.</li>
-                    <li>Menghubungi Call Center resmi PT Jasa Raharja di nomor telepon <strong>1500020</strong> atau mengunjungi situs resmi <strong><a href="https://www.jasaraharja.co.id" target="_blank" rel="noopener noreferrer" class="text-[#0B4F8A] hover:underline">www.jasaraharja.co.id</a></strong>.</li>
-                </ol>
-            </section>
+                <section class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[8px] p-3.5 flex flex-col gap-1 text-[14px] leading-[20px]">
+                    <h2 class="font-bold text-[#1E293B]">Tentang peneliti</h2>
+                    <p class="font-semibold text-[#334155]">Ghali Rahmat Ben Bela (NIM 062440833380)</p>
+                    <p class="text-[#334155]">D-IV Manajemen Informatika</p>
+                    <p class="text-[#334155]">Politeknik Negeri Sriwijaya</p>
+                </section>
+            </div>
+
+            {{-- Versi Desktop (Figma 73:179–193) --}}
+            <div class="hidden lg:flex bg-white border border-[#E2E8F0] rounded-[12px] px-7 py-6 flex-col gap-5">
+                <section class="flex flex-col gap-1.5">
+                    <h2 class="font-bold text-[17px] leading-[24px] text-[#0F172A]">
+                        1. Prototipe untuk penelitian akademik
+                    </h2>
+                    <p class="text-[16px] leading-[23px] text-[#475569]">
+                        Situs ini dikembangkan untuk Tugas Akhir / Skripsi tahun 2026 pada Program Studi D-IV Manajemen Informatika, Jurusan Manajemen Informatika, Politeknik Negeri Sriwijaya (Polsri), Palembang.
+                    </p>
+                </section>
+
+                <section class="flex flex-col gap-1.5">
+                    <h2 class="font-bold text-[17px] leading-[24px] text-[#0F172A]">
+                        2. Bukan situs atau kanal pengajuan resmi
+                    </h2>
+                    <p class="text-[16px] leading-[23px] text-[#475569]">
+                        @if (filled($officialCallCenter))
+                            Situs ini bukan situs resmi PT Jasa Raharja (Persero). Untuk mengajukan santunan, silakan kunjungi kantor cabang resmi, gunakan aplikasi JRku / JR Care, atau hubungi kanal resmi {{ $officialCallCenter }}.
+                        @else
+                            Situs ini bukan situs resmi PT Jasa Raharja (Persero). Untuk mengajukan santunan, silakan kunjungi kantor cabang resmi atau gunakan aplikasi JRku / JR Care.
+                        @endif
+                    </p>
+                </section>
+
+                <section class="flex flex-col gap-1.5">
+                    <h2 class="font-bold text-[17px] leading-[24px] text-[#0F172A]">
+                        3. Data simulasi, tidak mengikat secara hukum
+                    </h2>
+                    <p class="text-[16px] leading-[23px] text-[#475569]">
+                        Nomor telepon, alamat kantor, jadwal operasional, nomor tiket, dan nama petugas di portal ini digunakan sebagai data simulasi untuk penelitian akademik dan evaluasi sistem, bukan sebagai acuan layanan resmi.
+                    </p>
+                </section>
+
+                <section class="bg-[#EFF6FF] rounded-[8px] px-5 py-4 flex flex-col gap-1 leading-[21px]">
+                    <h2 class="font-bold text-[14px] text-[#0B4F8A]">Pengembang &amp; peneliti</h2>
+                    <p class="font-medium text-[15px] text-[#475569]">Ghali Rahmat Ben Bela (NIM 062440833380)</p>
+                    <p class="text-[15px] text-[#475569]">Program Studi D-IV Manajemen Informatika, Jurusan Manajemen Informatika</p>
+                    <p class="font-bold text-[15px] text-[#475569]">Politeknik Negeri Sriwijaya (Polsri), Palembang — 2026</p>
+                </section>
+            </div>
         </div>
     </div>
 </x-app-layout>

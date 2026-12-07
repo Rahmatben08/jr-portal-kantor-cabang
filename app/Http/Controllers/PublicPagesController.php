@@ -222,7 +222,11 @@ class PublicPagesController extends Controller
      */
     public function disclaimer(): View
     {
-        return view('pages.disclaimer');
+        $channels = Setting::getFooterOfficialChannels();
+
+        return view('pages.disclaimer', [
+            'officialCallCenter' => $channels['official_call_center']['value'],
+        ]);
     }
 
     /**
