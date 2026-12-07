@@ -12,6 +12,7 @@ use App\Enums\ConsultationTopic;
 use App\Enums\UserRole;
 use App\Livewire\ConsultationTracker;
 use App\Models\Office;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -283,4 +284,82 @@ test('riwayat status TIDAK PERNAH membocorkan note, nama petugas, atau alasan es
     expect($htmlSpam)
         ->not->toContain('ALASAN_SPAM_INTERNAL_RAHASIA')
         ->not->toContain('Petugas Rahasia Internal');
+});
+
+test('halaman pelacak menangani setting official_call_center berbentuk array bersumber tanpa galat pada keadaan biasa dan terkunci', function () {
+    Setting::query()->create([
+        'key' => 'official_call_center',
+        'value' => [
+            'value' => '1500020',
+            'source_url' => 'https://www.jasaraharja.co.id/id',
+            'fetched_at' => '2026-12-07',
+        ],
+    ]);
+    Setting::clearFooterOfficialChannelsCache();
+
+    // 1. Keadaan biasa (10)
+    $this->get('/konsultasi/lacak')
+        ->assertStatus(200)
+        ->assertSee('Hubungi Contact Center 1500020.');
+
+    $component = Livewire::test(ConsultationTracker::class)
+        ->assertSee('Hubungi Contact Center 1500020.');
+
+    // 2. Keadaan terkunci (10c — 5x gagal berturut-turut)
+    $component->set('ticket_code', $this->consultation->ticket_code);
+    for ($i = 1; $i <= 5; $i++) {
+        $component->set('pin', '11111'.$i)->call('verify');
+    }
+
+    $component
+        ->assertSet('isLocked', true)
+        ->assertSee('Pelacakan dijeda sementara')
+        ->assertSee('Hubungi Contact Center 1500020')
+        ->assertSee('href="tel:1500020"', false);
+});
+
+test('halaman pelacak tidak menampilkan elemen kontak saat setting official_call_center kosong', function () {
+    Setting::query()->where('key', 'official_call_center')->delete();
+    Setting::clearFooterOfficialChannelsCache();
+
+    // 1. Keadaan biasa (10)
+    $component = Livewire::test(ConsultationTracker::class)
+        ->assertDontSee('Hubungi Contact Center')
+        ->assertDontSee('tel:');
+
+    // 2. Keadaan terkunci (10c)
+    $component->set('ticket_code', $this->consultation->ticket_code);
+    for ($i = 1; $i <= 5; $i++) {
+        $component->set('pin', '22222'.$i)->call('verify');
+    }
+
+    $component
+        ->assertSet('isLocked', true)
+        ->assertSee('Pelacakan dijeda sementara')
+        ->assertDontSee('Hubungi Contact Center')
+        ->assertDontSee('tel:');
+});
+
+test('halaman pelacak tetap berfungsi saat setting official_call_center berupa string biasa', function () {
+    Setting::query()->create([
+        'key' => 'official_call_center',
+        'value' => '1500020',
+    ]);
+    Setting::clearFooterOfficialChannelsCache();
+
+    // 1. Keadaan biasa (10)
+    $component = Livewire::test(ConsultationTracker::class)
+        ->assertSee('Hubungi Contact Center 1500020.');
+
+    // 2. Keadaan terkunci (10c)
+    $component->set('ticket_code', $this->consultation->ticket_code);
+    for ($i = 1; $i <= 5; $i++) {
+        $component->set('pin', '33333'.$i)->call('verify');
+    }
+
+    $component
+        ->assertSet('isLocked', true)
+        ->assertSee('Pelacakan dijeda sementara')
+        ->assertSee('Hubungi Contact Center 1500020')
+        ->assertSee('href="tel:1500020"', false);
 });
