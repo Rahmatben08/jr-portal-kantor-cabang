@@ -148,6 +148,28 @@ test('panduan wizard santunan dapat diakses dan berganti langkah sesuai Figma 04
         ->assertSee('Ringkasan panduan belum dapat ditentukan');
 });
 
+test('halaman cetak panduan A4 sesuai Figma 06c dapat diakses untuk semua tipe perlindungan', function () {
+    $resRoad = $this->get('/panduan-santunan/cetak?scenario=luka&coverageType=road_traffic');
+    $resRoad->assertStatus(200);
+    $resRoad->assertSee('Panduan persyaratan');
+    $resRoad->assertSee('Simulasi riset akademis');
+    $resRoad->assertSee('Sedang diverifikasi terhadap sumber resmi (JDIH)');
+    $resRoad->assertSee('Maksimal 6 bulan sejak tanggal kecelakaan');
+    $resRoad->assertSee('Rp20.000.000');
+    $resRoad->assertSee('Berkas yang perlu Anda bawa');
+    $resRoad->assertSee('Pemohon / keluarga');
+    $resRoad->assertSee('Petugas verifikasi kantor cabang');
+
+    $resAir = $this->get('/panduan-santunan/cetak?scenario=luka&coverageType=public_transport&transportMode=air');
+    $resAir->assertStatus(200);
+    $resAir->assertSee('UU No. 33 Tahun 1964');
+    $resAir->assertSee('Rp25.000.000');
+
+    $resUnknown = $this->get('/panduan-santunan/cetak?scenario=meninggal&coverageType=unknown');
+    $resUnknown->assertStatus(200);
+    $resUnknown->assertSee('UU No. 33 &amp; UU No. 34 Tahun 1964', false);
+});
+
 test('halaman dasar hukum, faq, berita, kanal resmi, privasi, dan penafian dapat diakses', function () {
     // 1. Dasar Hukum
     $resRegulations = $this->get('/dasar-hukum');
