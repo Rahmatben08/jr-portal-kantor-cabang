@@ -224,12 +224,13 @@ test('halaman dasar hukum, faq, berita, kanal resmi, privasi, dan penafian dapat
     $resChannels->assertDontSee('1500020');
     $resChannels->assertDontSee('081210500500');
 
-    // 5. Privasi (07f) — tanpa klaim autentikasi berlapis / 2FA sebelum Tahap C
+    // 5. Privasi (07f) — redaksi akurat pasca Tahap C (peran dibatasi & akun admin wajib 2FA, tanpa klaim "autentikasi berlapis")
     $resPrivacy = $this->get('/privasi');
     $resPrivacy->assertStatus(200);
     $resPrivacy->assertSee('Kebijakan Privasi');
     $resPrivacy->assertSee('UU PDP');
     $resPrivacy->assertSee('UU No. 27 Tahun 2022');
+    $resPrivacy->assertSee('Akses ke panel pengelolaan dibatasi sesuai peran, dan akun admin wajib menggunakan autentikasi dua faktor.');
     $resPrivacy->assertDontSee('autentikasi berlapis');
 
     // 6. Penafian (07g) — tanpa hardcode nomor call center saat setting kosong
