@@ -111,6 +111,15 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     }
 
     /**
+     * Menentukan apakah peran pengguna wajib mengaktifkan autentikasi dua faktor (2FA).
+     * Wajib untuk Admin Pusat dan Admin Kantor; opsional untuk Petugas Layanan.
+     */
+    public function requiresMultiFactorAuthentication(): bool
+    {
+        return $this->isSuperAdmin() || $this->isBranchAdmin();
+    }
+
+    /**
      * Menentukan apakah pengguna dapat mengakses panel Filament.
      * Pengguna hanya boleh login bila akun berstatus aktif.
      */
