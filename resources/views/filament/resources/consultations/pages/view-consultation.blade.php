@@ -8,9 +8,73 @@
         $closingHistory = $statusHistories->last(static fn ($h): bool => (string) $h->to_status === 'closed');
         $closedAt = $record->closed_at ?? $closingHistory?->created_at ?? $record->updated_at;
         $closedByName = $closingHistory?->user?->name ?? $record->assignedTo?->name;
+        $anonymizationMonths = $this->getAnonymizationMonths();
     @endphp
 
-    @if ($record->isClosed() && $record->anonymized_at === null)
+    @if ($record->anonymized_at !== null)
+        {{-- Layar 14c: Detail Tiket Dianonimkan (Figma 142:140 — Desktop 1280px) --}}
+        <div class="flex flex-col gap-6">
+            <div class="flex min-h-[44px] flex-wrap items-center gap-2.5 text-[14px] leading-[20px] text-[#475569]">
+                <a
+                    href="{{ \App\Filament\Resources\Consultations\ConsultationResource::getUrl('index') }}"
+                    class="inline-flex min-h-[44px] items-center font-bold text-[#475569] hover:text-[#0B4F8A] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A] rounded-xs"
+                >
+                    ← Kembali ke kotak masuk
+                </a>
+            </div>
+
+            {{-- Ringkasan Tiket + Lencana Status Terpisah (Figma 142:165 & 122:72) --}}
+            <section class="flex flex-wrap items-center justify-between gap-4 rounded-[12px] border border-[#E2E8F0] bg-white p-6">
+                <h1 class="text-[22px] font-bold leading-[30px] text-[#1E293B]">
+                    Tiket konsultasi #{{ $record->ticket_code }}
+                </h1>
+                <span class="inline-flex h-[24px] items-center justify-center rounded-full border border-[#CBD5E1] bg-[#F1F5F9] px-2.5 py-1 text-[12px] font-bold text-[#475569] whitespace-nowrap">
+                    {{ $record->status->adminLabel() }}
+                </span>
+            </section>
+
+            {{-- Pita Keterangan Retensi Terpisah dari Status Tiket (Figma 417:2929) --}}
+            <div role="note" class="flex items-center gap-2.5 rounded-[8px] border border-[#D97706] bg-[#FFFBEB] px-4 py-2.5">
+                <svg class="h-4 w-4 shrink-0 text-[#78350F]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 2.5L4 5v4.5c0 3.7 2.5 6.8 6 8 3.5-1.2 6-4.3 6-8V5l-6-2.5z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 10l1.75 1.75L12.75 8.25" />
+                </svg>
+                <p class="text-[13px] font-medium leading-normal text-[#78350F]">
+                    Keterangan retensi: Data pribadi pemohon pada tiket yang telah ditutup ini sudah dianonimkan (retensi {{ $anonymizationMonths }} bulan selesai).
+                </p>
+            </div>
+
+            {{-- Informasi Perlindungan Data (Figma 142:169) --}}
+            <section class="flex flex-col gap-2.5 rounded-[12px] border border-[#FEF3C7] bg-[#FFFBEB] p-6 leading-[26px]">
+                <h2 class="text-[18px] font-bold text-[#1E293B]">
+                    Masa penyimpanan {{ $anonymizationMonths }} bulan telah berakhir
+                </h2>
+                <p class="text-[16px] text-[#475569]">
+                    Tiket ini telah ditutup lebih dari {{ $anonymizationMonths }} bulan. Mengacu pada prinsip pelindungan data pribadi (UU No. 27 Tahun 2022), seluruh identitas dan kontak pemohon telah dihapus secara permanen untuk melindungi privasi.
+                </p>
+            </section>
+
+            {{-- Detail Tiket Teranonimkan (Figma 142:172) --}}
+            <section class="flex flex-col rounded-[12px] border border-[#E2E8F0] bg-white px-6 py-3">
+                <div class="flex flex-col gap-1 border-b border-[#E2E8F0] py-4 sm:flex-row sm:items-center sm:gap-8">
+                    <span class="text-[15px] font-bold leading-[24px] text-[#1E293B] sm:w-[240px] shrink-0">Nama pemohon</span>
+                    <span class="text-[16px] leading-[26px] text-[#475569]">Dihapus untuk melindungi privasi</span>
+                </div>
+                <div class="flex flex-col gap-1 border-b border-[#E2E8F0] py-4 sm:flex-row sm:items-center sm:gap-8">
+                    <span class="text-[15px] font-bold leading-[24px] text-[#1E293B] sm:w-[240px] shrink-0">Nomor kontak / WhatsApp</span>
+                    <span class="text-[16px] leading-[26px] text-[#475569]">Dihapus untuk melindungi privasi</span>
+                </div>
+                <div class="flex flex-col gap-1 border-b border-[#E2E8F0] py-4 sm:flex-row sm:items-center sm:gap-8">
+                    <span class="text-[15px] font-bold leading-[24px] text-[#1E293B] sm:w-[240px] shrink-0">Email pemohon</span>
+                    <span class="text-[16px] leading-[26px] text-[#475569]">Dihapus untuk melindungi privasi</span>
+                </div>
+                <div class="flex flex-col gap-1 py-4 sm:flex-row sm:items-center sm:gap-8">
+                    <span class="text-[15px] font-bold leading-[24px] text-[#1E293B] sm:w-[240px] shrink-0">Uraian pertanyaan</span>
+                    <span class="text-[16px] leading-[26px] text-[#475569]">Pertanyaan telah dibersihkan dari data pribadi untuk arsip statistik pelayanan publik.</span>
+                </div>
+            </section>
+        </div>
+    @elseif ($record->isClosed())
         {{-- Layar 14b: Detail Tiket Ditutup (Figma 142:78 — Desktop 1280px) --}}
         <div class="flex flex-col gap-6">
             <div class="flex min-h-[44px] flex-wrap items-center gap-2.5 text-[14px] leading-[20px] text-[#475569]">
