@@ -231,7 +231,7 @@ test('HTML daftar tiket admin termasuk atribut wire:snapshot bebas PII, hanya ti
     expect($fullHtml)->toContain($ticket->ticket_code)
         ->and($fullHtml)->toContain(ConsultationTopic::Documents->label())
         ->and($fullHtml)->toContain(ConsultationStatus::New->adminLabel())
-        ->and($fullHtml)->toContain('Buka Detail');
+        ->and($fullHtml)->toContain('Lihat detail');
 
     // Verifikasi struktur objek Table: hanya ticket_code yang searchable, 0 kolom toggleable, 0 kolom PII
     $component = Livewire::test(ListConsultations::class)->assertSuccessful();

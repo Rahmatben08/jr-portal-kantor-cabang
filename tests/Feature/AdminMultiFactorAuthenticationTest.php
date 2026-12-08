@@ -214,6 +214,8 @@ test('admin setelah menyelesaikan setup 2FA dapat masuk lewat tantangan 2FA dan 
 
     $loginComponent = Livewire::test(Login::class)
         ->assertSee('Masuk ke Panel Staf Cabang')
+        ->assertSee('Email resmi')
+        ->assertDontSee('NIP atau email resmi')
         ->fillForm([
             'email' => $this->superAdmin->email,
             'password' => $this->superAdminPassword,

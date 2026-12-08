@@ -100,7 +100,7 @@ class Login extends BaseLogin
     protected function getEmailFormComponent(): Component
     {
         return TextInput::make('email')
-            ->label('NIP atau email resmi')
+            ->label('Email resmi')
             ->placeholder('staf.palembang@jasaraharja.co.id')
             ->email()
             ->required()
