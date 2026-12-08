@@ -40,10 +40,12 @@ DB_USERNAME=jr_user
 DB_PASSWORD="KATA_SANDI_DATABASE_DIRAHASIAKAN"
 
 QUEUE_CONNECTION=database
+CACHE_STORE=database
 SESSION_DRIVER=database
 SESSION_LIFETIME=120
 SESSION_ENCRYPT=false
 SESSION_SECURE_COOKIE=true
+AUTH_REQUIRE_ADMIN_MFA=true
 
 MAIL_MAILER=smtp
 MAIL_HOST=smtp.mailtrap.io (atau SMTP resmi korporat)
@@ -140,3 +142,42 @@ sudo -u jr-portal php artisan consultations:anonymize-one KS-20261121-ABCD
 1. Uji pembaruan sertifikat Let's Encrypt: `sudo certbot renew --dry-run`.
 2. Jika berhasil, jalankan pembaruan paksa: `sudo certbot renew --force-renewal`.
 3. Reload konfigurasi web server: `sudo systemctl reload nginx`.
+
+---
+
+## 7. Manajemen Autentikasi Dua Faktor (2FA), Rotasi `APP_KEY`, & Kebijakan Cache
+
+### 7.1 Kebijakan Kewajiban 2FA dan Variabel `AUTH_REQUIRE_ADMIN_MFA`
+- Autentikasi dua faktor berbasis aplikasi TOTP (`AppAuthentication` dengan `recoverable()` dan `codeWindow(2)`) **wajib** untuk peran **Admin Pusat (`super_admin`)** dan **Admin kantor (`branch_admin`)**, serta **opsional** untuk **Petugas Layanan (`officer`)**.
+- Penegakan dilakukan melalui middleware `EnsureAdminMultiFactorAuthentication` pada seluruh rute panel admin Filament **dan** rute ekspor statistik `/admin/laporan/agregat-csv`.
+- Variabel lingkungan `AUTH_REQUIRE_ADMIN_MFA` bernilai bawaan `true`. Nilai `false` **hanya berlaku** pada lingkungan `local` dan `testing`; pada `production` atau lingkungan selain `local`/`testing`, kewajiban 2FA admin selalu aktif.
+
+### 7.2 Prosedur Pemulihan Akun 2FA
+1. **Pemulihan Mandiri (Kode Pemulihan Darurat):**
+   - Saat ponsel atau aplikasi authenticator tidak dapat diakses, staf dapat memilih tautan **"Gunakan kode pemulihan darurat"** pada halaman tantangan 2FA.
+   - Setiap kode pemulihan hanya dapat digunakan **satu kali** (dihapus secara atomik melalui *cache lock* dan transaksi basis data begitu berhasil diverifikasi).
+   - Setelah berhasil masuk, segera perbarui perangkat authenticator atau buat ulang kode pemulihan melalui halaman Profil.
+2. **Pemulihan Darurat oleh Operator Server (`admin:reset-2fa`):**
+   - Apabila perangkat authenticator hilang **dan** seluruh kode pemulihan tidak tersedia, operator server (dengan persetujuan verifikasi identitas resmi) menjalankan:
+     ```bash
+     sudo -u jr-portal php artisan admin:reset-2fa
+     ```
+   - Perintah meminta alamat email dan konfirmasi interaktif sebelum menghapus `app_authentication_secret` dan `app_authentication_recovery_codes`, menghapus seluruh sesi aktif pengguna pada tabel `sessions`, merotasi `remember_token`, serta mencatat log audit `auth.2fa_reset_cli` tanpa menyimpan data pribadi atau rahasia 2FA.
+   - Pada proses masuk berikutnya, akun admin otomatis diarahkan ke halaman pengaturan 2FA wajib untuk mendaftarkan perangkat baru beserta kode pemulihan baru.
+3. **Akun Lama yang Mengaktifkan 2FA Tanpa Kode Pemulihan:**
+   - Jika terdapat akun yang sebelumnya mengaktifkan 2FA opsional sebelum fitur `recoverable()` diaktifkan (memiliki secret tanpa kode pemulihan), pemegang akun cukup membuka halaman **Profil** dan memilih aksi **Regenerate recovery codes**, atau operator dapat menjalankan `php artisan admin:reset-2fa` agar pemegang akun melakukan pendaftaran ulang secara lengkap.
+
+### 7.3 Dampak Rotasi `APP_KEY` terhadap 2FA & Data Terenkripsi
+- Kolom `users.app_authentication_secret` (`encrypted`) dan `users.app_authentication_recovery_codes` (`encrypted:array`), bersama seluruh kolom PII pada tabel konsultasi, dienkripsi di tingkat aplikasi menggunakan `APP_KEY`.
+- **Dampak jika `APP_KEY` diganti langsung tanpa kunci sebelumnya:** seluruh secret TOTP, kode pemulihan, dan data PII terenkripsi **tidak dapat didekripsi** (`DecryptException`), sehingga seluruh akun ber-2FA gagal login.
+- **Prosedur rotasi aman:**
+  1. Selalu pindahkan nilai `APP_KEY` lama ke variabel `APP_PREVIOUS_KEYS` (daftar kunci lama dipisahkan koma) agar Laravel tetap dapat mendekripsi data yang dienkripsi dengan kunci sebelumnya.
+  2. Lakukan enkripsi ulang (*re-encryption*) secara terencana terhadap data aktif sebelum mencabut kunci lama dari `APP_PREVIOUS_KEYS`.
+  3. Jika kunci lama hilang secara permanen, akun admin harus dipulihkan akses 2FA-nya menggunakan `php artisan admin:reset-2fa` setelah penggantian kunci.
+
+### 7.4 Kebijakan Cache: Pertahankan `CACHE_STORE=database` & Larangan Cache Berbasis Sesi
+- Aplikasi **wajib mempertahankan `CACHE_STORE=database`** (atau penyimpanan bersama yang mendukung *atomic lock* seperti Redis) pada lingkungan produksi dan staging.
+- **DILARANG menggunakan cache berbasis sesi, memori per-proses, `array`, atau `null`** untuk layanan produksi, karena tiga mekanisme keamanan 2FA Filament bergantung pada cache bersama lintas request dan lintas worker:
+  1. **Proteksi *replay* kode TOTP (`AppAuthentication::verifyCode`):** mencatat *time-step* terakhir yang diterima per secret agar kode 6 digit yang sama (atau lebih lama) tidak bisa dipakai ulang dalam jendela waktu `codeWindow(2)`.
+  2. **Kunci atomik (*cache lock*) kode pemulihan (`AppAuthentication::verifyRecoveryCode`):** mencegah *race condition* penggunaan ganda kode pemulihan pada permintaan konkuren.
+  3. **Pembatasan percobaan gagal (*rate limiting* `MultiFactorChallenge`):** memblokir percobaan verifikasi ke-6 secara konsisten lintas sesi dan lintas worker.
