@@ -58,23 +58,67 @@ test('service GuideResolver menguraikan skenario santunan dan menyajikan perband
 
 test('service BusinessHours menentukan status operasional kantor secara akurat berdasarkan jadwal', function (): void {
     $businessHours = app(BusinessHours::class);
-    $officeSumsel = Office::query()->where('slug', 'cabang-sumatera-selatan')->firstOrFail();
+
+    // Kantor dengan sumber official dan jadwal Senin-Jumat 08:00-16:00, Sabtu-Minggu tutup
+    $officeOfficial = Office::query()->create([
+        'type' => OfficeType::Branch,
+        'name' => 'Kantor Uji Jadwal Resmi',
+        'slug' => 'kantor-uji-jadwal-resmi',
+        'address' => 'Jl. Simulasi Pengujian No. 1',
+        'city' => 'Palembang',
+        'province' => 'Sumatera Selatan',
+        'phone' => '0711-000091',
+        'handles_claims' => true,
+        'is_active' => true,
+        'hours_source' => OfficeHoursSource::Official,
+    ]);
+
+    for ($day = 0; $day <= 6; $day++) {
+        $isWeekend = ($day === 0 || $day === 6);
+        OfficeHour::query()->create([
+            'office_id' => $officeOfficial->id,
+            'day_of_week' => $day,
+            'open_time' => $isWeekend ? null : '08:00:00',
+            'close_time' => $isWeekend ? null : '16:00:00',
+            'is_closed' => $isWeekend,
+        ]);
+    }
+    $officeOfficial->load('hours');
 
     // Waktu Senin pukul 10:00 WIB (Jam Kerja)
     $mondayWorkHours = Carbon::parse('2026-11-23 10:00:00', 'Asia/Jakarta');
-    $statusOpen = $businessHours->getStatus($officeSumsel, $mondayWorkHours);
+    $statusOpen = $businessHours->getStatus($officeOfficial, $mondayWorkHours);
     expect($statusOpen['status'])->toBe('open')
         ->and($statusOpen['badge'])->toBe('success');
 
     // Waktu Minggu (Hari Libur)
     $sundayClosed = Carbon::parse('2026-11-22 10:00:00', 'Asia/Jakarta');
-    $statusSunday = $businessHours->getStatus($officeSumsel, $sundayClosed);
+    $statusSunday = $businessHours->getStatus($officeOfficial, $sundayClosed);
     expect($statusSunday['status'])->toBe('closed')
         ->and($statusSunday['badge'])->toBe('danger');
 
-    // Kantor dengan hours_source google_maps (KPJR Lubuklinggau) statusnya unknown (penafian)
-    $officeLubuklinggau = Office::query()->where('slug', 'kpjr-lubuklinggau')->firstOrFail();
-    $statusUnknown = $businessHours->getStatus($officeLubuklinggau, $mondayWorkHours);
+    // Kantor dengan hours_source google_maps statusnya unknown (penafian) meski punya baris jadwal
+    $officeGoogleMaps = Office::query()->create([
+        'type' => OfficeType::ServicePost,
+        'name' => 'Kantor Uji Sumber Google Maps',
+        'slug' => 'kantor-uji-google-maps',
+        'address' => 'Jl. Simulasi Pengujian No. 2',
+        'city' => 'Lubuklinggau',
+        'province' => 'Sumatera Selatan',
+        'handles_claims' => true,
+        'is_active' => true,
+        'hours_source' => OfficeHoursSource::GoogleMaps,
+    ]);
+
+    OfficeHour::query()->create([
+        'office_id' => $officeGoogleMaps->id,
+        'day_of_week' => 1,
+        'open_time' => '08:00:00',
+        'close_time' => '16:00:00',
+        'is_closed' => false,
+    ]);
+
+    $statusUnknown = $businessHours->getStatus($officeGoogleMaps->load('hours'), $mondayWorkHours);
     expect($statusUnknown['status'])->toBe('unknown')
         ->and($statusUnknown['badge'])->toBe('neutral');
 });
