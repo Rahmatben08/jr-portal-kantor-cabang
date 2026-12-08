@@ -80,6 +80,9 @@
                                 <p class="text-[14px] lg:text-[16px] leading-[20px] lg:leading-[24px] text-[#475569]">
                                     {{ $faq->answer }}
                                 </p>
+                                <span class="inline-flex items-center self-start bg-[#FEF3C7] border border-[#D97706] rounded-[6px] px-[10px] py-[2px] min-h-[24px] font-semibold text-[12px] leading-[18px] text-[#92400E] lg:whitespace-nowrap">
+                                    Sedang diverifikasi terhadap sumber resmi (JDIH)
+                                </span>
                             </div>
                         </details>
                     @endforeach

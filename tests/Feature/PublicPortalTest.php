@@ -191,6 +191,7 @@ test('halaman dasar hukum, faq, berita, kanal resmi, privasi, dan penafian dapat
     $resFaq->assertStatus(200);
     $resFaq->assertSee('Tanya Jawab yang Sering Diajukan (FAQ)');
     $resFaq->assertSee('Semua Kategori');
+    $resFaq->assertSee('Sedang diverifikasi terhadap sumber resmi (JDIH)');
 
     $resFaqFiltered = $this->get('/faq?kategori=batas_waktu');
     $resFaqFiltered->assertStatus(200);
