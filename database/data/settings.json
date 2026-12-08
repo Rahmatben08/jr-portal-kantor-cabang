@@ -42,5 +42,21 @@
       "source_url": "https://www.jasaraharja.co.id/id",
       "fetched_at": "2026-11-19"
     }
+  },
+  {
+    "key": "official_call_center",
+    "value": {
+      "value": "1500020",
+      "source_url": "https://jasaraharja.co.id/en",
+      "fetched_at": "2026-12-08"
+    }
+  },
+  {
+    "key": "official_sms_whatsapp",
+    "value": {
+      "value": "081210500500",
+      "source_url": "https://jasaraharja.co.id/en",
+      "fetched_at": "2026-12-08"
+    }
   }
 ]
