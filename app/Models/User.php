@@ -44,8 +44,6 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         'office_id',
         'is_active',
         'last_login_at',
-        'app_authentication_secret',
-        'app_authentication_recovery_codes',
     ];
 
     /**
