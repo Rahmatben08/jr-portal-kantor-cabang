@@ -114,4 +114,17 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Kewajiban Autentikasi Dua Faktor (2FA) untuk Akun Admin
+    |--------------------------------------------------------------------------
+    |
+    | Nilai false hanya berlaku pada lingkungan local dan testing.
+    | Pada lingkungan selain itu (seperti production/staging), 2FA untuk
+    | super_admin dan branch_admin selalu diwajibkan.
+    |
+    */
+
+    'require_admin_mfa' => filter_var(env('AUTH_REQUIRE_ADMIN_MFA', true), FILTER_VALIDATE_BOOLEAN),
+
 ];

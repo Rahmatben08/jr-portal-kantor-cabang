@@ -64,7 +64,7 @@
                 <section class="flex flex-col gap-2">
                     <h2 class="font-bold text-[18px] text-[#0F172A]">3. Data Anda disimpan dengan aman</h2>
                     <p class="text-[16px] text-[#475569]">
-                        Seluruh data komunikasi disimpan dalam basis data terenkripsi. Hanya petugas dinas berwenang yang terautentikasi yang dapat mengaksesnya. Setiap akses dan perubahan data dicatat dalam jejak akses untuk keperluan keamanan.
+                        Seluruh data komunikasi disimpan dalam basis data terenkripsi. Akses ke panel pengelolaan dibatasi sesuai peran, dan akun admin wajib menggunakan autentikasi dua faktor. Setiap akses dan perubahan data dicatat dalam jejak akses untuk keperluan keamanan.
                     </p>
                 </section>
 

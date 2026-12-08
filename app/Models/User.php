@@ -44,8 +44,6 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         'office_id',
         'is_active',
         'last_login_at',
-        'app_authentication_secret',
-        'app_authentication_recovery_codes',
     ];
 
     /**
@@ -108,6 +106,15 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function isOfficer(): bool
     {
         return $this->role === UserRole::Officer;
+    }
+
+    /**
+     * Menentukan apakah peran pengguna wajib mengaktifkan autentikasi dua faktor (2FA).
+     * Wajib untuk Admin Pusat dan Admin Kantor; opsional untuk Petugas Layanan.
+     */
+    public function requiresMultiFactorAuthentication(): bool
+    {
+        return $this->isSuperAdmin() || $this->isBranchAdmin();
     }
 
     /**

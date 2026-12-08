@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\ConsultationPublicController;
 use App\Http\Controllers\OfficePublicController;
 use App\Http\Controllers\PublicPagesController;
+use App\Http\Middleware\EnsureAdminMultiFactorAuthentication;
 use App\Livewire\ClaimGuideWizard;
 use App\Livewire\ConsultationForm;
 use App\Livewire\ConsultationTracker;
@@ -111,4 +112,6 @@ Route::get('/cek-privasi', function () {
 })->name('public.privacy-audit');
 
 // Ekspor Laporan Statistik Agregat Bebas PII (FR-E5 / AC-E5.1)
-Route::middleware(['auth'])->get('/admin/laporan/agregat-csv', [AdminReportController::class, 'exportAggregateCsv'])->name('admin.report.export-csv');
+Route::middleware(['auth', EnsureAdminMultiFactorAuthentication::class])
+    ->get('/admin/laporan/agregat-csv', [AdminReportController::class, 'exportAggregateCsv'])
+    ->name('admin.report.export-csv');

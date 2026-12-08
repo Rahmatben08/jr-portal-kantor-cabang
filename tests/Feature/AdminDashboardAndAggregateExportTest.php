@@ -47,6 +47,7 @@ beforeEach(function () {
         'is_active' => true,
         'office_id' => null,
     ]);
+    $this->superAdmin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
 
     $this->branchAdminA = User::factory()->create([
         'name' => 'Branch Admin Palembang',
@@ -55,6 +56,7 @@ beforeEach(function () {
         'is_active' => true,
         'office_id' => $this->officeA->id,
     ]);
+    $this->branchAdminA->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
 
     $this->officerA = User::factory()->create([
         'name' => 'Petugas Palembang',
@@ -373,6 +375,7 @@ test('petugas dan admin kantor A tidak melihat angka kantor B pada widget lapora
         'is_active' => true,
         'office_id' => null,
     ]);
+    $unassignedAdmin->app_authentication_secret = 'JBSWY3DPEHPK3PXP';
     $this->actingAs($unassignedAdmin);
     expect(Livewire::test(StatsOverviewWidget::class)->instance()->getStats()[0]->getValue())->toBe(0);
     $this->get(route('admin.report.export-csv'))->assertForbidden();

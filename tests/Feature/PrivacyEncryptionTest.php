@@ -8,6 +8,8 @@ use App\Models\Consultation;
 use App\Models\ConsultationFeedback;
 use App\Models\ConsultationMessage;
 use App\Models\Office;
+use App\Models\User;
+use Illuminate\Database\Eloquent\MassAssignmentException;
 use Illuminate\Support\Facades\DB;
 
 test('kolom data pribadi pemohon pada konsultasi terenkripsi di database dan terdekripsi di model', function (): void {
@@ -111,4 +113,54 @@ test('isi pesan dan komentar umpan balik terenkripsi pada basis data saat diam',
 
     $freshFeedback = ConsultationFeedback::query()->findOrFail($feedback->id);
     expect($freshFeedback->comment)->toBe($plainComment);
+});
+
+test('secret dan kode pemulihan 2FA tidak dapat di-mass-assign, tersimpan terenkripsi, dan tersembunyi pada serialisasi', function (): void {
+    $user = User::factory()->create([
+        'name' => 'Admin Uji 2FA Privasi',
+        'email' => 'admin.2fa.privasi@example.test',
+    ]);
+
+    expect($user->getFillable())
+        ->not->toContain('app_authentication_secret')
+        ->not->toContain('app_authentication_recovery_codes');
+
+    // Mass assignment harus ditolak oleh MassAssignmentException (strict mode) dan tidak mengubah kolom 2FA
+    expect(fn () => $user->fill([
+        'app_authentication_secret' => 'MASSASSIGNEDSECRET12',
+        'app_authentication_recovery_codes' => ['MASS-ASSIGNED-CODE'],
+    ]))->toThrow(MassAssignmentException::class);
+
+    $user->refresh();
+    expect($user->getAppAuthenticationSecret())->toBeNull()
+        ->and($user->getAppAuthenticationRecoveryCodes())->toBeNull();
+
+    // Penyimpanan lewat metode resmi tersimpan terenkripsi saat diam di basis data
+    $plainSecret = 'JBSWY3DPEHPK3PXP';
+    $plainRecovery = ['REC01ALPHA-REC01BETA1', 'REC02GAMMA-REC02DELTA'];
+
+    $user->saveAppAuthenticationSecret($plainSecret);
+    $user->saveAppAuthenticationRecoveryCodes($plainRecovery);
+
+    $rawUser = DB::table('users')->where('id', $user->id)->first();
+    expect($rawUser)->not->toBeNull()
+        ->and($rawUser->app_authentication_secret)->not->toBe($plainSecret)
+        ->and($rawUser->app_authentication_secret)->not->toContain($plainSecret)
+        ->and($rawUser->app_authentication_recovery_codes)->not->toContain($plainRecovery[0])
+        ->and($rawUser->app_authentication_recovery_codes)->not->toContain($plainRecovery[1]);
+
+    // Eloquent mendekripsi nilai dengan benar tetapi menyembunyikannya dari serialisasi
+    $freshUser = User::query()->findOrFail($user->id);
+    expect($freshUser->getAppAuthenticationSecret())->toBe($plainSecret)
+        ->and($freshUser->getAppAuthenticationRecoveryCodes())->toBe($plainRecovery);
+
+    $serializedArray = $freshUser->toArray();
+    $serializedJson = $freshUser->toJson();
+
+    expect($serializedArray)
+        ->not->toHaveKey('app_authentication_secret')
+        ->not->toHaveKey('app_authentication_recovery_codes')
+        ->and($serializedJson)
+        ->not->toContain($plainSecret)
+        ->not->toContain($plainRecovery[0]);
 });

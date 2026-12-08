@@ -2,8 +2,10 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\Login;
 use App\Filament\Widgets\StatsOverviewWidget;
 use App\Filament\Widgets\TopicChartWidget;
+use App\Http\Middleware\EnsureAdminMultiFactorAuthentication;
 use App\Support\Branding;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
@@ -32,12 +34,15 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(Login::class)
             ->profile()
             ->topNavigation()
             ->multiFactorAuthentication([
-                AppAuthentication::make(),
-            ])
+                AppAuthentication::make()
+                    ->recoverable()
+                    ->codeWindow(2),
+            ], isRequired: true)
+            ->multiFactorAuthenticationRequiredMiddlewareName(EnsureAdminMultiFactorAuthentication::class)
             ->brandName('Portal Kantor Cabang, Panel Petugas')
             ->brandLogo($logoUrl)
             ->brandLogoHeight('2.5rem')
