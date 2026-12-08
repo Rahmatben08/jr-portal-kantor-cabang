@@ -1,6 +1,9 @@
 <?php
 
+use App\Enums\OfficeHoursSource;
+use App\Enums\OfficeType;
 use App\Models\Office;
+use App\Models\OfficeHour;
 use App\Services\BusinessHours;
 use App\Services\GuideResolver;
 use App\Services\OfficeSearch;
@@ -74,4 +77,85 @@ test('service BusinessHours menentukan status operasional kantor secara akurat b
     $statusUnknown = $businessHours->getStatus($officeLubuklinggau, $mondayWorkHours);
     expect($statusUnknown['status'])->toBe('unknown')
         ->and($statusUnknown['badge'])->toBe('neutral');
+});
+
+test('service BusinessHours mengembalikan unknown bila hours_source official atau phone namun kantor tidak memiliki satu pun baris jadwal', function (): void {
+    $businessHours = app(BusinessHours::class);
+    $mondayWorkHours = Carbon::parse('2026-11-23 10:00:00', 'Asia/Jakarta');
+
+    // 1. hours_source = official dengan 0 baris office_hours
+    $officeOfficialEmpty = Office::query()->create([
+        'type' => OfficeType::Branch,
+        'name' => 'Kantor Uji Official Tanpa Jadwal',
+        'slug' => 'kantor-uji-official-tanpa-jadwal',
+        'address' => 'Jl. Simulasi Pengujian No. 10',
+        'city' => 'Kota Uji',
+        'province' => 'Provinsi Uji',
+        'phone' => '0711-000101',
+        'handles_claims' => true,
+        'is_active' => true,
+        'hours_source' => OfficeHoursSource::Official,
+    ])->load('hours');
+
+    $statusOfficial = $businessHours->getStatus($officeOfficialEmpty, $mondayWorkHours);
+    expect($statusOfficial['status'])->toBe('unknown')
+        ->and($statusOfficial['label'])->toBe('Jadwal Belum Terkonfirmasi')
+        ->and($statusOfficial['badge'])->toBe('neutral')
+        ->and($statusOfficial['note'])->toContain('Disarankan menghubungi');
+
+    // 2. hours_source = phone dengan 0 baris office_hours
+    $officePhoneEmpty = Office::query()->create([
+        'type' => OfficeType::Branch,
+        'name' => 'Kantor Uji Phone Tanpa Jadwal',
+        'slug' => 'kantor-uji-phone-tanpa-jadwal',
+        'address' => 'Jl. Simulasi Pengujian No. 11',
+        'city' => 'Kota Uji',
+        'province' => 'Provinsi Uji',
+        'phone' => '0711-000102',
+        'handles_claims' => true,
+        'is_active' => true,
+        'hours_source' => OfficeHoursSource::Phone,
+    ])->load('hours');
+
+    $statusPhone = $businessHours->getStatus($officePhoneEmpty, $mondayWorkHours);
+    expect($statusPhone['status'])->toBe('unknown')
+        ->and($statusPhone['label'])->toBe('Jadwal Belum Terkonfirmasi')
+        ->and($statusPhone['badge'])->toBe('neutral')
+        ->and($statusPhone['note'])->toContain('Disarankan menghubungi');
+
+    // 3. Halaman publik /kantor/{slug} menerima currentStatus unknown dan merender state tanpa jam (03b)
+    $response = $this->get(route('public.offices.detail', ['slug' => $officeOfficialEmpty->slug]));
+    $response->assertOk()
+        ->assertViewHas('currentStatus', fn (array $status): bool => $status['status'] === 'unknown'
+            && $status['label'] === 'Jadwal Belum Terkonfirmasi'
+            && $status['badge'] === 'neutral')
+        ->assertSee('Jam layanan sedang diperbarui.')
+        ->assertDontSee('Tutup Hari Ini');
+
+    // 4. Kantor yang memiliki baris jadwal dan hari ini ditandai tutup tetap mengembalikan "Tutup Hari Ini"
+    $officeWithClosedToday = Office::query()->create([
+        'type' => OfficeType::Branch,
+        'name' => 'Kantor Uji Jadwal Tutup Hari Ini',
+        'slug' => 'kantor-uji-jadwal-tutup-hari-ini',
+        'address' => 'Jl. Simulasi Pengujian No. 12',
+        'city' => 'Kota Uji',
+        'province' => 'Provinsi Uji',
+        'phone' => '0711-000103',
+        'handles_claims' => true,
+        'is_active' => true,
+        'hours_source' => OfficeHoursSource::Official,
+    ]);
+
+    OfficeHour::query()->create([
+        'office_id' => $officeWithClosedToday->id,
+        'day_of_week' => 1, // Senin
+        'open_time' => null,
+        'close_time' => null,
+        'is_closed' => true,
+    ]);
+
+    $statusClosed = $businessHours->getStatus($officeWithClosedToday->load('hours'), $mondayWorkHours);
+    expect($statusClosed['status'])->toBe('closed')
+        ->and($statusClosed['label'])->toBe('Tutup Hari Ini')
+        ->and($statusClosed['badge'])->toBe('danger');
 });

@@ -25,8 +25,8 @@ class BusinessHours
 
         $sourceLabel = $office->hours_source?->label() ?? 'Belum Terkonfirmasi';
 
-        // Lencana Buka/Tutup hanya ditampilkan untuk data yang bersumber dari 'official' atau 'phone'
-        if (! in_array($office->hours_source?->value, ['official', 'phone'], true)) {
+        // Lencana Buka/Tutup hanya ditampilkan untuk data 'official' atau 'phone' yang memiliki baris jadwal
+        if (! in_array($office->hours_source?->value, ['official', 'phone'], true) || $office->hours->isEmpty()) {
             return [
                 'status' => 'unknown',
                 'label' => 'Jadwal Belum Terkonfirmasi',
