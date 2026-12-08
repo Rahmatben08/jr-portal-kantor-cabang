@@ -4,6 +4,7 @@ use App\Livewire\ClaimGuideWizard;
 use App\Livewire\OfficeDirectory;
 use App\Models\Office;
 use App\Models\Post;
+use App\Models\Regulation;
 use App\Models\Setting;
 use Database\Seeders\BenefitRuleSeeder;
 use Database\Seeders\ClaimRuleSeeder;
@@ -232,7 +233,7 @@ test('halaman dasar hukum, faq, berita, kanal resmi, privasi, dan penafian dapat
     $resDisclaimer->assertStatus(200);
     $resDisclaimer->assertSee('Penafian hukum &amp; akademik', false);
     $resDisclaimer->assertSee('Ghali Rahmat Ben Bela');
-    $resDisclaimer->assertSee('062440833380');
+    $resDisclaimer->assertDontSee('062440833380');
     $resDisclaimer->assertSee('Politeknik Negeri Sriwijaya');
     $resDisclaimer->assertDontSee('1500020');
 });
@@ -271,6 +272,25 @@ test('halaman kanal resmi dan penafian menangani setting kontak resmi berbentuk 
     $this->get('/penafian')
         ->assertStatus(200)
         ->assertSee('1500020');
+});
+
+test('halaman dasar hukum hanya merender tombol JDIH jika source_url tersedia dan tidak memakai domain fallback', function () {
+    $pmk15 = Regulation::query()->where('code', 'PMK-15-2017')->firstOrFail();
+
+    // Kasus dengan source_url: tombol merujuk ke source_url dari database, bukan fallback karangan
+    $this->get('/dasar-hukum')
+        ->assertStatus(200)
+        ->assertSee('Lihat sumber resmi di JDIH')
+        ->assertSee('href="'.$pmk15->source_url.'"', false)
+        ->assertDontSee('https://jdih.jasaraharja.co.id');
+
+    // Kasus tanpa source_url: tombol tidak dirender sama sekali (desktop maupun mobile)
+    Regulation::query()->update(['source_url' => '']);
+
+    $this->get('/dasar-hukum')
+        ->assertStatus(200)
+        ->assertDontSee('Lihat sumber resmi di JDIH')
+        ->assertDontSee('https://jdih.jasaraharja.co.id');
 });
 
 test('robots txt dan sitemap xml merespons dengan benar sesuai sakelar indeks', function () {

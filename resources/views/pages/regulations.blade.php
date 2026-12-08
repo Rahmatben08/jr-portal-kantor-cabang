@@ -16,9 +16,10 @@
     $ambulanceAmount = $allBenefits->get('AMBULANCE_ROAD')?->amount;
 
     $hasUnverified = $regulations->contains('needs_verification', true);
-    $jdihUrl = $regulations->firstWhere('code', 'PMK-15-2017')?->source_url
-        ?? $regulations->first()?->source_url
-        ?? 'https://jdih.jasaraharja.co.id';
+    $pmk15Url = $regulations->firstWhere('code', 'PMK-15-2017')?->source_url;
+    $jdihUrl = filled($pmk15Url)
+        ? $pmk15Url
+        : $regulations->first(static fn ($reg): bool => filled($reg->source_url))?->source_url;
 @endphp
 
 <x-app-layout title="Dasar Hukum Layanan Jasa Raharja">
@@ -201,15 +202,17 @@
                 </div>
             </article>
 
-            {{-- Tombol Mobile Sumber Resmi JDIH (Figma 154:25) --}}
-            <a
-                href="{{ $jdihUrl }}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="lg:hidden w-full h-12 px-3 rounded-[8px] bg-white border border-[#016DB7] hover:bg-[#EFF6FF] font-bold text-[14px] leading-[20px] text-[#016DB7] flex items-center justify-center transition-colors"
-            >
-                Lihat sumber resmi di JDIH →
-            </a>
+            @if (filled($jdihUrl))
+                {{-- Tombol Mobile Sumber Resmi JDIH (Figma 154:25) --}}
+                <a
+                    href="{{ $jdihUrl }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="lg:hidden w-full h-12 px-3 rounded-[8px] bg-white border border-[#016DB7] hover:bg-[#EFF6FF] font-bold text-[14px] leading-[20px] text-[#016DB7] flex items-center justify-center transition-colors"
+                >
+                    Lihat sumber resmi di JDIH →
+                </a>
+            @endif
         </div>
     </div>
 </x-app-layout>
