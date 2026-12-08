@@ -16,10 +16,12 @@ use App\Models\Office;
 use App\Models\Setting;
 use App\Services\SlaService;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Collection;
@@ -341,15 +343,19 @@ class ViewConsultation extends ViewRecord
                 }),
 
             Action::make('escalate')
-                ->label('Eskalasi Kantor')
+                ->label('Alihkan ke cabang lain')
                 ->icon(Heroicon::OutlinedArrowRightCircle)
                 ->color('gray')
                 ->visible(fn (): bool => ! $this->consultation()->isClosed())
-                ->modalHeading('Eskalasi / Alihkan Tiket ke Kantor Lain (FR-C6)')
-                ->modalDescription('Tiket akan dialihkan ke kantor tujuan. Staf kantor saat ini akan kehilangan hak akses terhadap tiket ini.')
+                ->modalWidth(Width::Medium)
+                ->modalHeading('Alihkan ke cabang lain?')
+                ->modalDescription('Tiket akan ditangani cabang tujuan. Setelah dialihkan, cabang Anda tidak lagi memiliki akses penanganan tiket ini.')
+                ->modalCancelActionLabel('Batal')
+                ->modalSubmitActionLabel('Ya, alihkan tiket')
+                ->modalSubmitAction(fn (Action $action): Action => $action->color('primary'))
                 ->form([
                     Select::make('to_office_id')
-                        ->label('Kantor Cabang / Perwakilan Tujuan')
+                        ->label('Cabang tujuan')
                         ->options(function () {
                             return Office::query()
                                 ->where('id', '!=', $this->consultation()->office_id)
@@ -360,8 +366,8 @@ class ViewConsultation extends ViewRecord
                         ->required(),
 
                     Textarea::make('note')
-                        ->label('Alasan Pengalihan / Eskalasi (Wajib Diisi)')
-                        ->placeholder('Contoh: TKP kecelakaan dan domisili ahli waris berada di bawah yurisdiksi kantor tujuan...')
+                        ->label('Alasan pengalihan')
+                        ->placeholder('Tuliskan alasan pengalihan ke cabang tujuan...')
                         ->required()
                         ->rows(3),
                 ])
@@ -384,16 +390,20 @@ class ViewConsultation extends ViewRecord
                 }),
 
             Action::make('close_ticket')
-                ->label('Tutup Tiket')
+                ->label('Tandai tiket selesai')
                 ->icon(Heroicon::OutlinedCheckCircle)
-                ->color('danger')
+                ->color('success')
                 ->visible(fn (): bool => ! $this->consultation()->isClosed())
-                ->modalHeading('Tutup Konsultasi')
-                ->modalDescription('Setelah ditutup, tiket ini tidak dapat dibalas lagi oleh penanya.')
+                ->modalWidth(Width::Medium)
+                ->modalHeading('Tiket sudah selesai?')
+                ->modalDescription('Periksa kembali bahwa kebutuhan pemohon sudah ditangani. Setelah tiket ditutup, percakapan berakhir dan pemohon akan menerima notifikasi penyelesaian.')
+                ->modalCancelActionLabel('Batal')
+                ->modalSubmitActionLabel('Ya, tutup tiket')
+                ->modalSubmitAction(fn (Action $action): Action => $action->color('primary'))
                 ->form([
                     Textarea::make('note')
-                        ->label('Catatan Penutupan Konsultasi')
-                        ->placeholder('Contoh: Seluruh pertanyaan telah terjawab lengkap dan pemohon diarahkan ke kantor terdekat.')
+                        ->label('Catatan penyelesaian')
+                        ->placeholder('Tuliskan catatan penyelesaian konsultasi...')
                         ->required()
                         ->rows(3),
                 ])
@@ -413,13 +423,21 @@ class ViewConsultation extends ViewRecord
                 }),
 
             Action::make('anonymize')
-                ->label('Anonimkan Tiket (UU PDP)')
+                ->label('Anonimkan data pemohon')
                 ->icon(Heroicon::OutlinedShieldExclamation)
                 ->color('danger')
-                ->requiresConfirmation()
-                ->modalHeading('Anonimisasi Data Pribadi Segera (FR-C10)')
-                ->modalDescription('Tindakan ini akan menghapus seluruh data pribadi pemohon (nama, kontak, subjek, dan riwayat pesan) secara permanen sesuai amanat UU No. 27/2022. Data agregat statistik akan tetap dipertahankan. Tindakan ini tidak dapat dibatalkan.')
-                ->modalSubmitActionLabel('Ya, Hapus Data Pribadi Sekarang')
+                ->modalWidth(Width::Medium)
+                ->modalHeading('Anonimkan data pemohon?')
+                ->modalDescription('Nama, nomor kontak, dan email pemohon akan dihapus permanen dari basis data. Tindakan ini tidak dapat dibatalkan dan data tidak dapat dipulihkan.')
+                ->modalCancelActionLabel('Batal')
+                ->modalSubmitActionLabel('Anonimkan permanen')
+                ->modalSubmitAction(fn (Action $action): Action => $action->color('danger'))
+                ->form([
+                    Checkbox::make('confirm_anonymize')
+                        ->label('Saya memahami konsekuensi hukum dan bahwa data tidak dapat dipulihkan.')
+                        ->accepted()
+                        ->required(),
+                ])
                 ->visible(fn (): bool => auth()->user()?->isSuperAdmin() && $this->consultation()->anonymized_at === null)
                 ->action(function (): void {
                     Artisan::call('consultations:anonymize-one', [

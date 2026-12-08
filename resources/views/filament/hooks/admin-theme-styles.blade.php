@@ -37,13 +37,19 @@
         color: #CBD5E1 !important;
     }
 
+    .fi-panel-admin .fi-topbar-nav-groups {
+        flex-wrap: nowrap;
+        gap: 2px;
+    }
+
     .fi-panel-admin .fi-topbar-item-btn {
-        min-height: 44px;
+        min-height: 40px;
         border-radius: 6px;
-        padding-left: 14px;
-        padding-right: 14px;
-        font-size: 14px;
+        padding-left: 10px;
+        padding-right: 10px;
+        font-size: 13px;
         font-weight: 500;
+        white-space: nowrap;
     }
 
     .fi-panel-admin .fi-topbar-item-btn:hover {
@@ -56,6 +62,50 @@
     }
 
     .fi-panel-admin .fi-topbar-item.fi-active .fi-topbar-item-icon {
+        color: #FFFFFF !important;
+    }
+
+    /* Kontras tombol solid Filament 5 agar selaras warna korporat & WCAG AA */
+    .fi-panel-admin .fi-btn.fi-color-primary:not(.fi-outlined):not(.jr-export-csv-btn):not(.jr-inbox-detail-btn) {
+        background-color: #0B4F8A !important;
+        color: #FFFFFF !important;
+    }
+
+    .fi-panel-admin .fi-btn.fi-color-primary:not(.fi-outlined):not(.jr-export-csv-btn):not(.jr-inbox-detail-btn):hover {
+        background-color: #083C6A !important;
+    }
+
+    .fi-panel-admin .fi-btn.fi-color-danger:not(.fi-outlined) {
+        background-color: #B91C1C !important;
+        color: #FFFFFF !important;
+    }
+
+    .fi-panel-admin .fi-btn.fi-color-danger:not(.fi-outlined):hover {
+        background-color: #991B1B !important;
+    }
+
+    .fi-panel-admin .fi-btn.fi-color-success:not(.fi-outlined) {
+        background-color: #166534 !important;
+        color: #FFFFFF !important;
+    }
+
+    .fi-panel-admin .fi-btn.fi-color-success:not(.fi-outlined):hover {
+        background-color: #14532D !important;
+    }
+
+    .fi-panel-admin .fi-btn.fi-color-warning:not(.fi-outlined) {
+        background-color: #B45309 !important;
+        color: #FFFFFF !important;
+    }
+
+    .fi-panel-admin .fi-btn.fi-color-warning:not(.fi-outlined):hover {
+        background-color: #92400E !important;
+    }
+
+    .fi-panel-admin .fi-btn.fi-color-primary:not(.fi-outlined):not(.jr-export-csv-btn):not(.jr-inbox-detail-btn) svg,
+    .fi-panel-admin .fi-btn.fi-color-danger:not(.fi-outlined) svg,
+    .fi-panel-admin .fi-btn.fi-color-success:not(.fi-outlined) svg,
+    .fi-panel-admin .fi-btn.fi-color-warning:not(.fi-outlined) svg {
         color: #FFFFFF !important;
     }
 
@@ -138,5 +188,10 @@
         font-size: 14px;
         line-height: 22px;
         color: #64748B;
+    }
+
+    .fi-panel-admin .fi-modal-footer-actions {
+        flex-direction: row-reverse;
+        justify-content: flex-end;
     }
 </style>
