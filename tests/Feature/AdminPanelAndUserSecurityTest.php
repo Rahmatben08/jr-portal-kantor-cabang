@@ -2,16 +2,21 @@
 
 use App\Enums\OfficeType;
 use App\Enums\UserRole;
+use App\Filament\Pages\Auth\Login as AdminLoginPage;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\AuditLog;
 use App\Models\Office;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\SessionGuard;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
+use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
 
@@ -182,4 +187,42 @@ test('perintah admin:create membuat akun super admin dengan validasi interaktif 
         ->and($user->is_active)->toBeTrue()
         ->and($user->office_id)->toBeNull()
         ->and(Hash::check('SandiAmanTerbaru2026!', $user->password))->toBeTrue();
+});
+
+test('cookie remember-me guard web kedaluwarsa tepat 480 menit (8 jam) sesuai label halaman login', function (): void {
+    expect(config('auth.guards.web.remember'))->toBe(480);
+
+    $frozenNow = Carbon::parse('2026-12-08 10:00:00', 'UTC');
+    Carbon::setTestNow($frozenNow);
+
+    try {
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(AdminLoginPage::class)
+            ->assertSee('Tetap masuk selama 8 jam di perangkat kerja ini')
+            ->fillForm([
+                'email' => $this->officerA->email,
+                'password' => 'SandiPetugasPlm2026!',
+                'remember' => true,
+            ])
+            ->call('authenticate')
+            ->assertHasNoFormErrors();
+
+        $guard = Auth::guard('web');
+        expect($guard)->toBeInstanceOf(SessionGuard::class);
+
+        $recallerName = $guard->getRecallerName();
+        $queuedCookie = collect(Cookie::getQueuedCookies())
+            ->first(static fn ($cookie): bool => $cookie->getName() === $recallerName);
+
+        expect($queuedCookie)->not->toBeNull();
+
+        $expectedExpiry = $frozenNow->copy()->addMinutes(480)->getTimestamp();
+        $actualExpiry = $queuedCookie->getExpiresTime();
+
+        expect($actualExpiry)->toBe($expectedExpiry)
+            ->and($actualExpiry - $frozenNow->getTimestamp())->toBe(480 * 60);
+    } finally {
+        Carbon::setTestNow(null);
+    }
 });
