@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Offices\RelationManagers;
 
+use App\Enums\OfficeHoursSource;
+use App\Models\Office;
 use App\Models\OfficeHour;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -13,15 +15,17 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class OfficeHoursRelationManager extends RelationManager
 {
+    protected static bool $isLazy = false;
+
     protected static string $relationship = 'hours';
 
-    protected static ?string $title = 'Jadwal Jam Operasional & Layanan';
+    protected static ?string $title = 'Jadwal layanan dan ketersediaan petugas';
 
     public function form(Schema $schema): Schema
     {
@@ -53,7 +57,7 @@ class OfficeHoursRelationManager extends RelationManager
 
                 TextInput::make('close_time')
                     ->label('Jam Tutup Layanan')
-                    ->placeholder('17:00')
+                    ->placeholder('15:30')
                     ->visible(fn ($get): bool => ! (bool) $get('is_closed'))
                     ->required(fn ($get): bool => ! (bool) $get('is_closed')),
             ]);
@@ -62,25 +66,60 @@ class OfficeHoursRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->heading('Jadwal layanan dan ketersediaan petugas')
+            ->description('Cek jam layanan dan ketersediaan petugas sebelum datang ke kantor.')
             ->recordTitleAttribute('day_of_week')
-            ->defaultSort('day_of_week')
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->orderByRaw('CASE WHEN day_of_week = 0 THEN 7 ELSE day_of_week END ASC'))
             ->columns([
                 TextColumn::make('day_of_week')
-                    ->label('Hari')
-                    ->formatStateUsing(fn (OfficeHour $record): string => $record->dayName())
-                    ->sortable(),
+                    ->label('Hari / layanan')
+                    ->weight('semibold')
+                    ->formatStateUsing(fn (OfficeHour $record): string => $record->day_of_week === 0 ? 'Minggu / hari libur' : $record->dayName()),
+
+                TextColumn::make('is_closed')
+                    ->label('Status layanan')
+                    ->badge()
+                    ->formatStateUsing(function (OfficeHour $record): string {
+                        $owner = $this->getOwnerRecord();
+                        if ($owner instanceof Office && $owner->hours_source === OfficeHoursSource::Unknown) {
+                            return 'Belum dikonfirmasi';
+                        }
+
+                        return $record->is_closed ? 'Tutup' : 'Buka';
+                    })
+                    ->color(function (OfficeHour $record): string {
+                        $owner = $this->getOwnerRecord();
+                        if ($owner instanceof Office && $owner->hours_source === OfficeHoursSource::Unknown) {
+                            return 'warning';
+                        }
+
+                        return $record->is_closed ? 'danger' : 'success';
+                    }),
 
                 TextColumn::make('open_time')
-                    ->label('Jam Buka')
-                    ->formatStateUsing(fn ($state, OfficeHour $record): string => $record->is_closed ? '-' : substr((string) $state, 0, 5)),
+                    ->label('Jam buka')
+                    ->placeholder('—')
+                    ->formatStateUsing(fn ($state, OfficeHour $record): string => ($record->is_closed || blank($state)) ? '—' : substr((string) $state, 0, 5).' WIB'),
 
                 TextColumn::make('close_time')
-                    ->label('Jam Tutup')
-                    ->formatStateUsing(fn ($state, OfficeHour $record): string => $record->is_closed ? '-' : substr((string) $state, 0, 5)),
+                    ->label('Jam tutup')
+                    ->placeholder('—')
+                    ->formatStateUsing(fn ($state, OfficeHour $record): string => ($record->is_closed || blank($state)) ? '—' : substr((string) $state, 0, 5).' WIB'),
 
-                IconColumn::make('is_closed')
-                    ->label('Hari Libur')
-                    ->boolean(),
+                TextColumn::make('note_summary')
+                    ->label('Keterangan')
+                    ->state(function (OfficeHour $record): string {
+                        $owner = $this->getOwnerRecord();
+                        if ($owner instanceof Office && $owner->hours_source === OfficeHoursSource::Unknown) {
+                            return 'Menunggu konfirmasi jam layanan resmi';
+                        }
+
+                        if ($record->is_closed) {
+                            return $record->day_of_week === 0 ? 'Libur nasional / akhir pekan' : 'Libur akhir pekan';
+                        }
+
+                        return 'Layanan tatap muka';
+                    }),
             ])
             ->headerActions([
                 CreateAction::make()->label('Tambah Jam Layanan'),

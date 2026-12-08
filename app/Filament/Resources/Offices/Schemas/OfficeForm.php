@@ -9,6 +9,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
@@ -22,53 +23,53 @@ class OfficeForm
 
         return $schema
             ->components([
-                Section::make('Identitas Kantor Cabang')
-                    ->description('Data nama resmi, tipe kantor, dan status pelayanan klaim.')
+                Section::make('Informasi Pokok Kantor')
                     ->schema([
-                        Select::make('type')
-                            ->label('Tipe Kantor')
-                            ->options(OfficeType::options())
-                            ->required()
-                            ->disabled(! $isSuperAdmin),
-
                         TextInput::make('name')
-                            ->label('Nama Kantor')
+                            ->label('Nama Kantor Cabang')
                             ->required()
                             ->maxLength(255)
                             ->live(onBlur: true)
-                            ->afterStateUpdated(function (string $operation, ?string $state, $set) use ($isSuperAdmin) {
+                            ->afterStateUpdated(function (string $operation, ?string $state, $set) use ($isSuperAdmin): void {
                                 if ($operation === 'create' && $isSuperAdmin && filled($state)) {
                                     $set('slug', Str::slug($state));
                                 }
                             }),
 
-                        TextInput::make('slug')
-                            ->label('Slug URL')
+                        Select::make('type')
+                            ->label('Kategori Kantor')
+                            ->options(OfficeType::options())
                             ->required()
-                            ->unique(ignoreRecord: true)
-                            ->maxLength(255)
                             ->disabled(! $isSuperAdmin),
 
-                        Toggle::make('handles_claims')
-                            ->label('Melayani Pengajuan Klaim Santunan')
-                            ->default(true),
+                        TextInput::make('phone')
+                            ->label('Nomor Telepon Operasional')
+                            ->tel()
+                            ->required()
+                            ->maxLength(50),
 
-                        Toggle::make('is_active')
-                            ->label('Status Kantor Aktif')
-                            ->helperText('Kantor nonaktif tidak akan muncul di direktori publik.')
-                            ->default(true)
-                            ->disabled(! $isSuperAdmin),
-                    ])->columns(2),
+                        Group::make([
+                            TextInput::make('latitude')
+                                ->label('Koordinat Lintang (Latitude)')
+                                ->numeric(),
 
-                Section::make('Alamat & Kontak')
-                    ->description('Lokasi fisik dan jalur komunikasi resmi bagi masyarakat.')
-                    ->schema([
+                            TextInput::make('longitude')
+                                ->label('Koordinat Bujur (Longitude)')
+                                ->numeric(),
+                        ])->columns(2),
+
                         Textarea::make('address')
-                            ->label('Alamat Lengkap')
+                            ->label('Alamat Lengkap Kantor')
                             ->required()
-                            ->rows(3)
+                            ->rows(2)
                             ->columnSpanFull(),
+                    ])
+                    ->columns(2)
+                    ->columnSpanFull(),
 
+                Section::make('Detail Wilayah, Kontak Tambahan & Status Operasional')
+                    ->description('Informasi wilayah administratif, tautan referensi, serta status aktivasi kantor.')
+                    ->schema([
                         TextInput::make('city')
                             ->label('Kota / Kabupaten')
                             ->required()
@@ -83,27 +84,43 @@ class OfficeForm
                             ->label('Kode Pos')
                             ->maxLength(10),
 
-                        TextInput::make('phone')
-                            ->label('Nomor Telepon')
-                            ->tel()
-                            ->required()
-                            ->maxLength(50),
-
                         TextInput::make('email')
                             ->label('Email Kantor')
                             ->email()
                             ->maxLength(255),
 
-                        TextInput::make('latitude')
-                            ->label('Koordinat Lintang (Latitude)')
-                            ->numeric(),
+                        TextInput::make('slug')
+                            ->label('Slug URL')
+                            ->required()
+                            ->unique(ignoreRecord: true)
+                            ->maxLength(255)
+                            ->disabled(! $isSuperAdmin),
 
-                        TextInput::make('longitude')
-                            ->label('Koordinat Bujur (Longitude)')
-                            ->numeric(),
-                    ])->columns(2),
+                        TextInput::make('maps_url')
+                            ->label('Tautan Peta (Opsional)')
+                            ->url()
+                            ->maxLength(500),
 
-                Section::make('Status Jam Layanan & Verifikasi (FR-A4, FR-A5)')
+                        TextInput::make('source_url')
+                            ->label('Sumber Referensi Resmi (Opsional)')
+                            ->url()
+                            ->maxLength(500)
+                            ->columnSpanFull(),
+
+                        Toggle::make('handles_claims')
+                            ->label('Melayani Pengajuan Klaim Santunan')
+                            ->default(true),
+
+                        Toggle::make('is_active')
+                            ->label('Status Kantor Aktif')
+                            ->helperText('Kantor nonaktif tidak akan muncul di direktori publik.')
+                            ->default(true)
+                            ->disabled(! $isSuperAdmin),
+                    ])
+                    ->columns(2)
+                    ->columnSpanFull(),
+
+                Section::make('Status Jam Layanan & Verifikasi')
                     ->description('Penanda keabsahan data jam layanan dan tanggal verifikasi terakhir.')
                     ->schema([
                         Select::make('hours_source')
@@ -122,9 +139,11 @@ class OfficeForm
 
                         Textarea::make('hours_note')
                             ->label('Catatan Khusus Jam Layanan')
-                            ->placeholder('Contoh: Pelayanan kas tutup pukul 15.00 WIB pada hari Jumat.')
+                            ->rows(2)
                             ->columnSpanFull(),
-                    ])->columns(3),
+                    ])
+                    ->columns(3)
+                    ->columnSpanFull(),
             ]);
     }
 }

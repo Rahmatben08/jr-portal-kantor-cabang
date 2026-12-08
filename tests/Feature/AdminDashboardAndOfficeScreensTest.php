@@ -3,11 +3,18 @@
 use App\Actions\Consultation\CreateConsultationAction;
 use App\Enums\ConsultationStatus;
 use App\Enums\ConsultationTopic;
+use App\Enums\OfficeHoursSource;
 use App\Enums\OfficeType;
 use App\Enums\UserRole;
 use App\Filament\Pages\Dashboard;
+use App\Filament\Resources\Offices\Pages\EditOffice;
+use App\Filament\Resources\Offices\Pages\ListOffices;
+use App\Filament\Resources\Offices\RelationManagers\OfficeHoursRelationManager;
+use App\Filament\Resources\Offices\Widgets\OfficeVerificationStatusWidget;
+use App\Models\AuditLog;
 use App\Models\ConsultationFeedback;
 use App\Models\Office;
+use App\Models\OfficeHour;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -161,4 +168,97 @@ test('layar 15 dasbor hanya menampilkan metrik agregat tanpa PII dan terisolasi 
         ->set('selectedPeriod', 'all')
         ->assertSee('Seluruh periode')
         ->assertSee('2 Tiket');
+});
+
+test('layar 16 daftar kantor (/admin/offices) terisolasi per kantor dan menampilkan judul serta status verifikasi', function (): void {
+    $this->actingAs($this->branchAdminA);
+
+    $this->get('/admin/offices')
+        ->assertOk()
+        ->assertSee('Kelola Kantor Cabang & Jam Layanan')
+        ->assertSee('Kantor Cabang Simulasi Alpha')
+        ->assertDontSee('Kantor Cabang Simulasi Beta');
+
+    Livewire::test(ListOffices::class)
+        ->assertCanSeeTableRecords([$this->officeA])
+        ->assertCanNotSeeTableRecords([$this->officeB]);
+
+    $this->actingAs($this->superAdmin);
+    Livewire::test(ListOffices::class)
+        ->assertCanSeeTableRecords([$this->officeA, $this->officeB]);
+});
+
+test('layar 16 formulir ubah kantor (/admin/offices/{id}/edit) menampilkan status verifikasi, informasi pokok, jadwal layanan, dan tombol Figma 63:153', function (): void {
+    $this->officeA->update([
+        'hours_source' => OfficeHoursSource::Official,
+    ]);
+
+    OfficeHour::query()->create([
+        'office_id' => $this->officeA->id,
+        'day_of_week' => 1,
+        'open_time' => '08:00:00',
+        'close_time' => '15:30:00',
+        'is_closed' => false,
+    ]);
+
+    OfficeHour::query()->create([
+        'office_id' => $this->officeA->id,
+        'day_of_week' => 6,
+        'open_time' => null,
+        'close_time' => null,
+        'is_closed' => true,
+    ]);
+
+    $this->actingAs($this->branchAdminA);
+
+    $this->get("/admin/offices/{$this->officeA->getRouteKey()}/edit")
+        ->assertOk()
+        ->assertSee('Formulir Kelola Kantor Cabang & Jam Layanan')
+        ->assertSee('Status Keabsahan Kantor Terkini')
+        ->assertSee('Tandai Terverifikasi')
+        ->assertSee('Informasi Pokok Kantor')
+        ->assertSee('Nama Kantor Cabang')
+        ->assertSee('Kategori Kantor')
+        ->assertSee('Nomor Telepon Operasional')
+        ->assertSee('Alamat Lengkap Kantor')
+        ->assertSee('Simpan Perubahan Data Kantor')
+        ->assertSee('Batal / Kembalikan Semula')
+        ->assertSee('Jadwal layanan dan ketersediaan petugas')
+        ->assertDontSee('Tim Pengawas Wilayah pada 10 November 2026');
+
+    // Uji relation manager jadwal layanan menampilkan kolom & format WIB
+    Livewire::test(OfficeHoursRelationManager::class, [
+        'ownerRecord' => $this->officeA,
+        'pageClass' => EditOffice::class,
+    ])
+        ->assertSee('Senin')
+        ->assertSee('08:00 WIB')
+        ->assertSee('15:30 WIB')
+        ->assertSee('Buka')
+        ->assertSee('Sabtu')
+        ->assertSee('Tutup');
+
+    // Uji tombol Tandai Terverifikasi pada widget header menyimpan tanggal verifikasi & mencatat AuditLog
+    Livewire::test(OfficeVerificationStatusWidget::class, ['record' => $this->officeA])
+        ->call('markAsVerified')
+        ->assertDispatched('office-verified')
+        ->assertSee('Terverifikasi');
+
+    $this->officeA->refresh();
+    expect($this->officeA->verified_at)->not->toBeNull()
+        ->and($this->officeA->hours_verified_at)->not->toBeNull();
+
+    $audit = AuditLog::query()
+        ->where('action', 'office.verified')
+        ->where('subject_id', $this->officeA->id)
+        ->first();
+    expect($audit)->not->toBeNull()
+        ->and($audit->user_id)->toBe($this->branchAdminA->id);
+
+    // Petugas dilarang memverifikasi kantor (403)
+    $this->actingAs($this->officerA);
+    Livewire::test(OfficeVerificationStatusWidget::class, ['record' => $this->officeA])
+        ->assertDontSee('Tandai Terverifikasi')
+        ->call('markAsVerified')
+        ->assertForbidden();
 });

@@ -24,14 +24,16 @@ class OfficesTable
         return $table
             ->columns([
                 TextColumn::make('name')
-                    ->label('Nama Kantor')
+                    ->label('Nama Kantor Cabang')
+                    ->description(fn (Office $record): string => trim("{$record->city}, {$record->province}", ', '))
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->weight('semibold'),
 
                 TextColumn::make('type')
-                    ->label('Tipe Kantor')
+                    ->label('Kategori Kantor')
                     ->badge()
-                    ->formatStateUsing(fn ($state): string => $state instanceof OfficeType ? $state->label() : (OfficeType::tryFrom($state)?->label() ?? $state))
+                    ->formatStateUsing(fn ($state): string => $state instanceof OfficeType ? $state->label() : (OfficeType::tryFrom((string) $state)?->label() ?? (string) $state))
                     ->color(fn ($state): string => match ($state instanceof OfficeType ? $state : OfficeType::tryFrom((string) $state)) {
                         OfficeType::HeadOffice => 'success',
                         OfficeType::Regional => 'info',
@@ -41,18 +43,9 @@ class OfficesTable
                     })
                     ->sortable(),
 
-                TextColumn::make('city')
-                    ->label('Kota / Kab')
-                    ->searchable()
-                    ->sortable(),
-
-                TextColumn::make('province')
-                    ->label('Provinsi')
-                    ->searchable()
-                    ->sortable(),
-
                 TextColumn::make('phone')
-                    ->label('Telepon')
+                    ->label('Telepon Operasional')
+                    ->placeholder('—')
                     ->searchable(),
 
                 IconColumn::make('handles_claims')
@@ -61,9 +54,14 @@ class OfficesTable
                     ->sortable(),
 
                 TextColumn::make('verified_at')
-                    ->label('Terverifikasi')
-                    ->dateTime('d M Y', 'Asia/Jakarta')
-                    ->placeholder('Belum diverifikasi')
+                    ->label('Status Verifikasi')
+                    ->badge()
+                    ->formatStateUsing(fn ($state): string => $state !== null ? 'Terverifikasi' : 'Belum terverifikasi')
+                    ->color(fn ($state): string => $state !== null ? 'success' : 'warning')
+                    ->description(fn (Office $record): string => $record->verified_at !== null
+                        ? $record->verified_at->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y')
+                        : 'Perlu verifikasi')
+                    ->placeholder('Belum terverifikasi')
                     ->sortable(),
 
                 IconColumn::make('is_active')
@@ -73,7 +71,7 @@ class OfficesTable
             ])
             ->filters([
                 SelectFilter::make('type')
-                    ->label('Tipe Kantor')
+                    ->label('Kategori Kantor')
                     ->options(OfficeType::options()),
 
                 TernaryFilter::make('is_active')
@@ -86,6 +84,7 @@ class OfficesTable
                     ->trueLabel('Melayani Klaim')
                     ->falseLabel('Tidak Melayani Klaim Langsung'),
             ])
+            ->recordActionsColumnLabel('Tindakan')
             ->recordActions([
                 Action::make('verify')
                     ->label('Verifikasi')
@@ -121,11 +120,17 @@ class OfficesTable
                             ->send();
                     }),
 
-                EditAction::make(),
+                EditAction::make()
+                    ->label('Kelola')
+                    ->button()
+                    ->outlined()
+                    ->icon(null)
+                    ->extraAttributes(['class' => 'jr-inbox-detail-btn']),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->visible(fn (): bool => auth()->user()?->isSuperAdmin() ?? false),
                 ]),
             ]);
     }
