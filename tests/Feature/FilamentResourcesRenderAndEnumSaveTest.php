@@ -60,6 +60,7 @@ beforeEach(function (): void {
         'office_id' => null,
         'is_active' => true,
     ]);
+    $this->superAdmin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
 
     $this->baseOffice = Office::query()->create([
         'type' => OfficeType::Branch,

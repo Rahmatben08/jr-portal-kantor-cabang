@@ -70,6 +70,7 @@ beforeEach(function (): void {
         'office_id' => null,
         'is_active' => true,
     ]);
+    $this->superAdmin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
 
     $this->adminOfficeA = User::factory()->create([
         'name' => 'Admin Kantor Palembang',
@@ -78,6 +79,7 @@ beforeEach(function (): void {
         'office_id' => $this->officeA->id,
         'is_active' => true,
     ]);
+    $this->adminOfficeA->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
 
     $this->officerOfficeA = User::factory()->create([
         'name' => 'Petugas Palembang',
@@ -94,6 +96,7 @@ beforeEach(function (): void {
         'office_id' => $this->officeB->id,
         'is_active' => true,
     ]);
+    $this->adminOfficeB->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
 
     $this->officerOfficeB = User::factory()->create([
         'name' => 'Petugas Surabaya',
@@ -126,6 +129,7 @@ beforeEach(function (): void {
         'office_id' => $this->officeA->id,
         'is_active' => true,
     ]);
+    $this->staffWithoutOffice->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
     $this->staffWithoutOffice->office_id = null;
 
     $createAction = app(CreateConsultationAction::class);

@@ -49,6 +49,7 @@ beforeEach(function (): void {
         'office_id' => null,
         'is_active' => true,
     ]);
+    $this->superAdmin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
 
     $this->branchAdmin = User::factory()->create([
         'name' => 'Staf Admin Kantor',
@@ -57,6 +58,7 @@ beforeEach(function (): void {
         'office_id' => $this->officeA->id,
         'is_active' => true,
     ]);
+    $this->branchAdmin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
 
     $this->officer = User::factory()->create([
         'name' => 'Staf Petugas Layanan',

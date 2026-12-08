@@ -325,6 +325,7 @@ test('tampilan detail tiket admin merender pesan dan riwayat status secara deter
         'role' => UserRole::SuperAdmin,
         'is_active' => true,
     ]);
+    $admin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
 
     $ticket = Consultation::query()->create([
         'ticket_code' => 'KS-20261123-ADM1',
