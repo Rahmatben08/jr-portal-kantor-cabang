@@ -212,7 +212,10 @@ test('halaman dasar hukum, faq, berita, kanal resmi, privasi, dan penafian dapat
     $resNewsDetail->assertSee($post->title);
     $resNewsDetail->assertSee('Kembali ke Daftar Berita');
 
-    // 4. Kanal Resmi (07e) — default settings: website tampil, call center & SMS/WA kosong tidak di-hardcode
+    // 4. Kanal Resmi (07e) — keadaan kosong: website tampil, call center & SMS/WA kosong tidak di-hardcode
+    Setting::query()->whereIn('key', ['official_call_center', 'official_sms_whatsapp'])->delete();
+    Setting::clearFooterOfficialChannelsCache();
+
     $resChannels = $this->get('/kanal-resmi');
     $resChannels->assertStatus(200);
     $resChannels->assertSee('Kanal resmi PT Jasa Raharja (Persero)');
@@ -272,6 +275,61 @@ test('halaman kanal resmi dan penafian menangani setting kontak resmi berbentuk 
     $this->get('/penafian')
         ->assertStatus(200)
         ->assertSee('1500020');
+});
+
+test('setelah SettingSeeder dijalankan kontak resmi tampil pada kanal resmi, penafian, footer, dan pelacak serta seeder tidak menimpa perubahan admin', function () {
+    Setting::clearFooterOfficialChannelsCache();
+
+    $this->get('/kanal-resmi')
+        ->assertStatus(200)
+        ->assertSee('1500020')
+        ->assertSee('href="tel:1500020"', false)
+        ->assertSee('081210500500');
+
+    $this->get('/penafian')
+        ->assertStatus(200)
+        ->assertSee('1500020')
+        ->assertSee('081210500500');
+
+    $html = $this->get('/berita')->assertStatus(200)->getContent();
+    preg_match('/<footer\b[^>]*>.*?<\/footer>/si', (string) $html, $matches);
+    $footerHtml = $matches[0] ?? '';
+
+    expect($footerHtml)
+        ->toContain('Contact Center: 1500020')
+        ->toContain('SMS/WA: 081210500500');
+
+    $this->get('/konsultasi/lacak')
+        ->assertStatus(200)
+        ->assertSee('Hubungi Contact Center 1500020');
+
+    // Simulasikan perubahan admin lalu jalankan SettingSeeder dua kali: nilai admin tidak boleh tertimpa
+    Setting::query()->where('key', 'official_call_center')->update([
+        'value' => [
+            'value' => '1500999',
+            'source_url' => 'https://jasaraharja.co.id/en',
+            'fetched_at' => '2026-12-08',
+        ],
+    ]);
+    Setting::query()->where('key', 'official_sms_whatsapp')->update([
+        'value' => [
+            'value' => '081299999999',
+            'source_url' => 'https://jasaraharja.co.id/en',
+            'fetched_at' => '2026-12-08',
+        ],
+    ]);
+
+    $this->seed(SettingSeeder::class);
+    $this->seed(SettingSeeder::class);
+    Setting::clearFooterOfficialChannelsCache();
+
+    $callCenter = Setting::getValue('official_call_center');
+    $smsWhatsapp = Setting::getValue('official_sms_whatsapp');
+
+    expect($callCenter)->toBeArray()
+        ->and($callCenter['value'])->toBe('1500999')
+        ->and($smsWhatsapp)->toBeArray()
+        ->and($smsWhatsapp['value'])->toBe('081299999999');
 });
 
 test('halaman dasar hukum hanya merender tombol JDIH jika source_url tersedia dan tidak memakai domain fallback', function () {

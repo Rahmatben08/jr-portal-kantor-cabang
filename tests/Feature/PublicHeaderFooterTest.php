@@ -193,9 +193,10 @@ test('kendali logo resmi dan klausul objek penelitian mematuhi APP_SHOW_OFFICIAL
 });
 
 test('data kanal resmi footer di-cache, hanya merender kontak terisi, dan ter-invalidasi otomatis saat setting berubah', function () {
+    Setting::query()->whereIn('key', ['official_call_center', 'official_sms_whatsapp'])->delete();
     Setting::clearFooterOfficialChannelsCache();
 
-    // Kunjungan awal: alamat & website seeded tampil; Contact Center & SMS/WA belum diisi sehingga tidak tampil
+    // Kunjungan awal (keadaan kontak kosong): alamat & website seeded tampil; Contact Center & SMS/WA tidak tampil
     $this->get('/berita')
         ->assertStatus(200)
         ->assertSee('Jl. H. R. Rasuna Said Kav. C-2, Kuningan, Jakarta 12920')
