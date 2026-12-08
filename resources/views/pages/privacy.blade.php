@@ -1,60 +1,80 @@
-<x-app-layout title="Kebijakan Privasi Data Pribadi">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        <x-breadcrumb :items="[['label' => 'Kebijakan Privasi']]" />
-
-        <div class="space-y-2">
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Kebijakan Pelindungan Data Pribadi
+<x-app-layout title="Kebijakan Privasi & Pelindungan Data Pribadi (UU PDP)">
+    <div class="bg-white lg:bg-[#F8FAFC]">
+        <div class="max-w-[1280px] mx-auto px-4 lg:px-12 pt-5 pb-6 lg:py-10 flex flex-col gap-4">
+            {{-- Tajuk & Pengantar (Figma 73:88 Desktop & 154:270 Mobile) --}}
+            <h1 class="font-bold text-[20px] leading-[26px] text-[#1E293B] lg:text-[28px] lg:leading-[36px] lg:text-[#0B4F8A]">
+                <span class="lg:hidden">Privasi &amp; perlindungan data</span>
+                <span class="hidden lg:inline">Kebijakan Privasi &amp; Pelindungan Data Pribadi (UU PDP)</span>
             </h1>
-            <p class="text-sm text-slate-500">
-                Pembaruan Terakhir: 21 November 2026 | Kepatuhan terhadap Undang-Undang Republik Indonesia Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP).
+
+            <p class="lg:hidden text-[14px] leading-[20px] text-[#64748B]">
+                Portal prototipe ini dirancang dengan prinsip perlindungan data pribadi (UU No. 27 Tahun 2022). Ini prototipe penelitian; kebijakan final memerlukan tinjauan hukum.
             </p>
-        </div>
+            <p class="hidden lg:block text-[16px] leading-[24px] text-[#475569]">
+                Privasi Anda penting bagi kami. Portal prototipe ini dirancang dengan prinsip perlindungan data pribadi (UU No. 27 Tahun 2022). Ini prototipe penelitian; kebijakan final memerlukan tinjauan hukum.
+            </p>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6 text-sm text-slate-700 leading-relaxed shadow-xs">
-            <section class="space-y-2">
-                <h2 class="text-base font-bold text-slate-900">1. Prinsip Minimisasi Data Kependudukan</h2>
-                <p>
-                    Portal ini secara tegas menerapkan prinsip <em>data minimization</em> sesuai Pasal 16 ayat (1) huruf b UU PDP. Formulir layanan konsultasi <strong>dilarang dan tidak pernah meminta</strong> data kependudukan sensitif seperti:
-                </p>
-                <ul class="list-disc list-inside space-y-1 pl-2 text-slate-600">
-                    <li>Nomor Induk Kependudukan (NIK)</li>
-                    <li>Nomor Kartu Keluarga (KK)</li>
-                    <li>Nomor Rekening Bank atau data finansial pribadi</li>
-                    <li>Unggahan berkas identitas resmi kependudukan (KTP/SIM)</li>
-                </ul>
-                <p class="pt-1">
-                    Sistem hanya memerlukan nama panggilan/pemohon serta alamat surel (email) atau nomor telepon seluler sebagai saluran konfirmasi jawaban tiket.
-                </p>
-            </section>
+            {{-- Versi Mobile (Figma 154:258–269) --}}
+            <div class="lg:hidden flex flex-col gap-4">
+                <section class="bg-[#EFF6FF] border border-[#CBD5E1] border-l-[3px] rounded-[10px] p-4 flex flex-col gap-2 text-[14px] leading-[20px]">
+                    <h2 class="font-bold text-[#1E293B]">Cukup bagikan data yang diperlukan</h2>
+                    <p class="text-[#334155]">
+                        Demi keamanan Anda, jangan masukkan NIK, nomor KK, nomor rekening, atau riwayat medis pribadi ke formulir konsultasi ini.
+                    </p>
+                </section>
 
-            <section class="space-y-2 pt-4 border-t border-slate-100">
-                <h2 class="text-base font-bold text-slate-900">2. Keamanan dan Enkripsi Data Saat Diam (*At Rest*)</h2>
-                <p>
-                    Sesuai mandat Pasal 35 UU PDP, seluruh data identitas pemohon (`requester_name`, `requester_email`, `requester_phone`), subjek pertanyaan, isi pesan percakapan, dan komentar umpan balik <strong>wajib terenkripsi secara kriptografis menggunakan algoritma AES-256-CBC</strong> sebelum disimpan ke dalam tabel basis data PostgreSQL.
-                </p>
-            </section>
+                <section class="bg-white border border-[#E2E8F0] rounded-[10px] p-4 flex flex-col gap-2 text-[14px] leading-[20px]">
+                    <h2 class="font-bold text-[#1E293B]">1. Untuk apa data Anda digunakan?</h2>
+                    <p class="text-[#334155]">
+                        Nama dan nomor telepon Anda hanya digunakan untuk mengirim notifikasi jawaban resmi dari petugas cabang terkait.
+                    </p>
+                </section>
 
-            <section class="space-y-2 pt-4 border-t border-slate-100">
-                <h2 class="text-base font-bold text-slate-900">3. Hak Akses dan Isolasi Kantor Cabang</h2>
-                <p>
-                    Akses terhadap rekaman tiket konsultasi dibatasi secara ketat berdasarkan kebijakan otorisasi multi-level (*multi-level authorization*). Petugas kantor cabang hanya berwenang membaca dan menanggapi tiket yang ditujukan ke kantor cabangnya sendiri. Apabila tiket dieskalasi ke cabang lain, kantor cabang asal secara otomatis kehilangan otorisasi akses.
-                </p>
-            </section>
+                <section class="bg-white border border-[#E2E8F0] rounded-[10px] p-4 flex flex-col gap-2 text-[14px] leading-[20px]">
+                    <h2 class="font-bold text-[#1E293B]">2. Disimpan maksimal 12 bulan</h2>
+                    <p class="text-[#334155]">
+                        Riwayat konsultasi disimpan maksimal 12 bulan untuk audit layanan. Setelah itu, data dianonimkan secara permanen.
+                    </p>
+                </section>
 
-            <section class="space-y-2 pt-4 border-t border-slate-100">
-                <h2 class="text-base font-bold text-slate-900">4. Masa Retensi dan Anonimisasi Otomatis</h2>
-                <p>
-                    Seluruh data tiket konsultasi yang telah berstatus selesai/ditutup (*closed*) akan disimpan selama maksimal <strong>12 (dua belas) bulan</strong>. Setelah melampaui batas waktu retensi tersebut, data pribadi pemohon akan dianonimkan secara permanen (*anonymized*) sehingga tidak dapat lagi dikaitkan dengan individu manapun.
-                </p>
-            </section>
+                <section class="bg-white border border-[#E2E8F0] rounded-[10px] p-4 flex flex-col gap-2 text-[14px] leading-[20px]">
+                    <h2 class="font-bold text-[#1E293B]">3. Anda tetap punya kendali</h2>
+                    <p class="text-[#334155]">
+                        Anda dapat meminta penghapusan riwayat konsultasi melalui kanal yang tertera di portal. Ini prototipe penelitian; kebijakan final memerlukan tinjauan hukum.
+                    </p>
+                </section>
+            </div>
 
-            <section class="space-y-2 pt-4 border-t border-slate-100">
-                <h2 class="text-base font-bold text-slate-900">5. Hak Subjek Data & Permohonan Penghapusan</h2>
-                <p>
-                    Sebagai pemilik data pribadi, Anda memiliki hak untuk meminta akses, perbaikan, maupun penghapusan riwayat tiket Anda sebelum batas waktu 12 bulan. Permohonan dapat diajukan kepada administrator penelitian melalui kontak yang tercantum pada penafian sistem.
-                </p>
-            </section>
+            {{-- Versi Desktop (Figma 73:115–127) --}}
+            <div class="hidden lg:flex bg-white border border-[#CBD5E1] rounded-[8px] px-8 py-7 flex-col gap-6 leading-[24px]">
+                <section class="flex flex-col gap-2">
+                    <h2 class="font-bold text-[18px] text-[#0F172A]">1. Cukup bagikan data yang diperlukan</h2>
+                    <p class="text-[16px] text-[#475569]">
+                        Kami membatasi pengumpulan data pada portal ini hanya pada informasi yang diperlukan untuk layanan informasi dan konsultasi daring. Untuk konsultasi awal, jangan cantumkan NIK KTP, nomor Kartu Keluarga (KK), nomor rekening bank, atau riwayat medis pribadi.
+                    </p>
+                </section>
+
+                <section class="flex flex-col gap-2">
+                    <h2 class="font-bold text-[18px] text-[#0F172A]">2. Kontak Anda hanya untuk keperluan layanan</h2>
+                    <p class="text-[16px] text-[#475569]">
+                        Nomor telepon dan alamat email Anda hanya digunakan untuk mengirim kode tiket pelacakan, PIN verifikasi keamanan, serta notifikasi tanggapan resmi dari petugas kantor cabang terkait.
+                    </p>
+                </section>
+
+                <section class="flex flex-col gap-2">
+                    <h2 class="font-bold text-[18px] text-[#0F172A]">3. Data Anda disimpan dengan aman</h2>
+                    <p class="text-[16px] text-[#475569]">
+                        Seluruh data komunikasi disimpan dalam basis data terenkripsi. Hanya petugas dinas berwenang yang terautentikasi yang dapat mengaksesnya. Setiap akses dan perubahan data dicatat dalam jejak akses untuk keperluan keamanan.
+                    </p>
+                </section>
+
+                <section class="flex flex-col gap-2">
+                    <h2 class="font-bold text-[18px] text-[#0F172A]">4. Anda memiliki kendali atas data pribadi</h2>
+                    <p class="text-[16px] text-[#475569]">
+                        Anda dapat meminta penghapusan riwayat konsultasi melalui kanal yang tertera di portal. Ini prototipe penelitian; kebijakan final memerlukan tinjauan hukum.
+                    </p>
+                </section>
+            </div>
         </div>
     </div>
 </x-app-layout>

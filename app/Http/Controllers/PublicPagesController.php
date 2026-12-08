@@ -8,6 +8,7 @@ use App\Models\Faq;
 use App\Models\Office;
 use App\Models\Post;
 use App\Models\Regulation;
+use App\Models\Setting;
 use App\Services\GuideResolver;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -127,20 +128,38 @@ class PublicPagesController extends Controller
      */
     public function faq(Request $request): View
     {
+        $activeCategory = trim((string) $request->query('kategori', ''));
+        $search = trim((string) $request->query('q', ''));
+
+        $categories = Faq::query()
+            ->where('is_published', true)
+            ->orderBy('sort')
+            ->pluck('category')
+            ->unique()
+            ->values();
+
         $query = Faq::query()->where('is_published', true);
 
-        if ($search = $request->input('q')) {
+        if ($activeCategory !== '' && $categories->contains($activeCategory)) {
+            $query->where('category', $activeCategory);
+        } else {
+            $activeCategory = '';
+        }
+
+        if ($search !== '') {
             $query->where(function ($q) use ($search): void {
                 $q->where('question', 'ILIKE', "%{$search}%")
                     ->orWhere('answer', 'ILIKE', "%{$search}%");
             });
         }
 
-        $faqs = $query->orderBy('sort')->get()->groupBy('category');
+        $faqItems = $query->orderBy('sort')->orderBy('id')->get();
 
         return view('pages.faq', [
-            'faqs' => $faqs,
-            'search' => $request->input('q', ''),
+            'faqItems' => $faqItems,
+            'categories' => $categories,
+            'activeCategory' => $activeCategory,
+            'search' => $search,
         ]);
     }
 
@@ -181,7 +200,13 @@ class PublicPagesController extends Controller
      */
     public function officialChannels(): View
     {
-        return view('pages.official-channels');
+        $channels = Setting::getFooterOfficialChannels();
+
+        return view('pages.official-channels', [
+            'officialCallCenter' => $channels['official_call_center']['value'],
+            'officialSmsWhatsapp' => $channels['official_sms_whatsapp']['value'],
+            'officialWebsiteUrl' => $channels['official_website_url']['value'],
+        ]);
     }
 
     /**
@@ -197,7 +222,11 @@ class PublicPagesController extends Controller
      */
     public function disclaimer(): View
     {
-        return view('pages.disclaimer');
+        $channels = Setting::getFooterOfficialChannels();
+
+        return view('pages.disclaimer', [
+            'officialCallCenter' => $channels['official_call_center']['value'],
+        ]);
     }
 
     /**

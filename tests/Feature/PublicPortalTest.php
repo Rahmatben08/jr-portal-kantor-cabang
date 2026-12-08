@@ -4,6 +4,7 @@ use App\Livewire\ClaimGuideWizard;
 use App\Livewire\OfficeDirectory;
 use App\Models\Office;
 use App\Models\Post;
+use App\Models\Setting;
 use Database\Seeders\BenefitRuleSeeder;
 use Database\Seeders\ClaimRuleSeeder;
 use Database\Seeders\ClaimScenarioSeeder;
@@ -172,23 +173,35 @@ test('halaman cetak panduan A4 sesuai Figma 06c dapat diakses untuk semua tipe p
     $resUnknown->assertSee('UU No. 33 &amp; UU No. 34 Tahun 1964', false);
 });
 
-test('halaman dasar hukum, faq, berita, kanal resmi, privasi, dan penafian dapat diakses', function () {
-    // 1. Dasar Hukum
+test('halaman dasar hukum, faq, berita, kanal resmi, privasi, dan penafian dapat diakses sesuai Figma 07a–07g', function () {
+    Setting::clearFooterOfficialChannelsCache();
+
+    // 1. Dasar Hukum (07a)
     $resRegulations = $this->get('/dasar-hukum');
     $resRegulations->assertStatus(200);
-    $resRegulations->assertSee('Dasar Hukum');
-    $resRegulations->assertSee('Besaran Santunan Resmi');
+    $resRegulations->assertSee('Dasar hukum layanan Jasa Raharja');
+    $resRegulations->assertSee('Panduan awal, bukan keputusan klaim');
+    $resRegulations->assertSee('UU No. 33 Tahun 1964');
+    $resRegulations->assertSee('UU No. 34 Tahun 1964');
+    $resRegulations->assertSee('Rp50.000.000');
+    $resRegulations->assertSee('Rp20.000.000');
 
-    // 2. FAQ
+    // 2. FAQ (07b) + filter kategori
     $resFaq = $this->get('/faq');
     $resFaq->assertStatus(200);
-    $resFaq->assertSee('Tanya Jawab Layanan');
+    $resFaq->assertSee('Tanya Jawab yang Sering Diajukan (FAQ)');
+    $resFaq->assertSee('Semua Kategori');
+    $resFaq->assertSee('Sedang diverifikasi terhadap sumber resmi (JDIH)');
 
-    // 3. Berita
+    $resFaqFiltered = $this->get('/faq?kategori=batas_waktu');
+    $resFaqFiltered->assertStatus(200);
+    $resFaqFiltered->assertSee('kedaluwarsa');
+
+    // 3. Berita (07c) & Detail Berita (07d)
     $resNews = $this->get('/berita');
     $resNews->assertStatus(200);
-    $resNews->assertSee('Berita');
-    $resNews->assertSee('Himbauan Keselamatan');
+    $resNews->assertSee('Kabar &amp; Edukasi Keselamatan', false);
+    $resNews->assertSee('Berita utama');
 
     $post = Post::query()->first();
     expect($post)->not->toBeNull();
@@ -196,26 +209,68 @@ test('halaman dasar hukum, faq, berita, kanal resmi, privasi, dan penafian dapat
     $resNewsDetail = $this->get('/berita/'.$post->slug);
     $resNewsDetail->assertStatus(200);
     $resNewsDetail->assertSee($post->title);
+    $resNewsDetail->assertSee('Kembali ke Daftar Berita');
 
-    // 4. Kanal Resmi
+    // 4. Kanal Resmi (07e) — default settings: website tampil, call center & SMS/WA kosong tidak di-hardcode
     $resChannels = $this->get('/kanal-resmi');
     $resChannels->assertStatus(200);
-    $resChannels->assertSee('Direktori Kanal Komunikasi Resmi PT Jasa Raharja');
+    $resChannels->assertSee('Kanal resmi PT Jasa Raharja (Persero)');
+    $resChannels->assertSee('www.jasaraharja.co.id');
+    $resChannels->assertDontSee('1500020');
+    $resChannels->assertDontSee('081210500500');
 
-    // 5. Privasi
+    // 5. Privasi (07f) — tanpa klaim autentikasi berlapis / 2FA sebelum Tahap C
     $resPrivacy = $this->get('/privasi');
     $resPrivacy->assertStatus(200);
     $resPrivacy->assertSee('Kebijakan Privasi');
     $resPrivacy->assertSee('UU PDP');
-    $resPrivacy->assertSee('Nomor 27 Tahun 2022');
+    $resPrivacy->assertSee('UU No. 27 Tahun 2022');
+    $resPrivacy->assertDontSee('autentikasi berlapis');
 
-    // 6. Penafian
+    // 6. Penafian (07g) — tanpa hardcode nomor call center saat setting kosong
     $resDisclaimer = $this->get('/penafian');
     $resDisclaimer->assertStatus(200);
-    $resDisclaimer->assertSee('Penafian Akademik');
+    $resDisclaimer->assertSee('Penafian hukum &amp; akademik', false);
     $resDisclaimer->assertSee('Ghali Rahmat Ben Bela');
     $resDisclaimer->assertSee('062440833380');
     $resDisclaimer->assertSee('Politeknik Negeri Sriwijaya');
+    $resDisclaimer->assertDontSee('1500020');
+});
+
+test('halaman kanal resmi dan penafian menangani setting kontak resmi berbentuk array bersumber tanpa galat', function () {
+    Setting::query()->updateOrCreate(
+        ['key' => 'official_call_center'],
+        [
+            'value' => [
+                'value' => '1500020',
+                'source_url' => 'https://www.jasaraharja.co.id/id',
+                'fetched_at' => '2026-12-07',
+            ],
+        ]
+    );
+    Setting::query()->updateOrCreate(
+        ['key' => 'official_sms_whatsapp'],
+        [
+            'value' => [
+                'value' => '081210500500',
+                'source_url' => 'https://www.jasaraharja.co.id/id',
+                'fetched_at' => '2026-12-07',
+            ],
+        ]
+    );
+    Setting::clearFooterOfficialChannelsCache();
+
+    $this->get('/kanal-resmi')
+        ->assertStatus(200)
+        ->assertSee('Contact Center 24 Jam')
+        ->assertSee('1500020')
+        ->assertSee('href="tel:1500020"', false)
+        ->assertSee('Layanan SMS / WhatsApp')
+        ->assertSee('081210500500');
+
+    $this->get('/penafian')
+        ->assertStatus(200)
+        ->assertSee('1500020');
 });
 
 test('robots txt dan sitemap xml merespons dengan benar sesuai sakelar indeks', function () {
