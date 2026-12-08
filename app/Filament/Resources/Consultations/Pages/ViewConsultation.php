@@ -13,12 +13,16 @@ use App\Models\AuditLog;
 use App\Models\CannedResponse;
 use App\Models\Consultation;
 use App\Models\Office;
+use App\Models\Setting;
+use App\Services\SlaService;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
 
 class ViewConsultation extends ViewRecord
@@ -26,6 +30,22 @@ class ViewConsultation extends ViewRecord
     protected static string $resource = ConsultationResource::class;
 
     protected string $view = 'filament.resources.consultations.pages.view-consultation';
+
+    public string $replyBody = '';
+
+    public string $replyStatus = ConsultationStatus::Answered->value;
+
+    public ?string $selectedCannedResponseId = null;
+
+    public function getTitle(): string|Htmlable
+    {
+        return 'Tiket #'.$this->consultation()->ticket_code;
+    }
+
+    public function getHeading(): string|Htmlable
+    {
+        return '';
+    }
 
     protected function consultation(): Consultation
     {
@@ -58,6 +78,168 @@ class ViewConsultation extends ViewRecord
         ]);
     }
 
+    public function updatedSelectedCannedResponseId(?string $value): void
+    {
+        if (blank($value)) {
+            return;
+        }
+
+        $user = auth()->user();
+        $canned = CannedResponse::query()
+            ->whereKey((int) $value)
+            ->where(function ($query) use ($user): void {
+                $query->whereNull('office_id');
+                if ($user?->office_id) {
+                    $query->orWhere('office_id', $user->office_id);
+                }
+            })
+            ->first();
+
+        if ($canned instanceof CannedResponse) {
+            $this->replyBody = $canned->body;
+        }
+    }
+
+    public function sendInlineReply(): void
+    {
+        $consultation = $this->consultation();
+        abort_unless(auth()->user()?->can('update', $consultation), 403);
+
+        if ($consultation->isClosed()) {
+            return;
+        }
+
+        $this->validate([
+            'replyBody' => ['required', 'string', 'min:3'],
+            'replyStatus' => ['required', 'in:'.ConsultationStatus::Answered->value.','.ConsultationStatus::WaitingRequester->value],
+        ], [
+            'replyBody.required' => 'Isi balasan wajib ditulis sebelum dikirim.',
+            'replyBody.min' => 'Isi balasan minimal 3 karakter.',
+        ]);
+
+        app(ReplyConsultationAction::class)->execute(
+            $consultation,
+            trim($this->replyBody),
+            'officer',
+            auth()->user(),
+            $this->replyStatus,
+        );
+
+        $this->replyBody = '';
+        $this->selectedCannedResponseId = null;
+        $consultation->refresh();
+
+        Notification::make()
+            ->title('Tanggapan berhasil dikirim dan email notifikasi telah diteruskan ke penanya.')
+            ->success()
+            ->send();
+    }
+
+    public function saveInlineInternalNote(): void
+    {
+        $consultation = $this->consultation();
+        abort_unless(auth()->user()?->can('update', $consultation), 403);
+
+        if ($consultation->isClosed()) {
+            return;
+        }
+
+        $this->validate([
+            'replyBody' => ['required', 'string', 'min:3'],
+        ], [
+            'replyBody.required' => 'Isi catatan internal wajib ditulis sebelum disimpan.',
+            'replyBody.min' => 'Isi catatan internal minimal 3 karakter.',
+        ]);
+
+        app(AddInternalNoteAction::class)->execute(
+            $consultation,
+            trim($this->replyBody),
+            auth()->user(),
+        );
+
+        $this->replyBody = '';
+        $this->selectedCannedResponseId = null;
+        $consultation->refresh();
+
+        Notification::make()
+            ->title('Catatan internal staf berhasil disimpan.')
+            ->success()
+            ->send();
+    }
+
+    /**
+     * @return Collection<int, CannedResponse>
+     */
+    public function getAvailableCannedResponses(): Collection
+    {
+        $user = auth()->user();
+
+        return CannedResponse::query()
+            ->where(function ($query) use ($user): void {
+                $query->whereNull('office_id');
+                if ($user?->office_id) {
+                    $query->orWhere('office_id', $user->office_id);
+                }
+            })
+            ->orderBy('title')
+            ->get();
+    }
+
+    /**
+     * @return array{state: string, is_breached: bool, label: string, color: string}
+     */
+    public function getSlaSummary(): array
+    {
+        $eval = app(SlaService::class)->evaluateFirstResponseSla($this->consultation());
+
+        return [
+            'state' => $eval['state'],
+            'is_breached' => $eval['is_breached'],
+            'label' => $eval['label'],
+            'color' => $eval['color'],
+        ];
+    }
+
+    public function getAnonymizationMonths(): int
+    {
+        return max(1, (int) Setting::getValue('anonymization_months', 12));
+    }
+
+    public static function maskPhone(?string $phone): string
+    {
+        if (blank($phone)) {
+            return '—';
+        }
+
+        $digits = preg_replace('/\D+/', '', $phone) ?? '';
+        if (strlen($digits) < 6) {
+            return str_repeat('*', max(4, strlen($digits))).' (disamarkan)';
+        }
+
+        $prefix = substr($digits, 0, 4);
+        $suffix = substr($digits, -4);
+
+        return "{$prefix}-****-{$suffix} (disamarkan)";
+    }
+
+    public static function maskEmail(?string $email): string
+    {
+        if (blank($email)) {
+            return '—';
+        }
+
+        $parts = explode('@', trim($email), 2);
+        if (count($parts) !== 2) {
+            return '*** (disamarkan)';
+        }
+
+        $local = $parts[0];
+        $domain = $parts[1];
+        $visible = mb_substr($local, 0, 1);
+
+        return "{$visible}***@{$domain} (disamarkan)";
+    }
+
     protected function getHeaderActions(): array
     {
         return [
@@ -86,20 +268,9 @@ class ViewConsultation extends ViewRecord
                 ->form([
                     Select::make('canned_response_id')
                         ->label('Gunakan Templat Balasan Siap Pakai (Opsional)')
-                        ->options(function () {
-                            $user = auth()->user();
-
-                            return CannedResponse::query()
-                                ->where(function ($q) use ($user) {
-                                    $q->whereNull('office_id');
-                                    if ($user?->office_id) {
-                                        $q->orWhere('office_id', $user->office_id);
-                                    }
-                                })
-                                ->pluck('title', 'id');
-                        })
+                        ->options(fn () => $this->getAvailableCannedResponses()->pluck('title', 'id'))
                         ->live()
-                        ->afterStateUpdated(function ($state, $set) {
+                        ->afterStateUpdated(function ($state, $set): void {
                             if ($state) {
                                 $canned = CannedResponse::find($state);
                                 if ($canned) {
