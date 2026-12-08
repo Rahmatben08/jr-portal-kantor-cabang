@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\UserRole;
 use App\Models\Office;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 test('perintah offices:import dalam mode dry-run tidak mengubah isi database', function (): void {
@@ -68,4 +70,126 @@ test('perintah offices:report menyajikan tabel ringkasan dan statistik kantor se
     $this->artisan('offices:report')
         ->assertSuccessful()
         ->expectsOutputToContain('Statistik: Total');
+});
+
+test('berkas offices_sample.csv hanya memuat fakta terverifikasi pada kantor pusat dan melabeli semua cabang non-pusat sebagai Data Fiktif tanpa email korporat atau placeholder cid', function (): void {
+    $csvPath = database_path('data/offices_sample.csv');
+    expect(file_exists($csvPath))->toBeTrue();
+
+    $handle = fopen($csvPath, 'r');
+    expect($handle)->not->toBeFalse();
+
+    $headers = fgetcsv($handle);
+    expect($headers)->toBeArray();
+
+    $rows = [];
+    while (($row = fgetcsv($handle)) !== false) {
+        expect(count($row))->toBe(count($headers));
+        $rows[] = array_combine($headers, $row);
+    }
+    fclose($handle);
+
+    expect($rows)->toHaveCount(8);
+
+    foreach ($rows as $row) {
+        // Tidak ada email @jasaraharja.co.id yang belum terverifikasi di baris mana pun
+        expect(strtolower((string) $row['email']))->not->toContain('@jasaraharja.co.id');
+
+        // Tidak ada maps_url placeholder ?cid=
+        expect((string) $row['maps_url'])->not->toContain('?cid=');
+
+        // Koordinat dikosongkan karena tidak dipakai fitur publik
+        expect($row['latitude'])->toBe('')
+            ->and($row['longitude'])->toBe('');
+
+        // Semua baris memakai hours_source = unknown
+        expect($row['hours_source'])->toBe('unknown');
+
+        if ($row['type'] === 'head_office') {
+            expect($row['slug'])->toBe('kantor-pusat')
+                ->and($row['address'])->toBe('Jl. H.R. Rasuna Said Kav. C-2, Kuningan, Jakarta 12920')
+                ->and($row['phone'])->toBe('021-5203454')
+                ->and($row['email'])->toBe('')
+                ->and($row['maps_url'])->toBe('')
+                ->and($row['source_url'])->toBe('https://jasaraharja.co.id/en');
+        } else {
+            expect($row['name'])->toEndWith(' (Data Fiktif)')
+                ->and(strtolower((string) $row['address']))->toContain('fiktif')
+                ->and($row['phone'])->toBe('')
+                ->and($row['email'])->toBe('')
+                ->and($row['maps_url'])->toBe('')
+                ->and($row['source_url'])->toBe('')
+                ->and(strtolower((string) $row['hours_note']))->toContain('contoh penelitian');
+        }
+    }
+});
+
+test('perintah offices:import memperbarui baris lama per slug tanpa duplikat, mempertahankan ID, dan tidak menimpa baris yang sudah diubah admin tanpa konfirmasi atau --force', function (): void {
+    $this->artisan('offices:import')->assertSuccessful();
+
+    $sumsel = Office::query()->where('slug', 'cabang-sumatera-selatan')->firstOrFail();
+    $jatim = Office::query()->where('slug', 'cabang-utama-jawa-timur')->firstOrFail();
+    $originalSumselId = $sumsel->id;
+    $originalCount = Office::count();
+
+    // Karena hours_source = unknown, impor tidak boleh mengarang jadwal jam operasional
+    expect($sumsel->hours()->count())->toBe(0);
+
+    // Simulasikan perubahan oleh admin terautentikasi pada cabang Sumatera Selatan (tercatat di AuditLog)
+    $superAdmin = User::factory()->create([
+        'name' => 'Admin Penguji Impor',
+        'email' => 'admin.impor@simulasi.test',
+        'role' => UserRole::SuperAdmin,
+        'office_id' => null,
+        'is_active' => true,
+    ]);
+    $this->actingAs($superAdmin);
+
+    $sumsel->update([
+        'address' => 'Jl. Terverifikasi Admin No. 77',
+        'phone' => '0711-888999',
+    ]);
+
+    // Ubah baris lain langsung di DB (tanpa jejak edit admin) untuk membuktikan upsert ulang memperbaruinya
+    DB::table('offices')->where('id', $jatim->id)->update([
+        'name' => 'Nama Lama Sebelum Impor Ulang',
+    ]);
+
+    auth()->logout();
+
+    // 1. Mode interaktif menolak konfirmasi -> baris diubah admin TIDAK ditimpa, baris non-edit diperbarui tanpa duplikat
+    $this->artisan('offices:import')
+        ->expectsConfirmation(
+            'Kantor [cabang-sumatera-selatan] sudah pernah diubah atau diverifikasi admin. Timpa dari CSV?',
+            'no'
+        )
+        ->assertSuccessful()
+        ->expectsOutputToContain('dilewati');
+
+    $sumsel->refresh();
+    $jatim->refresh();
+
+    expect(Office::count())->toBe($originalCount)
+        ->and($sumsel->id)->toBe($originalSumselId)
+        ->and($sumsel->address)->toBe('Jl. Terverifikasi Admin No. 77')
+        ->and($sumsel->phone)->toBe('0711-888999')
+        ->and($jatim->name)->toBe('PT Jasa Raharja Cabang Utama Jawa Timur (Data Fiktif)');
+
+    // 2. Mode non-interaktif (--no-interaction) tanpa --force juga tidak menimpa baris yang diubah admin
+    $this->artisan('offices:import --no-interaction')
+        ->assertSuccessful()
+        ->expectsOutputToContain('dilewati');
+
+    $sumsel->refresh();
+    expect($sumsel->address)->toBe('Jl. Terverifikasi Admin No. 77')
+        ->and($sumsel->phone)->toBe('0711-888999');
+
+    // 3. Dengan --force, baris yang diubah admin ditimpa sesuai CSV dengan ID tetap
+    $this->artisan('offices:import --force')->assertSuccessful();
+
+    $sumsel->refresh();
+    expect(Office::count())->toBe($originalCount)
+        ->and($sumsel->id)->toBe($originalSumselId)
+        ->and($sumsel->name)->toBe('PT Jasa Raharja Cabang Sumatera Selatan (Data Fiktif)')
+        ->and($sumsel->phone)->toBeNull();
 });

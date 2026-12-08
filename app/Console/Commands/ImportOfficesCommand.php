@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\AuditLog;
 use App\Models\Office;
 use App\Models\OfficeHour;
 use Illuminate\Console\Command;
@@ -17,7 +18,8 @@ class ImportOfficesCommand extends Command
      */
     protected $signature = 'offices:import
                             {--file= : Path ke berkas CSV kantor (bawaan: database/data/offices_sample.csv)}
-                            {--dry-run : Menjalankan simulasi impor tanpa menyimpan perubahan ke database}';
+                            {--dry-run : Menjalankan simulasi impor tanpa menyimpan perubahan ke database}
+                            {--force : Timpa juga baris kantor yang sudah pernah diubah atau diverifikasi oleh admin}';
 
     /**
      * The console command description.
@@ -33,6 +35,7 @@ class ImportOfficesCommand extends Command
     {
         $filePath = $this->option('file') ?: database_path('data/offices_sample.csv');
         $isDryRun = (bool) $this->option('dry-run');
+        $isForce = (bool) $this->option('force');
 
         if (! file_exists($filePath)) {
             $this->components->error("Berkas CSV tidak ditemukan pada lokasi: {$filePath}");
@@ -85,13 +88,44 @@ class ImportOfficesCommand extends Command
 
         $createdCount = 0;
         $updatedCount = 0;
+        $skippedCount = 0;
         $parentSlugMap = [];
 
-        DB::transaction(function () use ($rows, &$createdCount, &$updatedCount, &$parentSlugMap): void {
+        // Tentukan konfirmasi penimpaan untuk baris yang pernah diubah/diverifikasi admin sebelum transaksi DB
+        /** @var array<string, bool> $overwriteAdminEdited */
+        $overwriteAdminEdited = [];
+        foreach ($rows as $data) {
+            $slug = trim($data['slug'] ?? Str::slug($data['name']));
+            $existing = Office::query()->where('slug', $slug)->first();
+
+            if ($existing !== null && $this->wasModifiedByAdmin($existing)) {
+                if ($isForce) {
+                    $overwriteAdminEdited[$slug] = true;
+                } elseif ($this->input->isInteractive()) {
+                    $overwriteAdminEdited[$slug] = $this->confirm(
+                        "Kantor [{$slug}] sudah pernah diubah atau diverifikasi admin. Timpa dari CSV?",
+                        false
+                    );
+                } else {
+                    $overwriteAdminEdited[$slug] = false;
+                }
+            }
+        }
+
+        DB::transaction(function () use ($rows, $overwriteAdminEdited, &$createdCount, &$updatedCount, &$skippedCount, &$parentSlugMap): void {
             // Putaran 1: Simpan atau perbarui seluruh data kantor (tanpa parent_id)
             foreach ($rows as $data) {
                 $slug = trim($data['slug'] ?? Str::slug($data['name']));
                 $existing = Office::query()->where('slug', $slug)->first();
+
+                if ($existing !== null && array_key_exists($slug, $overwriteAdminEdited) && ! $overwriteAdminEdited[$slug]) {
+                    $skippedCount++;
+                    $this->components->warn("Baris [{$slug}] dilewati karena sudah pernah diubah/diverifikasi admin (gunakan --force atau konfirmasi interaktif untuk menimpa).");
+
+                    continue;
+                }
+
+                $hoursSource = ! empty($data['hours_source']) ? trim($data['hours_source']) : 'unknown';
 
                 $office = Office::query()->updateOrCreate(
                     ['slug' => $slug],
@@ -112,9 +146,9 @@ class ImportOfficesCommand extends Command
                         'handles_claims' => filter_var($data['handles_claims'] ?? true, FILTER_VALIDATE_BOOLEAN),
                         'is_active' => filter_var($data['is_active'] ?? true, FILTER_VALIDATE_BOOLEAN),
                         'source_url' => ! empty($data['source_url']) ? trim($data['source_url']) : null,
-                        'hours_source' => ! empty($data['hours_source']) ? trim($data['hours_source']) : 'unknown',
+                        'hours_source' => $hoursSource,
                         'hours_note' => ! empty($data['hours_note']) ? trim($data['hours_note']) : null,
-                        'hours_verified_at' => ! empty($data['hours_source']) && $data['hours_source'] !== 'unknown' ? now() : null,
+                        'hours_verified_at' => $hoursSource !== 'unknown' ? now() : null,
                         'verified_at' => ! empty($data['source_url']) ? now() : null,
                     ]
                 );
@@ -129,20 +163,22 @@ class ImportOfficesCommand extends Command
                     $parentSlugMap[$slug] = trim($data['parent_slug']);
                 }
 
-                // Buat jadwal operasional standar (Senin - Jumat 08:00 - 16:00, Sabtu - Minggu Tutup) bila belum ada
-                for ($day = 0; $day <= 6; $day++) {
-                    $isWeekend = ($day === 0 || $day === 6);
-                    OfficeHour::query()->firstOrCreate(
-                        [
-                            'office_id' => $office->id,
-                            'day_of_week' => $day,
-                        ],
-                        [
-                            'open_time' => $isWeekend ? null : '08:00:00',
-                            'close_time' => $isWeekend ? null : '16:00:00',
-                            'is_closed' => $isWeekend,
-                        ]
-                    );
+                // Hanya buat jadwal default bila sumber jam terkonfirmasi (bukan unknown; larangan jam tebakan)
+                if ($hoursSource !== 'unknown') {
+                    for ($day = 0; $day <= 6; $day++) {
+                        $isWeekend = ($day === 0 || $day === 6);
+                        OfficeHour::query()->firstOrCreate(
+                            [
+                                'office_id' => $office->id,
+                                'day_of_week' => $day,
+                            ],
+                            [
+                                'open_time' => $isWeekend ? null : '08:00:00',
+                                'close_time' => $isWeekend ? null : '16:00:00',
+                                'is_closed' => $isWeekend,
+                            ]
+                        );
+                    }
                 }
             }
 
@@ -156,12 +192,22 @@ class ImportOfficesCommand extends Command
         });
 
         $this->components->info(sprintf(
-            'Impor CSV kantor selesai: %d baru dibuat, %d diperbarui, total %d kantor aktif.',
+            'Impor CSV kantor selesai: %d baru dibuat, %d diperbarui, %d dilewati (diubah admin), total %d kantor aktif.',
             $createdCount,
             $updatedCount,
+            $skippedCount,
             Office::count()
         ));
 
         return self::SUCCESS;
+    }
+
+    protected function wasModifiedByAdmin(Office $office): bool
+    {
+        return AuditLog::query()
+            ->where('subject_type', Office::class)
+            ->where('subject_id', $office->id)
+            ->whereIn('action', ['office.updated', 'office.verified'])
+            ->exists();
     }
 }
