@@ -5,8 +5,106 @@
         $messages = $record->messages()->with('user')->chronological()->get();
         $statusHistories = $record->statusHistories()->with(['user', 'fromOffice', 'toOffice'])->chronological()->get();
         $cannedResponses = $this->getAvailableCannedResponses();
+        $closingHistory = $statusHistories->last(static fn ($h): bool => (string) $h->to_status === 'closed');
+        $closedAt = $record->closed_at ?? $closingHistory?->created_at ?? $record->updated_at;
+        $closedByName = $closingHistory?->user?->name ?? $record->assignedTo?->name;
     @endphp
 
+    @if ($record->isClosed() && $record->anonymized_at === null)
+        {{-- Layar 14b: Detail Tiket Ditutup (Figma 142:78 — Desktop 1280px) --}}
+        <div class="flex flex-col gap-6">
+            <div class="flex min-h-[44px] flex-wrap items-center gap-2.5 text-[14px] leading-[20px] text-[#475569]">
+                <a
+                    href="{{ \App\Filament\Resources\Consultations\ConsultationResource::getUrl('index') }}"
+                    class="inline-flex min-h-[44px] items-center font-bold text-[#475569] hover:text-[#0B4F8A] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B4F8A] rounded-xs"
+                >
+                    ← Kembali ke kotak masuk
+                </a>
+            </div>
+
+            {{-- Judul dan Status Selesai (Figma 142:103) --}}
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <h1 class="text-[22px] font-bold leading-[30px] text-[#1E293B]">
+                    Tiket konsultasi #{{ $record->ticket_code }}
+                </h1>
+
+                <div class="inline-flex items-center justify-center rounded-[18px] bg-[#E2E8F0] px-4 py-2 text-[12px] font-bold leading-[18px] text-[#166534]">
+                    <span>Selesai · </span><span>{{ $record->status->adminLabel() }}</span>
+                </div>
+            </div>
+
+            {{-- Ringkasan Penyelesaian (Figma 142:107) --}}
+            <section class="flex flex-col gap-3 rounded-[12px] bg-[#F0FDF4] p-6">
+                <h2 class="text-[17px] font-bold leading-[24px] text-[#166534]">
+                    Konsultasi Anda sudah selesai
+                </h2>
+                <div class="text-[15px] leading-[24px] text-[#475569]">
+                    <p>
+                        Tiket ditutup pada {{ $closedAt->timezone('Asia/Jakarta')->locale('id')->translatedFormat('j M Y') }}, pukul {{ $closedAt->timezone('Asia/Jakarta')->format('H:i') }} WIB{{ filled($closedByName) ? ' oleh '.$closedByName : '' }}.
+                    </p>
+                    <p>
+                        {{ filled($closingHistory?->note) ? $closingHistory->note : 'Seluruh tanggapan telah dicatat dan percakapan kini berstatus arsip terkunci.' }}
+                    </p>
+                </div>
+            </section>
+
+            {{-- Arsip Percakapan Terkunci (Figma 142:110) --}}
+            <section class="flex flex-col gap-6 rounded-[12px] border border-[#E2E8F0] bg-white p-6">
+                <h2 class="text-[17px] font-bold leading-[24px] text-[#1E293B]">
+                    Riwayat percakapan · Arsip terkunci
+                </h2>
+
+                <div class="flex flex-col gap-5 text-[15px] leading-[26px] text-[#172B4D]">
+                    @forelse ($messages as $msg)
+                        @if ($msg->is_internal)
+                            <div class="rounded-[8px] border border-[#FEF3C7] bg-[#FFFBEB] p-4">
+                                <p class="text-[13px] font-bold text-[#78350F]">
+                                    Catatan internal · Hanya staf · {{ $msg->user?->name ?? 'Staf' }} · {{ $msg->created_at->timezone('Asia/Jakarta')->locale('id')->translatedFormat('j M Y, H:i') }} WIB
+                                </p>
+                                <p class="mt-1 whitespace-pre-line font-normal text-[#665338]">{{ $msg->body }}</p>
+                            </div>
+                        @else
+                            <div>
+                                <p class="font-bold text-[#172B4D]">
+                                    {{ $msg->sender_type->value === 'requester' ? 'Pemohon' : 'Petugas Layanan' }} &nbsp;·&nbsp; {{ $msg->created_at->timezone('Asia/Jakarta')->locale('id')->translatedFormat('j M Y, H:i') }} WIB
+                                </p>
+                                <p class="whitespace-pre-line font-normal text-[#172B4D]">{{ $msg->body }}</p>
+                            </div>
+                        @endif
+                    @empty
+                        <p class="text-[#475569]">Belum ada riwayat percakapan tercatat.</p>
+                    @endforelse
+                </div>
+            </section>
+
+            {{-- Informasi Balasan Terkunci (Figma 142:113) --}}
+            <section class="flex flex-col gap-3 rounded-[12px] bg-[#F1F5F9] p-6">
+                <h2 class="text-[16px] font-bold leading-[24px] text-[#1E293B]">
+                    Masih ada yang ingin ditanyakan?
+                </h2>
+                <p class="text-[15px] leading-[24px] text-[#475569]">
+                    Percakapan ini sudah ditutup, jadi Anda tidak dapat mengirim balasan di sini. Jika ada pertanyaan lain, silakan buat tiket konsultasi baru melalui portal publik. Petugas siap membantu Anda kembali.
+                </p>
+            </section>
+
+            @if ($record->feedback)
+                <section class="flex flex-col gap-3 rounded-[12px] border border-[#E2E8F0] bg-white p-6">
+                    <h2 class="text-[16px] font-bold leading-[20px] text-[#0F172A]">Penilaian pemohon</h2>
+                    <div class="flex items-center gap-1">
+                        @for ($i = 1; $i <= 5; $i++)
+                            <span class="text-xl {{ $i <= $record->feedback->rating ? 'text-[#D97706]' : 'text-[#CBD5E1]' }}">★</span>
+                        @endfor
+                        <span class="ml-2 text-[14px] font-bold text-[#0F172A]">({{ $record->feedback->rating }}/5)</span>
+                    </div>
+                    @if ($record->feedback->comment)
+                        <p class="rounded-[8px] bg-[#F8FAFC] p-3 text-[13px] italic text-[#475569]">
+                            "{{ $record->feedback->comment }}"
+                        </p>
+                    @endif
+                </section>
+            @endif
+        </div>
+    @else
     <div class="flex flex-col gap-6">
         {{-- Tautan Kembali & Nomor Tiket (Figma 70:28) --}}
         <div class="flex min-h-[44px] flex-wrap items-center gap-2.5 text-[14px] leading-[20px] text-[#475569]">
@@ -294,4 +392,5 @@
             </aside>
         </div>
     </div>
+    @endif
 </x-filament-panels::page>
