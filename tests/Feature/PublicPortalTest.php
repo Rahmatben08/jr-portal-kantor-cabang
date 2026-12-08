@@ -147,7 +147,8 @@ test('panduan wizard santunan dapat diakses dan berganti langkah sesuai Figma 04
         ->assertDontSee('Berhak')
         ->call('selectCoverage', 'unknown')
         ->assertSee('Mari kenali situasi kecelakaan Anda')
-        ->assertSee('Pasal 4 ayat (1) UU No. 34 Tahun 1964 jo. Pasal 13 PP No. 18 Tahun 1965')
+        ->assertSee('Pasal 4 ayat (1) UU No. 34 Tahun 1964 beserta penjelasannya jo. Pasal 10 ayat (1) PP No. 18 Tahun 1965')
+        ->assertDontSee('Pasal 13 PP No. 18 Tahun 1965')
         ->assertDontSee('Berdasarkan Pasal 10 UU No. 34 Tahun 1964')
         ->assertSee('Ringkasan panduan belum dapat ditentukan');
 });
