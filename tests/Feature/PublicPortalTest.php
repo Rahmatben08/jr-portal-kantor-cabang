@@ -232,7 +232,7 @@ test('halaman dasar hukum, faq, berita, kanal resmi, privasi, dan penafian dapat
     $resDisclaimer->assertStatus(200);
     $resDisclaimer->assertSee('Penafian hukum &amp; akademik', false);
     $resDisclaimer->assertSee('Ghali Rahmat Ben Bela');
-    $resDisclaimer->assertSee('062440833380');
+    $resDisclaimer->assertDontSee('062440833380');
     $resDisclaimer->assertSee('Politeknik Negeri Sriwijaya');
     $resDisclaimer->assertDontSee('1500020');
 });

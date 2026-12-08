@@ -36,7 +36,7 @@
 
                 <section class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[8px] p-3.5 flex flex-col gap-1 text-[14px] leading-[20px]">
                     <h2 class="font-bold text-[#1E293B]">Tentang peneliti</h2>
-                    <p class="font-semibold text-[#334155]">Ghali Rahmat Ben Bela (NIM 062440833380)</p>
+                    <p class="font-semibold text-[#334155]">Ghali Rahmat Ben Bela</p>
                     <p class="text-[#334155]">D-IV Manajemen Informatika</p>
                     <p class="text-[#334155]">Politeknik Negeri Sriwijaya</p>
                 </section>
@@ -77,7 +77,7 @@
 
                 <section class="bg-[#EFF6FF] rounded-[8px] px-5 py-4 flex flex-col gap-1 leading-[21px]">
                     <h2 class="font-bold text-[14px] text-[#0B4F8A]">Pengembang &amp; peneliti</h2>
-                    <p class="font-medium text-[15px] text-[#475569]">Ghali Rahmat Ben Bela (NIM 062440833380)</p>
+                    <p class="font-medium text-[15px] text-[#475569]">Ghali Rahmat Ben Bela</p>
                     <p class="text-[15px] text-[#475569]">Program Studi D-IV Manajemen Informatika, Jurusan Manajemen Informatika</p>
                     <p class="font-bold text-[15px] text-[#475569]">Politeknik Negeri Sriwijaya (Polsri), Palembang — 2026</p>
                 </section>
