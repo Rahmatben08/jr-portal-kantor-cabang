@@ -115,11 +115,13 @@ class PublicPagesController extends Controller
         $regulations = Regulation::query()->orderBy('year', 'desc')->get();
         $benefitsRoad = BenefitRule::query()->where('coverage_type', 'road_traffic')->orderBy('amount', 'desc')->get();
         $benefitsPub = BenefitRule::query()->where('coverage_type', 'public_transport')->orderBy('amount', 'desc')->get();
+        $claimRules = ClaimRule::query()->with('regulation')->get()->keyBy('code');
 
         return view('pages.regulations', [
             'regulations' => $regulations,
             'benefitsRoad' => $benefitsRoad,
             'benefitsPub' => $benefitsPub,
+            'claimRules' => $claimRules,
         ]);
     }
 
@@ -154,12 +156,16 @@ class PublicPagesController extends Controller
         }
 
         $faqItems = $query->orderBy('sort')->orderBy('id')->get();
+        $hasUnverified = Regulation::query()->where('needs_verification', true)->exists()
+            || BenefitRule::query()->where('needs_verification', true)->exists()
+            || ClaimRule::query()->where('needs_verification', true)->exists();
 
         return view('pages.faq', [
             'faqItems' => $faqItems,
             'categories' => $categories,
             'activeCategory' => $activeCategory,
             'search' => $search,
+            'hasUnverified' => $hasUnverified,
         ]);
     }
 
@@ -214,7 +220,11 @@ class PublicPagesController extends Controller
      */
     public function privacy(): View
     {
-        return view('pages.privacy');
+        $anonymizeAfterMonths = max(1, (int) Setting::getValue('anonymize_after_months', 12));
+
+        return view('pages.privacy', [
+            'anonymizeAfterMonths' => $anonymizeAfterMonths,
+        ]);
     }
 
     /**

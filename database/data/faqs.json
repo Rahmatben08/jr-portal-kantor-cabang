@@ -16,7 +16,7 @@
   {
     "category": "santunan",
     "question": "Berapa besar santunan meninggal dunia akibat kecelakaan lalu lintas?",
-    "answer": "Berdasarkan Peraturan Menteri Keuangan Nomor 15/PMK.010/2017 dan Nomor 16/PMK.010/2017 Pasal 3, santunan meninggal dunia untuk korban kecelakaan lalu lintas jalan maupun penumpang angkutan umum darat, laut, dan udara adalah sebesar Rp50.000.000 (lima puluh juta rupiah), yang diserahkan kepada ahli waris yang sah.",
+    "answer": "Berdasarkan Pasal 3 dan Pasal 4 Peraturan Menteri Keuangan Nomor 15/PMK.010/2017 serta Pasal 3 Peraturan Menteri Keuangan Nomor 16/PMK.010/2017, santunan meninggal dunia untuk korban kecelakaan lalu lintas jalan maupun penumpang angkutan umum darat, laut, dan udara adalah sebesar Rp50.000.000 (lima puluh juta rupiah), yang diserahkan kepada ahli waris yang sah.",
     "sort": 1,
     "is_published": true
   },
@@ -65,7 +65,7 @@
   {
     "category": "batas_waktu",
     "question": "Berapa lama batas waktu kedaluwarsa pengajuan santunan Jasa Raharja?",
-    "answer": "Sesuai Pasal 10 Peraturan Pemerintah Nomor 17/1965 dan Nomor 18/1965, batas waktu kedaluwarsa pengajuan hak santunan adalah 6 (enam) bulan terhitung sejak tanggal terjadinya kecelakaan. Apabila berkas klaim telah disetujui, hak pembayaran akan gugur jika tidak ditagih dalam waktu 3 (tiga) bulan setelah tanggal persetujuan.",
+    "answer": "Sesuai Pasal 16 dan Pasal 18 ayat (1) Peraturan Pemerintah Nomor 17 Tahun 1965 serta Pasal 18 ayat (1) Peraturan Pemerintah Nomor 18 Tahun 1965, batas waktu kedaluwarsa pengajuan hak santunan adalah 6 (enam) bulan terhitung sejak tanggal terjadinya kecelakaan. Apabila berkas klaim telah disetujui, hak pembayaran akan gugur jika tidak ditagih dalam waktu 3 (tiga) bulan setelah tanggal penetapan.",
     "sort": 1,
     "is_published": true
   }

@@ -14,8 +14,15 @@
     $burialAmount = $allBenefits->get('BURIAL_ROAD')?->amount;
     $firstAidAmount = $allBenefits->get('FIRST_AID_ROAD')?->amount;
     $ambulanceAmount = $allBenefits->get('AMBULANCE_ROAD')?->amount;
+    $claimRulesCollection = isset($claimRules) ? $claimRules : collect();
+    $pubExpirationRule = $claimRulesCollection->get('EXPIRATION_LIMIT_PUB');
+    $pubExpirationText = $pubExpirationRule?->value_number !== null
+        ? $pubExpirationRule->value_number.' '.strtolower($pubExpirationRule->value_unit?->label() ?? 'bulan')
+        : null;
 
-    $hasUnverified = $regulations->contains('needs_verification', true);
+    $hasUnverified = $regulations->contains('needs_verification', true)
+        || $allBenefits->contains('needs_verification', true)
+        || $claimRulesCollection->contains('needs_verification', true);
     $pmk15Url = $regulations->firstWhere('code', 'PMK-15-2017')?->source_url;
     $jdihUrl = filled($pmk15Url)
         ? $pmk15Url
@@ -104,10 +111,12 @@
                             <span class="font-bold text-[#0B4F8A]" aria-hidden="true">•</span>
                             <span class="font-medium text-[#0F172A]">Iuran Wajib (IW) dibayarkan bersamaan dengan pembelian tiket resmi angkutan umum.</span>
                         </li>
-                        <li class="flex items-start gap-2.5">
-                            <span class="font-bold text-[#0B4F8A]" aria-hidden="true">•</span>
-                            <span class="font-medium text-[#0F172A]">Berkas santunan diajukan paling lambat 6 bulan setelah kecelakaan.</span>
-                        </li>
+                        @if ($pubExpirationText !== null)
+                            <li class="flex items-start gap-2.5">
+                                <span class="font-bold text-[#0B4F8A]" aria-hidden="true">•</span>
+                                <span class="font-medium text-[#0F172A]">Berkas santunan diajukan paling lambat {{ $pubExpirationText }} setelah kecelakaan ({{ $pubExpirationRule->regulation?->number ? 'PP No. '.$pubExpirationRule->regulation->number : 'PP No. 17 Tahun 1965' }}).</span>
+                            </li>
+                        @endif
                     </ul>
                 </div>
             </article>

@@ -2,6 +2,7 @@
 
 use App\Livewire\ClaimGuideWizard;
 use App\Livewire\OfficeDirectory;
+use App\Models\BenefitRule;
 use App\Models\Office;
 use App\Models\Post;
 use App\Models\Regulation;
@@ -140,7 +141,7 @@ test('panduan wizard santunan dapat diakses dan berganti langkah sesuai Figma 04
         ->call('proceedToStep3')
         ->assertSee('Hasil analisis santunan kecelakaan lalu lintas')
         ->assertSee('Panduan awal, bukan keputusan klaim')
-        ->assertSee('Sedang diverifikasi terhadap sumber resmi (JDIH)')
+        ->assertDontSee('Sedang diverifikasi terhadap sumber resmi (JDIH)')
         ->assertSee('Rp 20.000.000')
         ->assertSee('6 bulan sejak kejadian')
         ->assertSee('Mari siapkan dokumen berikut')
@@ -151,6 +152,16 @@ test('panduan wizard santunan dapat diakses dan berganti langkah sesuai Figma 04
         ->assertDontSee('Pasal 13 PP No. 18 Tahun 1965')
         ->assertDontSee('Berdasarkan Pasal 10 UU No. 34 Tahun 1964')
         ->assertSee('Ringkasan panduan belum dapat ditentukan');
+
+    // Jika salah satu aturan ditandai perlu verifikasi ulang, lencana JDIH wajib tampil
+    BenefitRule::query()->where('code', 'MEDICAL_ROAD')->update(['needs_verification' => true]);
+
+    Livewire::test(ClaimGuideWizard::class)
+        ->call('chooseScenario', 'luka')
+        ->call('proceedToStep2')
+        ->call('chooseCoverage', 'road_traffic')
+        ->call('proceedToStep3')
+        ->assertSee('Sedang diverifikasi terhadap sumber resmi (JDIH)');
 });
 
 test('halaman cetak panduan A4 sesuai Figma 06c dapat diakses untuk semua tipe perlindungan', function () {
@@ -158,12 +169,19 @@ test('halaman cetak panduan A4 sesuai Figma 06c dapat diakses untuk semua tipe p
     $resRoad->assertStatus(200);
     $resRoad->assertSee('Panduan persyaratan');
     $resRoad->assertSee('Simulasi riset akademis');
-    $resRoad->assertSee('Sedang diverifikasi terhadap sumber resmi (JDIH)');
+    $resRoad->assertDontSee('Sedang diverifikasi terhadap sumber resmi (JDIH)');
     $resRoad->assertSee('Maksimal 6 bulan sejak tanggal kecelakaan');
     $resRoad->assertSee('Rp20.000.000');
     $resRoad->assertSee('Berkas yang perlu Anda bawa');
     $resRoad->assertSee('Pemohon / keluarga');
     $resRoad->assertSee('Petugas verifikasi kantor cabang');
+
+    // Saat aturan belum terverifikasi, lencana verifikasi JDIH tampil di lembar cetak
+    BenefitRule::query()->where('code', 'MEDICAL_ROAD')->update(['needs_verification' => true]);
+    $this->get('/panduan-santunan/cetak?scenario=luka&coverageType=road_traffic')
+        ->assertStatus(200)
+        ->assertSee('Sedang diverifikasi terhadap sumber resmi (JDIH)');
+    BenefitRule::query()->where('code', 'MEDICAL_ROAD')->update(['needs_verification' => false]);
 
     $resAir = $this->get('/panduan-santunan/cetak?scenario=luka&coverageType=public_transport&transportMode=air');
     $resAir->assertStatus(200);
@@ -187,13 +205,20 @@ test('halaman dasar hukum, faq, berita, kanal resmi, privasi, dan penafian dapat
     $resRegulations->assertSee('UU No. 34 Tahun 1964');
     $resRegulations->assertSee('Rp50.000.000');
     $resRegulations->assertSee('Rp20.000.000');
+    $resRegulations->assertSee('Berkas santunan diajukan paling lambat 6 bulan setelah kecelakaan');
+    $resRegulations->assertDontSee('Sedang diverifikasi ke sumber resmi (JDIH)');
 
-    // 2. FAQ (07b) + filter kategori
+    // 2. FAQ (07b) + filter kategori + lencana kondisional saat ada aturan belum terverifikasi
     $resFaq = $this->get('/faq');
     $resFaq->assertStatus(200);
     $resFaq->assertSee('Tanya Jawab yang Sering Diajukan (FAQ)');
     $resFaq->assertSee('Semua Kategori');
-    $resFaq->assertSee('Sedang diverifikasi terhadap sumber resmi (JDIH)');
+    $resFaq->assertDontSee('Sedang diverifikasi terhadap sumber resmi (JDIH)');
+
+    Regulation::query()->where('code', 'PMK-16-2017')->update(['needs_verification' => true]);
+    $this->get('/faq')->assertStatus(200)->assertSee('Sedang diverifikasi terhadap sumber resmi (JDIH)');
+    $this->get('/dasar-hukum')->assertStatus(200)->assertSee('Sedang diverifikasi ke sumber resmi (JDIH)');
+    Regulation::query()->where('code', 'PMK-16-2017')->update(['needs_verification' => false]);
 
     $resFaqFiltered = $this->get('/faq?kategori=batas_waktu');
     $resFaqFiltered->assertStatus(200);

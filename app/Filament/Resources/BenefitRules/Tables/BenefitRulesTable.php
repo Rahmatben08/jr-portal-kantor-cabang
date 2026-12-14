@@ -94,6 +94,17 @@ class BenefitRulesTable
                         return $record->effective_from <= $todayWib && ($record->effective_to === null || $record->effective_to >= $todayWib);
                     })
                     ->boolean(),
+
+                TextColumn::make('verified_at')
+                    ->label('Diverifikasi')
+                    ->dateTime('d M Y', 'Asia/Jakarta')
+                    ->placeholder('Belum diverifikasi')
+                    ->sortable(),
+
+                IconColumn::make('needs_verification')
+                    ->label('Cek Ulang')
+                    ->boolean()
+                    ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('coverage_type')
@@ -112,6 +123,45 @@ class BenefitRulesTable
                     ),
             ])
             ->recordActions([
+                Action::make('verify')
+                    ->label('Verifikasi JDIH')
+                    ->icon(Heroicon::OutlinedCheckBadge)
+                    ->color('success')
+                    ->modalHeading('Verifikasi Besaran Santunan')
+                    ->modalDescription('Pastikan nominal santunan dan rujukan pasal telah dicocokkan dengan teks primer PMK resmi di JDIH.')
+                    ->form([
+                        TextInput::make('article_ref')
+                            ->label('Pasal / Rujukan Teks Primer')
+                            ->required()
+                            ->default(fn (BenefitRule $record): ?string => $record->article_ref),
+                    ])
+                    ->action(function (BenefitRule $record, array $data): void {
+                        $now = now();
+                        $record->update([
+                            'article_ref' => $data['article_ref'],
+                            'verified_at' => $now,
+                            'needs_verification' => false,
+                        ]);
+
+                        AuditLog::query()->create([
+                            'user_id' => auth()->id(),
+                            'action' => 'benefit_rule.verified',
+                            'subject_type' => BenefitRule::class,
+                            'subject_id' => $record->id,
+                            'changes' => [
+                                'article_ref' => $data['article_ref'],
+                                'verified_at' => $now->toIso8601String(),
+                            ],
+                            'ip_hash' => AuditLog::hashCurrentRequestIp(),
+                            'created_at' => $now,
+                        ]);
+
+                        Notification::make()
+                            ->title('Aturan besaran santunan berhasil ditandai terverifikasi.')
+                            ->success()
+                            ->send();
+                    }),
+
                 Action::make('create_version')
                     ->label('Buat Versi Baru')
                     ->icon(Heroicon::OutlinedSparkles)
@@ -132,7 +182,7 @@ class BenefitRulesTable
 
                         TextInput::make('article_ref')
                             ->label('Pasal / Rujukan Hukum Baru')
-                            ->placeholder('Contoh: Pasal 3 ayat (1) huruf a'),
+                            ->placeholder('Contoh: Pasal 3 ayat (2) huruf a'),
                     ])
                     ->action(function (BenefitRule $record, array $data): void {
                         DB::transaction(function () use ($record, $data) {

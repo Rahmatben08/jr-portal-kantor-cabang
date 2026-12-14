@@ -35,19 +35,19 @@ Sebagai Administrator Pusat di Kantor Pusat PT Jasa Raharja (Persero):
 
 ## 3. Manajemen Regulasi Hukum & Verifikasi JDIH
 
-1. Buka menu **Regulasi & Santunan** -> **Dasar Hukum & Regulasi**.
-2. Seluruh regulasi (UU No. 33/1964, UU No. 34/1964, PP 17/1965, PP 18/1965, PMK 15/2017, PMK 16/2017) terdaftar di sini.
-3. **Memverifikasi Tautan JDIH:**
-   - Buka form regulasi terkait.
-   - Pastikan URL mengarah ke domain resmi JDIH Kementerian BUMN / Kemenkeu (`jdih.bumn.go.id` atau `jdih.kemenkeu.go.id`).
-   - Centang status **Terverifikasi JDIH** dan simpan.
+1. Buka menu **Regulasi & Hukum** -> **Peraturan Perundangan**.
+2. Seluruh regulasi (`UU No. 33/1964`, `UU No. 34/1964`, `PP 17/1965`, `PP 18/1965`, `PMK 15/2017`, `PMK 16/2017`) terdaftar di sini beserta tabel relasi **Aturan Batas Waktu & Prosedur Klaim**.
+3. **Memverifikasi Tautan JDIH & Rujukan Pasal:**
+   - Tekan aksi **Verifikasi JDIH** pada baris peraturan, aturan batas waktu klaim, maupun pada menu **Besaran Santunan**.
+   - Pastikan URL mengarah ke domain teks primer resmi (`jdih.kemenkeu.go.id` atau `peraturan.bpk.go.id`) dan rujukan pasal/ayat sesuai naskah asli.
+   - Simpan konfirmasi; sistem mencatat `verified_at`, menyetel `needs_verification = false`, dan merekam jejak audit verifikasi.
 
 ---
 
 ## 4. Pembuatan Versi Baru Besaran Santunan (Integritas NFR-10)
 
 Jika pemerintah (Kementerian Keuangan) menerbitkan Peraturan Menteri Keuangan baru yang menaikkan nominal santunan kecelakaan:
-1. Buka menu **Regulasi & Santunan** -> **Besaran Santunan Klaim**.
+1. Buka menu **Regulasi & Hukum** -> **Besaran Santunan**.
 2. **DILARANG MENGUBAH / MENIMPA NOMINAL ATURAN LAMA SECARA LANGSUNG**, karena akan merusak riwayat perhitungan santunan kecelakaan di masa lalu.
 3. Temukan aturan santunan yang hendak diperbarui (misal: *Biaya Perawatan Darat/Laut*).
 4. Klik tombol aksi **Buat Versi Baru** (*Create New Version*).
@@ -88,7 +88,7 @@ Jika pemerintah (Kementerian Keuangan) menerbitkan Peraturan Menteri Keuangan ba
 
 1. Buka menu **Pengaturan & Akses** -> **Pengaturan Sistem**.
 2. Anda dapat menyesuaikan konfigurasi operasional:
-   - **Batas Waktu Respons SLA (Jam):** Default 24 jam.
-   - **Tutup Otomatis Tiket Diam (Hari):** Default 7 hari tanpa respon pemohon.
-   - **Masa Retensi Anonimisasi Data UU PDP (Bulan):** Default 6 bulan pasca tiket selesai.
-   - **Teks Persetujuan Pemrosesan Data Pribadi (*Consent Text*):** Jika teks diubah, sistem secara otomatis menaikkan nomor versi persetujuan (`consent_version` naik dari `v1.0` ke `v1.1`) dan mencatatnya ke jejak audit.
+   - **Target Waktu Respons Pertama (Hari Kerja — `sla_first_response_days`):** Default **1 hari kerja** (Senin–Jumat 08.00–17.00 WIB dikurangi hari libur; arloji SLA dijeda selama tiket berstatus menunggu balasan pemohon).
+   - **Tutup Otomatis Tiket Tidak Aktif (Hari — `auto_close_days`):** Default **14 hari** tanpa balasan pemohon pada status `waiting_requester`.
+   - **Masa Retensi Anonimisasi PII (Bulan — `anonymize_after_months`):** Default **12 bulan** pasca tiket ditutup (berlaku seragam pada job anonimisasi, halaman detail tiket, dan halaman publik `/privasi`).
+   - **Teks Persetujuan Pemrosesan Data Pribadi (*Consent Text*):** Jika teks diubah, sistem secara otomatis menaikkan nomor versi persetujuan (`consent_version` naik dari `1.0` ke `1.1`) dan mencatatnya ke jejak audit.

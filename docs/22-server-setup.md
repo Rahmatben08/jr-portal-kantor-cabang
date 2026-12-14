@@ -22,8 +22,8 @@ Arsitektur produksi dirancang untuk berjalan di atas satu server virtual privat 
               ▼
 [Web Server Nginx (Reverse Proxy & Static Cache)]
               │
-              ▼ Unix Socket (/var/run/php/php8.2-fpm-jr-portal.sock)
-[PHP 8.2-FPM (Pool Khusus Pengguna 'jr-portal')]
+              ▼ Unix Socket (/var/run/php/php8.3-fpm-jr-portal.sock)
+[PHP 8.3-FPM (Pool Khusus Pengguna 'jr-portal')]
               │
               ▼ Localhost Socket (Port 5432)
 [Basis Data PostgreSQL (Database: jr_portal)]
@@ -47,7 +47,7 @@ sudo adduser --system --group --home /var/www/jr-portal jr-portal
 sudo usermod -aG www-data jr-portal
 ```
 
-### Langkah 2: Pemasangan Paket Dependensi Dasar & PHP 8.2
+### Langkah 2: Pemasangan Paket Dependensi Dasar & PHP 8.3
 
 ```bash
 # 1. Tambahkan repository PHP Ondrej Sury
@@ -55,20 +55,20 @@ sudo apt install -y software-properties-common curl git unzip ufw
 sudo add-apt-repository ppa:ondrej/php -y
 sudo apt update
 
-# 2. Pasang PHP 8.2 dan ekstensi yang diwajibkan
-sudo apt install -y php8.2-fpm php8.2-cli php8.2-pgsql php8.2-mbstring \
-    php8.2-xml php8.2-curl php8.2-zip php8.2-bcmath php8.2-intl \
-    php8.2-gd php8.2-opcache
+# 2. Pasang PHP 8.3 dan ekstensi yang diwajibkan
+sudo apt install -y php8.3-fpm php8.3-cli php8.3-pgsql php8.3-mbstring \
+    php8.3-xml php8.3-curl php8.3-zip php8.3-bcmath php8.3-intl \
+    php8.3-gd php8.3-opcache
 
 # 3. Pasang Composer
 curl -sS https://getcomposer.org/installer | sudo php -- --install-dir=/usr/local/bin --filename=composer
 
-# 4. Pasang Node.js LTS (v20+) untuk build aset Vite
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+# 4. Pasang Node.js 22 LTS untuk build aset Vite
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt install -y nodejs
 ```
 
-### Langkah 3: Pemasangan & Pengamanan PostgreSQL 16/17/18
+### Langkah 3: Pemasangan & Pengamanan PostgreSQL 15/16/17/18
 
 ```bash
 # 1. Pasang PostgreSQL
@@ -100,7 +100,7 @@ sudo ufw enable
 
 ```bash
 # 1. Clone repository ke direktori target
-sudo git clone https://github.com/ghalirhb/jr-portal-kantor-cabang.git /var/www/jr-portal
+sudo git clone https://github.com/Rahmatben08/jr-portal-kantor-cabang.git /var/www/jr-portal
 
 # 2. Set kepemilikan direktori
 sudo chown -R jr-portal:www-data /var/www/jr-portal
@@ -113,9 +113,11 @@ sudo -u jr-portal cp .env.example .env
 # 4. Konfigurasi .env (diisi manual oleh administrator server):
 # APP_ENV=production
 # APP_DEBUG=false
-# APP_TIMEZONE=UTC        # WAJIB UTC (perhitungan & tampilan eksplisit Asia/Jakarta; zona server bukan dasar perhitungan)
-# DB_TIMEZONE=UTC         # WAJIB UTC agar sesi PostgreSQL konsisten lintas lingkungan
-# APP_URL=https://portal-cabang.jasaraharja.co.id
+# APP_TIMEZONE=UTC               # WAJIB UTC (perhitungan & tampilan eksplisit Asia/Jakarta; zona server bukan dasar perhitungan)
+# DB_TIMEZONE=UTC                # WAJIB UTC agar sesi PostgreSQL konsisten lintas lingkungan
+# APP_ALLOW_INDEXING=false       # WAJIB false agar prototipe tidak diindeks mesin pencari publik
+# APP_SHOW_OFFICIAL_LOGO=false   # WAJIB false di alamat publik selama belum ada izin tertulis perusahaan
+# APP_URL=https://demo-prototipe-ta.example.test
 # DB_CONNECTION=pgsql
 # DB_HOST=127.0.0.1
 # DB_PORT=5432
@@ -134,7 +136,7 @@ sudo -u jr-portal php artisan migrate --force
 sudo -u jr-portal php artisan db:seed --force
 
 # 7. Buat akun super admin perdana dengan password kuat
-sudo -u jr-portal php artisan admin:create "Super Administrator Pusat" superadmin@jasaraharja.co.id "KATA_SANDI_KUAT_12_KARAKTER"
+sudo -u jr-portal php artisan admin:create "Super Administrator Pusat" superadmin@simulasi.test "KATA_SANDI_KUAT_12_KARAKTER"
 
 # 8. Optimasi cache produksi Laravel
 sudo -u jr-portal php artisan config:cache
@@ -147,10 +149,10 @@ sudo -u jr-portal php artisan storage:link
 
 ```bash
 # 1. Salin konfigurasi pool
-sudo cp /var/www/jr-portal/deploy/php-fpm-pool.conf /etc/php/8.2/fpm/pool.d/jr-portal.conf
+sudo cp /var/www/jr-portal/deploy/php-fpm-pool.conf /etc/php/8.3/fpm/pool.d/jr-portal.conf
 
 # 2. Restart layanan PHP-FPM
-sudo systemctl restart php8.2-fpm
+sudo systemctl restart php8.3-fpm
 ```
 
 ### Langkah 7: Konfigurasi Web Server Nginx & Pemasangan SSL Certbot
@@ -164,8 +166,8 @@ sudo cp /var/www/jr-portal/deploy/nginx.conf /etc/nginx/sites-available/jr-porta
 sudo ln -s /etc/nginx/sites-available/jr-portal.conf /etc/nginx/sites-enabled/
 sudo rm -f /etc/nginx/sites-enabled/default
 
-# 3. Terbitkan sertifikat Let's Encrypt otomatis
-sudo certbot --nginx -d portal-cabang.jasaraharja.co.id
+# 3. Terbitkan sertifikat Let's Encrypt otomatis (gunakan domain netral demo, bukan domain resmi perusahaan)
+sudo certbot --nginx -d demo-prototipe-ta.example.test
 
 # 4. Uji konfigurasi sintaks dan reload Nginx
 sudo nginx -t

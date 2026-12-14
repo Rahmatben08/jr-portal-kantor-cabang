@@ -58,7 +58,7 @@ Penelitian ini diharapkan memberikan manfaat nyata bagi berbagai pihak:
    - Merasa aman saat berkonsultasi karena data pribadinya dilindungi penuh oleh enkripsi dan tidak diminta menyerahkan nomor identitas kependudukan yang sensitif.
 2. **Bagi PT Jasa Raharja (Persero):**
    - Mengurangi beban antrean pertanyaan berulang di loket fisik kantor cabang.
-   - Membantu petugas cabang memantau batas kepatuhan waktu respons (SLA 24 jam) permohonan warga secara terukur.
+   - Membantu petugas cabang memantau batas kepatuhan waktu respons pertama (SLA 1 hari kerja) permohonan warga secara terukur.
    - Memiliki instrumen pelaporan statistik volume konsultasi yang akuntabel dan selaras dengan regulasi pelindungan data pribadi nasional.
 3. **Bagi Penulis & Pengembangan Ilmu Pengetahuan:**
    - Menerapkan keilmuan rekayasa perangkat lunak, arsitektur basis data PostgreSQL, kriptografi aplikasi web, dan metodologi *Agile* dalam menyelesaikan permasalahan nyata pelayanan publik.

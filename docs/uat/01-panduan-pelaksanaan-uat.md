@@ -17,40 +17,37 @@ Pengujian Penerimaan Pengguna (*User Acceptance Testing* - UAT) bertujuan untuk:
 
 ---
 
-## 2. Profil dan Kriteria Responden
+## 2. Target Jumlah dan Kriteria Responden
 
-Pengujian melibatkan dua kelompok target responden:
+Sesuai Keputusan Final Proyek (`todo-konfirmasi.md` Butir 10), evaluasi melibatkan responden nyata dengan pembagian sasaran sebagai berikut:
 
-### Kelompok A: Pengguna Publik / Masyarakat (Minimal 10–15 Responden)
-- Kriteria Inklusi:
-  - Warga negara Indonesia berusia 17–60 tahun.
-  - Memiliki pengalaman atau potensi mengurus klaim asuransi santunan kecelakaan lalu lintas.
-  - Mampu mengoperasikan peramban web pada ponsel cerdas (*smartphone*) atau laptop.
-  - Bersedia menandatangani lembar persetujuan (*informed consent*) riset akademik.
+### A. Sesi Uji Skenario Tugas Observasi (Target: 5–8 Responden)
+- **Responden Publik / Masyarakat:** Warga berusia 17–60 tahun yang mampu mengoperasikan peramban ponsel cerdas (*smartphone*) atau laptop untuk menjalankan 5 tugas publik (`02-skenario-tugas-publik.md`).
+- **Responden Peran Petugas / Pengelola:** Staf pelayanan atau partisipan terlatih yang menjalankan 5 tugas operasional panel admin menggunakan akun simulasi fiktif (`03-skenario-tugas-petugas.md`).
 
-### Kelompok B: Petugas Pelayanan & Administrator Kantor Cabang (Minimal 5 Responden)
-- Kriteria Inklusi:
-  - Staf operasional pelayanan santunan atau staf administrasi kantor cabang PT Jasa Raharja (Persero).
-  - Terbiasa menangani antrean pertanyaan berkas klaim dan koordinasi rumah sakit.
-  - Mampu mengoperasikan antarmuka dasbor komputer desktop/laptop.
+### B. Kuesioner System Usability Scale / SUS (Target: 20–30 Responden)
+- Responden nyata yang telah mencoba alur utama portal (termasuk peserta sesi uji tugas di atas ditambah responden penguji mandiri) dan mengisi 10 pernyataan baku SUS (`05-kuesioner-sus.md`) secara jujur setelah berinteraksi dengan sistem.
 
 ---
 
 ## 3. Langkah Operasional Pengujian
 
-1. **Tahap Pra-Uji (Briefing & Informed Consent):**
+1. **Tahap Pra-Uji (Penyiapan Data Simulasi, Briefing & Informed Consent):**
+   - Siapkan data uji fiktif menggunakan seeder UAT: `php artisan db:seed --class=UatScenarioSeeder`.
    - Fasilitator menjelaskan tujuan penelitian Tugas Akhir tanpa mendemonstrasikan cara mengklik tombol (membiarkan responden bereksplorasi mandiri).
-   - Menjelaskan bahwa yang diuji adalah kehandalan sistem, bukan kepintaran responden.
-   - Responden menyetujui perekaman interaksi dan lembar persetujuan privasi data fiktif.
+   - Menjelaskan bahwa yang diuji adalah keandalan sistem, bukan kemampuan responden.
+   - Responden menyetujui lembar persetujuan serta aturan penggunaan data fiktif (tanpa NIK/KK/rekening asli).
 2. **Tahap Pelaksanaan Tugas (Task Execution):**
-   - Responden menerima lembar skenario tugas bernomor.
-   - Responden menjalankan skenario secara berurutan.
-   - Fasilitator mengamati dan mencatat waktu tempuh (*time on task*), status penyelesaian (sukses mandiri, sukses dengan bantuan, atau gagal), serta reaksi pengguna pada lembar observasi.
+   - Responden menerima lembar skenario tugas bernomor dan menjalankannya secara berurutan.
+   - Fasilitator mencatat waktu tempuh (*time on task* dalam detik) dan status penyelesaian (`1` = berhasil, `0` = gagal) pada lembar observasi (`04-lembar-observasi.md` / `templat-observasi-tugas.csv`).
 3. **Tahap Pasca-Uji (Kuesioner SUS & Wawancara Singkat):**
-   - Responden mengisi 10 butir pernyataan kuesioner SUS secara jujur tanpa intervensi fasilitator.
-   - Responden memberikan masukan kualitatif (kritik, kendala, atau saran perbaikan).
-4. **Tahap Pengolahan Data (Rekapitulasi Skor SUS):**
-   - Nilai jawaban diinput ke lembar rekapitulasi rumus SUS untuk menghitung rata-rata skor akhir sistem.
+   - Responden mengisi 10 butir pernyataan kuesioner SUS (skala 1–5) secara mandiri (`05-kuesioner-sus.md` / `templat-jawaban-sus.csv`) serta memberikan masukan kualitatif.
+4. **Tahap Pengolahan Data Otomatis (Rekapitulasi Skor SUS & Tugas):**
+   - Setelah berkas CSV terisi data responden nyata, jalankan perintah kalkulasi otomatis:
+     ```bash
+     php artisan uat:calculate-sus docs/uat/templat-jawaban-sus.csv --tasks=docs/uat/templat-observasi-tugas.csv
+     ```
+   - Salin hasil perhitungan *Completion Rate*, *Mean Time on Task*, *Rata-rata Skor SUS*, dan *Adjective Rating* ke `06-rekap-rumus-sus.md` serta Bagian 4.3 `docs/laporan/04-bab-4-hasil-dan-pembahasan.md`.
 
 ---
 
