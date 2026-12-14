@@ -5,11 +5,12 @@
     "type": "uu",
     "number": "33 Tahun 1964",
     "year": 1964,
-    "source_url": "https://peraturan.bpk.go.id/Details/50849/uu-no-33-tahun-1964",
-    "effective_from": "1964-11-28",
+    "source_url": "https://peraturan.bpk.go.id/Details/50393/uu-no-33-tahun-1964",
+    "effective_from": "1964-12-31",
     "effective_to": null,
     "status": "active",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "UU-34-1964",
@@ -17,11 +18,12 @@
     "type": "uu",
     "number": "34 Tahun 1964",
     "year": 1964,
-    "source_url": "https://peraturan.bpk.go.id/Details/50850/uu-no-34-tahun-1964",
-    "effective_from": "1964-11-28",
+    "source_url": "https://peraturan.bpk.go.id/Details/50395/uu-no-34-tahun-1964",
+    "effective_from": "1964-12-31",
     "effective_to": null,
     "status": "active",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "PP-17-1965",
@@ -29,11 +31,12 @@
     "type": "pp",
     "number": "17 Tahun 1965",
     "year": 1965,
-    "source_url": "https://peraturan.bpk.go.id/Details/51296/pp-no-17-tahun-1965",
-    "effective_from": "1965-04-06",
+    "source_url": "https://peraturan.bpk.go.id/Details/71305/pp-no-17-tahun-1965",
+    "effective_from": "1965-04-10",
     "effective_to": null,
     "status": "active",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "PP-18-1965",
@@ -41,11 +44,12 @@
     "type": "pp",
     "number": "18 Tahun 1965",
     "year": 1965,
-    "source_url": "https://peraturan.bpk.go.id/Details/51297/pp-no-18-tahun-1965",
-    "effective_from": "1965-04-06",
+    "source_url": "https://peraturan.bpk.go.id/Details/71308/pp-no-18-tahun-1965",
+    "effective_from": "1965-04-10",
     "effective_to": null,
     "status": "active",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "PMK-15-2017",
@@ -57,7 +61,8 @@
     "effective_from": "2017-06-01",
     "effective_to": null,
     "status": "active",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "PMK-16-2017",
@@ -69,6 +74,7 @@
     "effective_from": "2017-06-01",
     "effective_to": null,
     "status": "active",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   }
 ]

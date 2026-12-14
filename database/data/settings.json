@@ -12,7 +12,7 @@
     "value": 14
   },
   {
-    "key": "anonymization_months",
+    "key": "anonymize_after_months",
     "value": 12
   },
   {

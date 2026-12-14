@@ -56,10 +56,10 @@ Pengembangan sistem menerapkan metodologi **Agile** dengan kerangka kerja **Scru
 ## 3.5 Analisis Kebutuhan Sistem
 
 ### 3.5.1 Kebutuhan Fungsional (*Functional Requirements* - FR)
-Sistem memiliki 26 kebutuhan fungsional yang dikelompokkan ke dalam 5 modul utama:
+Sistem merumuskan 28 kebutuhan fungsional (27 diimplementasikan pada MVP Fase 1 dan 1 kebutuhan `FR-C7` lampiran berkas ditunda ke Fase 2 sesuai ADR 0002) yang dikelompokkan ke dalam 5 modul utama:
 1. **Modul Direktori & Profil Kantor Cabang (`FR-A1` s.d. `FR-A5`):** Penelusuran kantor dengan pencarian instan, filter provinsi/layanan, rincian jam layanan resmi, integrasi peta koordinat Google Maps, kontak WhatsApp cepat, dan impor data CSV.
 2. **Modul Panduan Santunan (*Wizard*) (`FR-B1` s.d. `FR-B4`):** Simulasi aturan santunan kecelakaan 3 langkah, transparansi dasar hukum UU 33/34 & PMK, checklist dokumen klaim interaktif, dan peringatan batas kedaluwarsa 6 bulan.
-3. **Modul Layanan Konsultasi Publik (`FR-C1` s.d. `FR-C10`):** Formulir konsultasi tanpa NIK/KK, persetujuan privasi eksplisit, tampilan kode tiket & PIN sekali tampil, notifikasi email antrean tanpa PII/PIN, pelacakan percakapan aman, pembatasan laju pelacakan (*rate limiting*), penilaian rating kepuasan bintang 1-5, job otomatis batas SLA, serta anonimisasi data pemohon pasca masa retensi.
+3. **Modul Layanan Konsultasi Publik (`FR-C1` s.d. `FR-C10`, dengan `FR-C7` ditunda Fase 2):** Formulir konsultasi tanpa NIK/KK, persetujuan privasi eksplisit, tampilan kode tiket & PIN sekali tampil, notifikasi email antrean tanpa PII/PIN, pelacakan percakapan aman, pembatasan laju pelacakan (*rate limiting*), penilaian rating kepuasan bintang 1-5, job otomatis batas SLA 1 hari kerja dan tutup otomatis 14 hari, serta anonimisasi data pemohon pasca masa retensi 12 bulan.
 4. **Modul Konten Informasi Publik (`FR-D1` s.d. `FR-D3`):** Publikasi berita dan himbauan keselamatan kantor cabang (dengan sanitasi XSS), FAQ interaktif, serta panduan kanal resmi pencegahan calo.
 5. **Modul Panel Petugas & Administrator (`FR-E1` s.d. `FR-E6`):** Autentikasi staf dengan dukungan 2FA TOTP, kontrol akses RBAC multi-kantor, pencatatan jejak audit *append-only*, dasbor statistik operasional agregat, ekspor laporan CSV bebas PII, dan templat respon cepat (*canned responses*).
 
@@ -113,7 +113,7 @@ Konsultasi Pra-Klaim via Tiket (Minimisasi Data, Bebas NIK, Enkripsi AES-256)
 Mendapatkan Kode Tiket & PIN Sekali Tampil -> Lacak Jawaban Petugas & Notifikasi Email
        │
        ▼
-Petugas Menanggapi Cepat (SLA 24 Jam) / Dilakukan Eskalasi Antar-Kantor
+Petugas Menanggapi Cepat (SLA 1 Hari Kerja) / Dilakukan Eskalasi Antar-Kantor
        │
        ▼
 Warga Datang ke Kantor yang Tepat dengan Berkas Lengkap Sebelum 6 Bulan

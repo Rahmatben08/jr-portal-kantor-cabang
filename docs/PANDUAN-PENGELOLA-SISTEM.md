@@ -8,9 +8,9 @@
 
 ## 1. Arsitektur Tumpukan Layanan (*Service Stack*)
 
-- **Runtime:** PHP 8.2-FPM (Pool khusus pengguna `jr-portal`, grup `www-data`).
+- **Runtime:** PHP 8.3-FPM (Pool khusus pengguna `jr-portal`, grup `www-data`).
 - **Web Server:** Nginx 1.24+ (Reverse Proxy, SSL Termination, HTTP/2, Static Cache).
-- **Basis Data:** PostgreSQL 16/17/18 Lokal (Port 5432, Ekstensi: `pg_trgm`, `unaccent`).
+- **Basis Data:** PostgreSQL 15/16/17/18 Lokal (Port 5432, Ekstensi: `pg_trgm`, `unaccent`).
 - **Background Processes:**
   - Antrean Pekerjaan: Systemd `jr-queue-worker.service` (`php artisan queue:work`).
   - Penjadwal Berkala: Systemd `jr-scheduler.timer` (`php artisan schedule:run` tiap menit).
@@ -20,14 +20,18 @@
 
 ## 2. Manajemen Berkas Lingkungan (`.env`)
 
-Berkas `.env` di server produksi wajib dilindungi dengan izin akses `chmod 600` milik user `jr-portal`:
+Berkas `.env` di server demo/VPS wajib dilindungi dengan izin akses `chmod 600` milik user `jr-portal`. Selama belum ada izin tertulis dari perusahaan, versi berlogo resmi dilarang dipasang di alamat publik (`APP_SHOW_OFFICIAL_LOGO=false`) dan pengindeksan mesin pencari wajib dimatikan (`APP_ALLOW_INDEXING=false`):
 
 ```env
-APP_NAME="Portal Kantor Cabang Jasa Raharja"
+APP_NAME="Portal Informasi Kantor Cabang (Prototipe)"
 APP_ENV=production
 APP_KEY=base64:... (Wajib di-generate unik di server produksi)
 APP_DEBUG=false
-APP_URL=https://portal-cabang.jasaraharja.co.id
+APP_URL=https://demo-prototipe-ta.example.test
+APP_TIMEZONE=UTC
+DB_TIMEZONE=UTC
+APP_ALLOW_INDEXING=false
+APP_SHOW_OFFICIAL_LOGO=false
 
 LOG_CHANNEL=daily
 LOG_LEVEL=warning
@@ -48,13 +52,13 @@ SESSION_SECURE_COOKIE=true
 AUTH_REQUIRE_ADMIN_MFA=true
 
 MAIL_MAILER=smtp
-MAIL_HOST=smtp.mailtrap.io (atau SMTP resmi korporat)
+MAIL_HOST=smtp.mailtrap.io
 MAIL_PORT=587
 MAIL_USERNAME=...
 MAIL_PASSWORD=...
 MAIL_ENCRYPTION=tls
-MAIL_FROM_ADDRESS="layanan@jasaraharja.co.id"
-MAIL_FROM_NAME="Layanan Konsultasi Jasa Raharja"
+MAIL_FROM_ADDRESS="noreply@demo-prototipe-ta.example.test"
+MAIL_FROM_NAME="Portal Informasi Kantor Cabang (Prototipe)"
 ```
 
 ---
@@ -74,18 +78,18 @@ sudo -u jr-portal php artisan view:cache
 sudo -u jr-portal php artisan migrate --force
 
 # 3. Buat akun super admin baru secara aman
-sudo -u jr-portal php artisan admin:create "Nama Admin" admin@jasaraharja.co.id "KataSandiKuatMinimal12Karakter"
+sudo -u jr-portal php artisan admin:create "Nama Admin" admin@simulasi.test "KataSandiKuatMinimal12Karakter"
 
 # 4. Restart antrean worker pasca deployment
 sudo -u jr-portal php artisan queue:restart
 
-# 5. Jalankan manual pemindaian SLA santunan (dry-run)
+# 5. Jalankan manual pemindaian SLA santunan 1 hari kerja (dry-run)
 sudo -u jr-portal php artisan consultations:flag-sla --dry-run
 
-# 6. Jalankan manual penutupan tiket diam 7 hari (dry-run)
+# 6. Jalankan manual penutupan tiket tidak aktif 14 hari (dry-run)
 sudo -u jr-portal php artisan consultations:close-stale --dry-run
 
-# 7. Jalankan manual anonimisasi retensi data UU PDP (dry-run)
+# 7. Jalankan manual anonimisasi retensi data 12 bulan UU PDP (dry-run)
 sudo -u jr-portal php artisan consultations:anonymize --dry-run
 
 # 8. Anonimkan satu tiket tertentu atas permintaan warga (Right to Erasure)
@@ -99,10 +103,10 @@ sudo -u jr-portal php artisan consultations:anonymize-one KS-20261121-ABCD
 1. **Endpoint Healthcheck `/up`:**
    - Digunakan oleh load balancer, uptime monitor (misal UptimeRobot, Nagios, Datadog), atau CI/CD deployment.
    - Mengembalikan respon `HTTP 200 OK` jika framework Laravel dan konektivitas dasar berfungsi normal.
-   - Pengecekan via terminal: `curl -I https://portal-cabang.jasaraharja.co.id/up`.
+   - Pengecekan via terminal: `curl -I https://demo-prototipe-ta.example.test/up`.
 2. **Endpoint Audit Kepatuhan Privasi `/cek-privasi`:**
    - Memverifikasi secara langsung di basis data bahwa tidak ada kolom data kependudukan terlarang (NIK, KK) dan seluruh atribut PII terenkripsi aman.
-   - Pengecekan via terminal: `curl -s https://portal-cabang.jasaraharja.co.id/cek-privasi | jq .`.
+   - Hanya dapat diakses oleh sesi `super_admin` aktif yang telah menyelesaikan verifikasi 2FA.
 
 ---
 
@@ -113,7 +117,7 @@ sudo -u jr-portal php artisan consultations:anonymize-one KS-20261121-ABCD
    - Terkonfigurasi saluran harian (*daily*) dengan retensi otomatis 14 hari.
 2. **Log Nginx & PHP-FPM:**
    - `/var/log/nginx/jr-portal-access.log` dan `/var/log/nginx/jr-portal-error.log`.
-   - `/var/log/php8.2-fpm-jr-portal.log`.
+   - `/var/log/php8.3-fpm-jr-portal.log`.
    - Menggunakan `logrotate` standar Ubuntu dengan kompresi mingguan.
 
 ---

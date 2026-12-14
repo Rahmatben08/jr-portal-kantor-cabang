@@ -54,9 +54,9 @@ Sistem mengidentifikasi dan mengelompokkan data yang diproses ke dalam matriks i
 - **Ekspor Laporan Murni Agregat:** Berkas CSV laporan bulanan yang dapat diunduh administrator cabang hanya memuat nama kantor, topik, jumlah tiket, rata-rata durasi respons, dan rata-rata kepuasan penanya (bebas 100% dari kolom data pribadi pemohon).
 
 ### 3.4 Asas Pembatasan Masa Retensi & Hak Penghapusan (*Right to Erasure* - Pasal 16 ayat 2 huruf f & Pasal 43)
-- **Job Pembersihan Terjadwal (`consultations:anonymize`):** Berjalan otomatis secara berkala untuk memindai tiket yang telah berstatus selesai (`closed`) melebihi batas retensi yang ditentukan di pengaturan sistem (default: 6 bulan).
+- **Job Pembersihan Terjadwal (`consultations:anonymize`):** Berjalan otomatis secara berkala untuk memindai tiket yang telah berstatus selesai (`closed`) melebihi batas retensi yang ditentukan di pengaturan sistem (`anonymize_after_months`, default: **12 bulan** pasca tiket ditutup).
 - **Prosedur Anonimisasi Baku:**
-  1. Mengosongkan data kontak (`requester_name = NULL`, `requester_email = NULL`, `requester_phone = NULL`, `subject = NULL`, `pin_hash = NULL`).
+  1. Mengosongkan/menganonimkan data kontak (`requester_name`, `requester_email`, `requester_phone`, `subject`, `pin_hash`) serta komentar umpan balik (`comment`).
   2. Menimpa isi riwayat percakapan dengan string aman terenkripsi: `[Pesan telah dihapus permanen sesuai kebijakan retensi data UU PDP]`.
   3. Mempertahankan nilai metadata agregat (`office_id`, `topic`, `status`, `created_at`, `closed_at`) untuk keperluan statistik operasional kedinasan tanpa bisa dihubungkan kembali ke individu manapun.
   4. Mencatat tanggal pembersihan pada kolom `anonymized_at` dan membukukan kejadian tersebut pada `audit_logs`.
@@ -92,7 +92,7 @@ Sesuai ketentuan **Pasal 46 UU PDP**, Pengendali Data Pribadi wajib memberitahuk
 ## 5. Daftar Pertanyaan Koordinasi dengan Bagian Hukum / Pejabat Pelindungan Data (DPO)
 
 Untuk implementasi penuh skala produksi korporat, disiapkan 5 poin klarifikasi operasional bagi Divisi Hukum PT Jasa Raharja (Persero):
-1. **Masa Simpan Retensi Legal:** Apakah masa retensi 6 bulan pasca penutupan konsultasi telah selaras dengan pedoman kearsipan perasuransian dan undang-undang kedaluwarsa klaim (6 bulan sejak tanggal kecelakaan per UU 33/34 Tahun 1964)?
+1. **Masa Simpan Retensi Legal & Lokasi Server:** Apakah masa retensi **12 bulan** pasca penutupan konsultasi telah selaras dengan pedoman kearsipan perasuransian, serta bagaimana kebijakan penempatan pusat data di wilayah hukum Indonesia menurut UU PDP dan PP PSTE apabila kelak sistem memproses data operasional nyata?
 2. **Klausul Penafian Prototipe Akademik:** Apakah penafian yang terpasang pada halaman `/penafian` telah memadai untuk memitigasi klaim pertanggungjawaban hukum selama masa demonstrasi penelitian Tugas Akhir?
 3. **Pendelegasian Akses Staf Cabang:** Apakah penetapan peran admin kantor cabang (`branch_admin`) yang membawahi petugas pelayanan (`officer`) sudah sesuai dengan Surat Keputusan (SK) pembagian tugas kantor perwakilan wilayah?
 4. **Alur Pelimpahan Tiket Lintas Wilayah:** Apakah pencatatan audit pada saat eskalasi tiket antar kantor cabang memenuhi standar pembuktian hukum administratif jika terjadi sengketa santunan di kemudian hari?

@@ -13,6 +13,16 @@ class SettingSeeder extends Seeder
      */
     public function run(): void
     {
+        // Migrasi kunci usang anonymization_months ke anonymize_after_months sebelum pengisian default
+        $legacyRetention = Setting::query()->where('key', 'anonymization_months')->first();
+        if ($legacyRetention !== null) {
+            Setting::query()->firstOrCreate(
+                ['key' => 'anonymize_after_months'],
+                ['value' => $legacyRetention->value]
+            );
+            $legacyRetention->delete();
+        }
+
         $filePath = database_path('data/settings.json');
         if (! file_exists($filePath)) {
             return;

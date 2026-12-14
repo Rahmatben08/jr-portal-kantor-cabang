@@ -5,15 +5,20 @@ use App\Enums\RegulationStatus;
 use App\Enums\RegulationType;
 use App\Enums\UserRole;
 use App\Filament\Resources\BenefitRules\BenefitRuleResource;
+use App\Filament\Resources\BenefitRules\Pages\ListBenefitRules;
+use App\Filament\Resources\Regulations\Pages\EditRegulation;
 use App\Filament\Resources\Regulations\RegulationResource;
+use App\Filament\Resources\Regulations\RelationManagers\ClaimRulesRelationManager;
 use App\Models\AuditLog;
 use App\Models\BenefitRule;
+use App\Models\ClaimRule;
 use App\Models\Office;
 use App\Models\Regulation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
 
@@ -183,4 +188,53 @@ test('aksi buat versi baru menutup masa berlaku aturan lama dan membuat baris ba
 
     // Kunci unik gabungan COALESCE mengizinkan versi baru karena effective_from berbeda
     expect($newRule->id)->toBeGreaterThan($this->benefitRule->id);
+});
+
+test('aksi verifikasi santunan dan aturan batas waktu klaim di panel Filament memperbarui status verifikasi dan mencatat audit', function (): void {
+    $this->actingAs($this->superAdmin);
+
+    $this->benefitRule->update([
+        'verified_at' => null,
+        'needs_verification' => true,
+    ]);
+
+    $claimRule = ClaimRule::query()->create([
+        'code' => 'EXPIRATION_LIMIT_ROAD',
+        'title' => 'Batas Waktu Kedaluwarsa Pengajuan Santunan Lalu Lintas Jalan',
+        'value_number' => 6,
+        'value_unit' => 'month',
+        'description' => 'Hak santunan gugur jika tidak diajukan dalam 6 bulan.',
+        'regulation_id' => $this->regulation->id,
+        'article_ref' => 'Pasal 10',
+        'effective_from' => '1965-04-10',
+        'verified_at' => null,
+        'needs_verification' => true,
+    ]);
+
+    Livewire::test(ListBenefitRules::class)
+        ->callTableAction('verify', $this->benefitRule, data: [
+            'article_ref' => 'Pasal 3 ayat (2) huruf a',
+        ])
+        ->assertHasNoTableActionErrors();
+
+    $this->benefitRule->refresh();
+    expect($this->benefitRule->needs_verification)->toBeFalse()
+        ->and($this->benefitRule->verified_at)->not->toBeNull()
+        ->and($this->benefitRule->article_ref)->toBe('Pasal 3 ayat (2) huruf a')
+        ->and(AuditLog::query()->where('action', 'benefit_rule.verified')->where('subject_id', $this->benefitRule->id)->exists())->toBeTrue();
+
+    Livewire::test(ClaimRulesRelationManager::class, [
+        'ownerRecord' => $this->regulation,
+        'pageClass' => EditRegulation::class,
+    ])
+        ->callTableAction('verify', $claimRule, data: [
+            'article_ref' => 'Pasal 18 ayat (1) huruf a',
+        ])
+        ->assertHasNoTableActionErrors();
+
+    $claimRule->refresh();
+    expect($claimRule->needs_verification)->toBeFalse()
+        ->and($claimRule->verified_at)->not->toBeNull()
+        ->and($claimRule->article_ref)->toBe('Pasal 18 ayat (1) huruf a')
+        ->and(AuditLog::query()->where('action', 'claim_rule.verified')->where('subject_id', $claimRule->id)->exists())->toBeTrue();
 });

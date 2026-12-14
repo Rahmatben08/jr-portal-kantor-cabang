@@ -17,8 +17,8 @@ Review akhir pra-rilis (*pre-release review*) merupakan tahap verifikasi kompreh
 
 Hasil evaluasi menyeluruh membuktikan:
 - **Pembersihan Kode Debugging:** **100% Bersih** (0 pemanggilan `dd()`, `dump()`, `var_dump()`, atau `console.log()` yang tertinggal).
-- **Verifikasi Dasar Hukum Santunan:** **100% Terverifikasi** terhadap JDIH Kementerian BUMN & Kemenkeu (PMK 15/PMK.010/2017 dan PMK 16/PMK.010/2017).
-- **Cakupan Kebutuhan Fungsional (FR):** **100% Terpenuhi** (26 dari 26 item FR terealisasi dengan status LULUS).
+- **Verifikasi Dasar Hukum Santunan:** **100% Terverifikasi** terhadap teks primer JDIH Kemenkeu RI & JDIH BPK RI (`UU 33/1964`, `UU 34/1964`, `PP 17/1965`, `PP 18/1965`, `PMK 15/PMK.010/2017`, dan `PMK 16/PMK.010/2017`) per 14 Desember 2026.
+- **Cakupan Kebutuhan Fungsional (FR):** **100% Cakupan MVP Fase 1 Terpenuhi** (dari total **28** item FR pada tabel evaluasi: **27** item selesai dengan status LULUS dan **1** item `FR-C7` lampiran berkas ditunda ke Fase 2 sesuai ADR 0002).
 - **Cakupan Kebutuhan Non-Fungsional (NFR):** **100% Terpenuhi** (10 dari 10 item NFR lulus verifikasi otomatis dan audit).
 - **Status Rilis:** **SIAP RILIS KE TAHAP DEPLOY & DOKUMENTASI (READY FOR PRODUCTION / TAHAP 8)**.
 
@@ -40,10 +40,10 @@ Seluruh besaran santunan dan alur pengajuan klaim diverifikasi terhadap dasar hu
 
 | Dasar Hukum | Judul / Topik Regulasi | Status Hukum | Nominal Santunan Terverifikasi | Sumber Resmi JDIH |
 | :--- | :--- | :---: | :--- | :--- |
-| **UU No. 33 Tahun 1964** | Dana Pertanggungan Wajib Kecelakaan Penumpang Umum | Berlaku | Landasan perlindungan asuransi sosial penumpang sah angkutan umum jalan, laut, dan udara. | JDIH BPK RI / BUMN |
-| **UU No. 34 Tahun 1964** | Dana Kecelakaan Lalu Lintas Jalan | Berlaku | Landasan perlindungan pihak ketiga di luar kendaraan penyebab kecelakaan (SWDKLLJ). | JDIH BPK RI / BUMN |
-| **PP No. 17 Tahun 1965** | Pelaksanaan Dana Pertanggungan Wajib Penumpang | Berlaku | Petunjuk operasional penarikan premi/iuran dan mekanisme pertanggungan. | JDIH BPK RI |
-| **PP No. 18 Tahun 1965** | Pelaksanaan Dana Kecelakaan Lalu Lintas Jalan | Berlaku | Petunjuk operasional SWDKLLJ dan batasan tanggung jawab penjaminan. | JDIH BPK RI |
+| **UU No. 33 Tahun 1964** | Dana Pertanggungan Wajib Kecelakaan Penumpang Umum | Berlaku | Landasan perlindungan asuransi sosial penumpang sah angkutan umum jalan, laut, dan udara (mulai berlaku 31 Desember 1964). | JDIH BPK RI |
+| **UU No. 34 Tahun 1964** | Dana Kecelakaan Lalu Lintas Jalan | Berlaku | Landasan perlindungan pihak ketiga di luar kendaraan penyebab kecelakaan / SWDKLLJ (mulai berlaku 31 Desember 1964). | JDIH BPK RI |
+| **PP No. 17 Tahun 1965** | Pelaksanaan Dana Pertanggungan Wajib Penumpang | Berlaku | Petunjuk operasional penarikan iuran wajib, persentase cacat tetap (Pasal 10 ayat 3), dan kedaluwarsa 6 bulan (Pasal 16 jo. Pasal 18 ayat 1). | JDIH BPK RI |
+| **PP No. 18 Tahun 1965** | Pelaksanaan Dana Kecelakaan Lalu Lintas Jalan | Berlaku | Petunjuk operasional SWDKLLJ, persentase cacat tetap (Pasal 10 ayat 3), kedaluwarsa klaim 6 bulan & penagihan 3 bulan (Pasal 18 ayat 1). | JDIH BPK RI |
 | **PMK No. 15/PMK.010/2017** | Besar Santunan & Iuran Wajib Kecelakaan Penumpang | Berlaku | • Meninggal Dunia: Rp50.000.000<br>• Cacat Tetap (Maks): Rp50.000.000<br>• Perawatan Medis (Maks): Rp20.000.000 (Darat/Laut), Rp25.000.000 (Udara)<br>• Biaya Penguburan: Rp4.000.000<br>• Manfaat P3K: Rp1.000.000<br>• Biaya Ambulans: Rp500.000 | JDIH Kemenkeu RI |
 | **PMK No. 16/PMK.010/2017** | Besar Santunan & SWDKLLJ Lalu Lintas Jalan | Berlaku | • Meninggal Dunia: Rp50.000.000<br>• Cacat Tetap (Maks): Rp50.000.000<br>• Perawatan Medis (Maks): Rp20.000.000<br>• Biaya Penguburan: Rp4.000.000<br>• Manfaat P3K: Rp1.000.000<br>• Biaya Ambulans: Rp500.000 | JDIH Kemenkeu RI |
 
@@ -92,8 +92,9 @@ Seluruh besaran santunan dan alur pengajuan klaim diverifikasi terhadap dasar hu
 
 Sebelum sistem dipindahkan ke lingkungan server *hosting* Ubuntu LTS (Tahap 8):
 
-1. **Konfigurasi Berkas Lingkungan (`.env` Produksi):**
+1. **Konfigurasi Berkas Lingkungan (`.env` Produksi / Demo VPS):**
    - Pastikan `APP_ENV=production` dan `APP_DEBUG=false`.
+   - Setel `APP_ALLOW_INDEXING=false` (mencegah pengindeksan mesin pencari) dan `APP_SHOW_OFFICIAL_LOGO=false` (wajib nonaktif di alamat publik selama belum ada izin tertulis perusahaan).
    - Jalankan `php artisan key:generate` untuk menghasilkan kunci enkripsi baru khusus produksi.
    - Setel `SESSION_SECURE_COOKIE=true`.
 2. **Konektivitas Basis Data PostgreSQL:**

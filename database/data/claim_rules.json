@@ -6,9 +6,10 @@
     "value_unit": "month",
     "description": "Hak santunan menjadi kedaluwarsa jika permohonan tidak diajukan dalam jangka waktu 6 (enam) bulan setelah terjadinya kecelakaan lalu lintas jalan.",
     "regulation_code": "PP-18-1965",
-    "article_ref": "Pasal 10",
-    "effective_from": "1965-04-06",
-    "needs_verification": true
+    "article_ref": "Pasal 18 ayat (1) huruf a",
+    "effective_from": "1965-04-10",
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "EXPIRATION_LIMIT_PUB",
@@ -17,19 +18,21 @@
     "value_unit": "month",
     "description": "Hak santunan menjadi kedaluwarsa jika permohonan tidak diajukan dalam jangka waktu 6 (enam) bulan setelah terjadinya kecelakaan angkutan umum.",
     "regulation_code": "PP-17-1965",
-    "article_ref": "Pasal 10",
-    "effective_from": "1965-04-06",
-    "needs_verification": true
+    "article_ref": "Pasal 16 jo. Pasal 18 ayat (1) huruf a",
+    "effective_from": "1965-04-10",
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "CLAIM_SUBMISSION_EXPIRY",
     "title": "Batas Waktu Penagihan Setelah Persetujuan",
     "value_number": 3,
     "value_unit": "month",
-    "description": "Permintaan pembayaran yang telah disetujui gugur jika tidak ditagih dalam waktu 3 (tiga) bulan setelah tanggal persetujuan.",
+    "description": "Permintaan pembayaran yang telah diakui, ditetapkan, atau disahkan gugur jika tidak ditagih dalam waktu 3 (tiga) bulan setelah tanggal penetapan.",
     "regulation_code": "PP-18-1965",
-    "article_ref": "Pasal 10 ayat (2)",
-    "effective_from": "1965-04-06",
-    "needs_verification": true
+    "article_ref": "Pasal 18 ayat (1) huruf c",
+    "effective_from": "1965-04-10",
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   }
 ]

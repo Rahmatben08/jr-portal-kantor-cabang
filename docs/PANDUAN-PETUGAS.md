@@ -21,7 +21,7 @@
 2. Anda hanya dapat melihat tiket yang ditujukan ke kantor cabang wilayah kerja Anda.
 3. Tabel antrean dirancang bebas dari data pribadi (Zero-PII) demi kepatuhan UU PDP:
    - Kolom yang terlihat: Kode Tiket, Topik Konsultasi, Petugas Penanggung Jawab, Status Tiket, Waktu Masuk, dan Batas SLA.
-4. Tiket dengan lencana status berwarna biru (`Baru`) menandakan ada warga yang baru mengajukan pertanyaan dan memerlukan tanggapan segera (batas respons pertama maksimal 24 jam).
+4. Tiket dengan lencana status berwarna biru (`Baru`) menandakan ada warga yang baru mengajukan pertanyaan dan memerlukan tanggapan segera (batas respons pertama default maksimal **1 hari kerja** pada jam layanan 08.00–17.00 WIB, Senin–Jumat dikurangi hari libur).
 
 ---
 

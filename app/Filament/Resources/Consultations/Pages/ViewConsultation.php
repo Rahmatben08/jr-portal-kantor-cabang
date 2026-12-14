@@ -204,7 +204,7 @@ class ViewConsultation extends ViewRecord
 
     public function getAnonymizationMonths(): int
     {
-        return max(1, (int) Setting::getValue('anonymization_months', 12));
+        return max(1, (int) Setting::getValue('anonymize_after_months', 12));
     }
 
     public static function maskPhone(?string $phone): string

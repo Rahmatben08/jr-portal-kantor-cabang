@@ -6,11 +6,12 @@
     "transport_mode": null,
     "kind": "fixed",
     "amount": 50000000,
-    "unit_note": "Diserahkan kepada ahli waris yang sah sesuai ketentuan Pasal 3 PMK 16/2017",
+    "unit_note": "Diserahkan kepada ahli waris yang sah sesuai ketentuan Pasal 3 ayat (2) huruf a PMK 16/2017",
     "regulation_code": "PMK-16-2017",
-    "article_ref": "Pasal 3 ayat (1) huruf a",
+    "article_ref": "Pasal 3 ayat (2) huruf a",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "PERM_DISABILITY_ROAD",
@@ -19,11 +20,12 @@
     "transport_mode": null,
     "kind": "percent_of_max",
     "amount": 50000000,
-    "unit_note": "Dihitung berdasarkan persentase tabel cacat PP 18/1965 maksimal Rp50.000.000",
+    "unit_note": "Dihitung berdasarkan persentase tabel cacat Pasal 10 ayat (3) PP 18/1965 maksimal Rp50.000.000",
     "regulation_code": "PMK-16-2017",
-    "article_ref": "Pasal 3 ayat (1) huruf b",
+    "article_ref": "Pasal 3 ayat (2) huruf b",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "MEDICAL_ROAD",
@@ -34,9 +36,10 @@
     "amount": 20000000,
     "unit_note": "Penggantian biaya perawatan nyata maksimal Rp20.000.000 melalui penjaminan RS / reimburse",
     "regulation_code": "PMK-16-2017",
-    "article_ref": "Pasal 3 ayat (1) huruf c",
+    "article_ref": "Pasal 3 ayat (2) huruf c angka 1",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "BURIAL_ROAD",
@@ -49,7 +52,8 @@
     "regulation_code": "PMK-16-2017",
     "article_ref": "Pasal 4",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "AMBULANCE_ROAD",
@@ -60,9 +64,10 @@
     "amount": 500000,
     "unit_note": "Penggantian biaya transportasi ambulans darurat dari TKP ke faskes rujukan maksimal Rp500.000",
     "regulation_code": "PMK-16-2017",
-    "article_ref": "Pasal 3 ayat (1) huruf d",
+    "article_ref": "Pasal 3 ayat (2) huruf c angka 2",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "FIRST_AID_ROAD",
@@ -73,9 +78,10 @@
     "amount": 1000000,
     "unit_note": "Penggantian biaya P3K di fasilitas kesehatan pertama maksimal Rp1.000.000",
     "regulation_code": "PMK-16-2017",
-    "article_ref": "Pasal 3 ayat (1) huruf e",
+    "article_ref": "Pasal 3 ayat (2) huruf c angka 3",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "DEATH_PUB_LAND",
@@ -84,11 +90,12 @@
     "transport_mode": "land",
     "kind": "fixed",
     "amount": 50000000,
-    "unit_note": "Diserahkan kepada ahli waris yang sah sesuai ketentuan Pasal 3 PMK 15/2017",
+    "unit_note": "Diserahkan kepada ahli waris yang sah sesuai ketentuan Pasal 3 ayat (2) huruf a PMK 15/2017",
     "regulation_code": "PMK-15-2017",
-    "article_ref": "Pasal 3 ayat (1) huruf a",
+    "article_ref": "Pasal 3 ayat (2) huruf a",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "PERM_DISABILITY_PUB_LAND",
@@ -97,11 +104,12 @@
     "transport_mode": "land",
     "kind": "percent_of_max",
     "amount": 50000000,
-    "unit_note": "Dihitung berdasarkan persentase tabel cacat PP 17/1965 maksimal Rp50.000.000",
+    "unit_note": "Dihitung berdasarkan persentase tabel cacat Pasal 10 ayat (3) PP 17/1965 maksimal Rp50.000.000",
     "regulation_code": "PMK-15-2017",
-    "article_ref": "Pasal 3 ayat (1) huruf b",
+    "article_ref": "Pasal 3 ayat (2) huruf b",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "MEDICAL_PUB_LAND",
@@ -112,9 +120,10 @@
     "amount": 20000000,
     "unit_note": "Penggantian biaya perawatan nyata angkutan darat maksimal Rp20.000.000",
     "regulation_code": "PMK-15-2017",
-    "article_ref": "Pasal 3 ayat (1) huruf c angka 1",
+    "article_ref": "Pasal 3 ayat (2) huruf c angka 1",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "BURIAL_PUB_LAND",
@@ -125,9 +134,10 @@
     "amount": 4000000,
     "unit_note": "Diberikan kepada pihak penyelenggara penguburan bagi korban tanpa ahli waris",
     "regulation_code": "PMK-15-2017",
-    "article_ref": "Pasal 4",
+    "article_ref": "Pasal 5",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "AMBULANCE_PUB_LAND",
@@ -138,9 +148,10 @@
     "amount": 500000,
     "unit_note": "Penggantian biaya transportasi ambulans darurat maksimal Rp500.000",
     "regulation_code": "PMK-15-2017",
-    "article_ref": "Pasal 3 ayat (1) huruf d",
+    "article_ref": "Pasal 3 ayat (2) huruf c angka 2",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "FIRST_AID_PUB_LAND",
@@ -151,9 +162,10 @@
     "amount": 1000000,
     "unit_note": "Penggantian biaya P3K maksimal Rp1.000.000",
     "regulation_code": "PMK-15-2017",
-    "article_ref": "Pasal 3 ayat (1) huruf e",
+    "article_ref": "Pasal 3 ayat (2) huruf c angka 3",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "DEATH_PUB_SEA",
@@ -162,11 +174,12 @@
     "transport_mode": "sea",
     "kind": "fixed",
     "amount": 50000000,
-    "unit_note": "Diserahkan kepada ahli waris yang sah sesuai ketentuan Pasal 3 PMK 15/2017",
+    "unit_note": "Diserahkan kepada ahli waris yang sah sesuai ketentuan Pasal 3 ayat (2) huruf a PMK 15/2017",
     "regulation_code": "PMK-15-2017",
-    "article_ref": "Pasal 3 ayat (1) huruf a",
+    "article_ref": "Pasal 3 ayat (2) huruf a",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "PERM_DISABILITY_PUB_SEA",
@@ -175,11 +188,12 @@
     "transport_mode": "sea",
     "kind": "percent_of_max",
     "amount": 50000000,
-    "unit_note": "Dihitung berdasarkan persentase tabel cacat PP 17/1965 maksimal Rp50.000.000",
+    "unit_note": "Dihitung berdasarkan persentase tabel cacat Pasal 10 ayat (3) PP 17/1965 maksimal Rp50.000.000",
     "regulation_code": "PMK-15-2017",
-    "article_ref": "Pasal 3 ayat (1) huruf b",
+    "article_ref": "Pasal 3 ayat (2) huruf b",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "MEDICAL_PUB_SEA",
@@ -190,9 +204,10 @@
     "amount": 20000000,
     "unit_note": "Penggantian biaya perawatan nyata angkutan perairan maksimal Rp20.000.000",
     "regulation_code": "PMK-15-2017",
-    "article_ref": "Pasal 3 ayat (1) huruf c angka 1",
+    "article_ref": "Pasal 3 ayat (2) huruf c angka 1",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "BURIAL_PUB_SEA",
@@ -203,9 +218,10 @@
     "amount": 4000000,
     "unit_note": "Diberikan kepada pihak penyelenggara penguburan bagi korban tanpa ahli waris",
     "regulation_code": "PMK-15-2017",
-    "article_ref": "Pasal 4",
+    "article_ref": "Pasal 5",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "AMBULANCE_PUB_SEA",
@@ -216,9 +232,10 @@
     "amount": 500000,
     "unit_note": "Penggantian biaya transportasi ambulans darurat maksimal Rp500.000",
     "regulation_code": "PMK-15-2017",
-    "article_ref": "Pasal 3 ayat (1) huruf d",
+    "article_ref": "Pasal 3 ayat (2) huruf c angka 2",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "FIRST_AID_PUB_SEA",
@@ -229,9 +246,10 @@
     "amount": 1000000,
     "unit_note": "Penggantian biaya P3K maksimal Rp1.000.000",
     "regulation_code": "PMK-15-2017",
-    "article_ref": "Pasal 3 ayat (1) huruf e",
+    "article_ref": "Pasal 3 ayat (2) huruf c angka 3",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "DEATH_PUB_AIR",
@@ -240,11 +258,12 @@
     "transport_mode": "air",
     "kind": "fixed",
     "amount": 50000000,
-    "unit_note": "Diserahkan kepada ahli waris yang sah sesuai ketentuan Pasal 3 PMK 15/2017",
+    "unit_note": "Diserahkan kepada ahli waris yang sah sesuai ketentuan Pasal 4 ayat (2) huruf a PMK 15/2017",
     "regulation_code": "PMK-15-2017",
-    "article_ref": "Pasal 3 ayat (1) huruf a",
+    "article_ref": "Pasal 4 ayat (2) huruf a",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "PERM_DISABILITY_PUB_AIR",
@@ -253,11 +272,12 @@
     "transport_mode": "air",
     "kind": "percent_of_max",
     "amount": 50000000,
-    "unit_note": "Dihitung berdasarkan persentase tabel cacat PP 17/1965 maksimal Rp50.000.000",
+    "unit_note": "Dihitung berdasarkan persentase tabel cacat Pasal 10 ayat (3) PP 17/1965 maksimal Rp50.000.000",
     "regulation_code": "PMK-15-2017",
-    "article_ref": "Pasal 3 ayat (1) huruf b",
+    "article_ref": "Pasal 4 ayat (2) huruf b",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "MEDICAL_PUB_AIR",
@@ -268,9 +288,10 @@
     "amount": 25000000,
     "unit_note": "Penggantian biaya perawatan nyata angkutan udara maksimal Rp25.000.000",
     "regulation_code": "PMK-15-2017",
-    "article_ref": "Pasal 3 ayat (1) huruf c angka 2",
+    "article_ref": "Pasal 4 ayat (2) huruf c angka 1",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "BURIAL_PUB_AIR",
@@ -281,9 +302,10 @@
     "amount": 4000000,
     "unit_note": "Diberikan kepada pihak penyelenggara penguburan bagi korban tanpa ahli waris",
     "regulation_code": "PMK-15-2017",
-    "article_ref": "Pasal 4",
+    "article_ref": "Pasal 5",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "AMBULANCE_PUB_AIR",
@@ -294,9 +316,10 @@
     "amount": 500000,
     "unit_note": "Penggantian biaya transportasi ambulans darurat maksimal Rp500.000",
     "regulation_code": "PMK-15-2017",
-    "article_ref": "Pasal 3 ayat (1) huruf d",
+    "article_ref": "Pasal 4 ayat (2) huruf c angka 2",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   },
   {
     "code": "FIRST_AID_PUB_AIR",
@@ -307,8 +330,9 @@
     "amount": 1000000,
     "unit_note": "Penggantian biaya P3K maksimal Rp1.000.000",
     "regulation_code": "PMK-15-2017",
-    "article_ref": "Pasal 3 ayat (1) huruf e",
+    "article_ref": "Pasal 4 ayat (2) huruf c angka 3",
     "effective_from": "2017-06-01",
-    "needs_verification": true
+    "verified_at": "2026-12-14T00:00:00+00:00",
+    "needs_verification": false
   }
 ]

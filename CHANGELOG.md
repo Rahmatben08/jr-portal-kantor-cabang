@@ -8,7 +8,7 @@ Seluruh perubahan penting pada proyek **Portal Informasi Profil Kantor Cabang da
 
 ### Rilis Perdana Produksi & Prototipe Tugas Akhir (Production-Ready Academic Release)
 
-Rilis perdana ini menuntaskan seluruh 8 Tahap pengembangan (Tahap 1 s.d. Tahap 8) dan 26 Kebutuhan Fungsional (`FR-A1` s.d. `FR-E6`) serta 10 Kebutuhan Non-Fungsional (`NFR-1` s.d. `NFR-10`).
+Rilis perdana ini menuntaskan seluruh 8 Tahap pengembangan (Tahap 1 s.d. Tahap 8) dan 27 Kebutuhan Fungsional cakupan MVP Fase 1 (dari total 28 item `FR-A1` s.d. `FR-E6`, dengan `FR-C7` lampiran berkas ditunda ke Fase 2 sesuai ADR 0002) serta 10 Kebutuhan Non-Fungsional (`NFR-1` s.d. `NFR-10`).
 
 ### Fitur Baru Ditambahkan (Added)
 - **Modul Direktori & Profil Kantor Cabang (FR-A1 s.d. FR-A5):**
@@ -22,16 +22,16 @@ Rilis perdana ini menuntaskan seluruh 8 Tahap pengembangan (Tahap 1 s.d. Tahap 8
   - Perhitungan santunan otomatis merujuk PMK No. 15 dan 16 Tahun 2017.
   - Checklist interaktif dokumen persyaratan klaim rumah sakit dan kepolisian.
   - Banner peringatan dini masa kedaluwarsa hak santunan 6 bulan (PP No. 17/18 Tahun 1965).
-- **Modul Layanan Konsultasi Publik Berbasis Privasi (FR-C1 s.d. FR-C10):**
+- **Modul Layanan Konsultasi Publik Berbasis Privasi (FR-C1 s.d. FR-C10, kecuali FR-C7 ditunda Fase 2):**
   - Formulir konsultasi santunan minimasi data (bebas 100% dari kolom NIK, KK, dan rekening bank).
   - Persetujuan eksplisit pemrosesan data pribadi (*explicit consent*) sesuai UU PDP No. 27/2022.
   - Layar konfirmasi kode tiket unik (`KS-YYYYMMDD-XXXX`) dan PIN 6 digit sekali tampil (*one-time PIN*).
   - Antrean email notifikasi tanpa menyertakan PIN atau isi pesan pribadi.
   - Halaman pelacakan tiket percakapan interaktif dua arah dilindungi digest PIN SHA-256 dan *rate limiting*.
   - Formulir evaluasi umpan balik bintang kepuasan (1-5) pasca tiket selesai ditutup.
-  - Job terjadwal otomatis penandaan pelanggaran SLA 24 jam (`consultations:flag-sla`).
-  - Job terjadwal penutupan otomatis tiket diam 7 hari (`consultations:close-stale`).
-  - Job terjadwal anonimisasi data pemohon pasca masa retensi 6 bulan (`consultations:anonymize`).
+  - Job terjadwal otomatis penandaan pelanggaran SLA respons pertama 1 hari kerja (`consultations:flag-sla`), dengan jeda otomatis selama status `waiting_requester`.
+  - Job terjadwal penutupan otomatis tiket tidak aktif 14 hari (`consultations:close-stale`).
+  - Job terjadwal anonimisasi data pemohon pasca masa retensi 12 bulan setelah tiket ditutup (`consultations:anonymize`).
 - **Modul Konten Informasi Publik (FR-D1 s.d. FR-D3):**
   - Publikasi berita dan himbauan keselamatan kantor cabang dengan sanitasi tag HTML berbahaya (XSS-safe).
   - Tanya jawab umum (FAQ) interaktif dengan pencarian instan kata kunci.
@@ -55,7 +55,7 @@ Rilis perdana ini menuntaskan seluruh 8 Tahap pengembangan (Tahap 1 s.d. Tahap 8
   - Naskah lengkap bahan laporan Tugas Akhir Bab I sampai Bab V (`docs/laporan/`).
 
 ### Pengujian & Kualitas (Quality & Verification)
-- 108 pengujian otomatis Pest lulus 100% (627 asersi).
+- 190 pengujian otomatis Pest lulus 100% (2.094 asersi).
 - Skor Google Lighthouse Accessibility 98,8/100 (Kepatuhan WCAG 2.2 Level AA).
 - Skor Google Lighthouse Performance Mobile 94/100 dengan LCP 1,24 detik.
 - 0 celah kerentanan keamanan siber (Kepatuhan OWASP Top 10: 2021).

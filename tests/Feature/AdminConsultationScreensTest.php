@@ -8,6 +8,7 @@ use App\Enums\ConsultationStatus;
 use App\Enums\ConsultationTopic;
 use App\Enums\OfficeType;
 use App\Enums\UserRole;
+use App\Filament\Pages\ManageSettings;
 use App\Filament\Resources\Consultations\Pages\ViewConsultation;
 use App\Models\Office;
 use App\Models\Setting;
@@ -21,7 +22,7 @@ uses(RefreshDatabase::class);
 beforeEach(function (): void {
     Filament::setCurrentPanel(Filament::getPanel('admin'));
     Setting::query()->updateOrCreate(['key' => 'sla_first_response_days'], ['value' => 1]);
-    Setting::query()->updateOrCreate(['key' => 'anonymization_months'], ['value' => 12]);
+    Setting::query()->updateOrCreate(['key' => 'anonymize_after_months'], ['value' => 12]);
 
     $this->officeA = Office::query()->create([
         'type' => OfficeType::Branch,
@@ -202,6 +203,24 @@ test('layar 14c Detail Tiket Dianonimkan memisahkan lencana Ditutup dan pita ret
         ->assertSee('Pertanyaan telah dibersihkan dari data pribadi untuk arsip statistik pelayanan publik.')
         ->assertDontSee('Pemohon Akan Anonim')
         ->assertDontSee('anonim@simulasi.test');
+
+    // Jika super_admin mengubah masa retensi menjadi 24 bulan di ManageSettings, halaman detail tiket dan /privasi wajib mengikuti 24 bulan
+    Livewire::test(ManageSettings::class)
+        ->set('anonymize_after_months', 24)
+        ->call('save')
+        ->assertHasNoErrors();
+
+    Livewire::test(ViewConsultation::class, ['record' => $ticket->getRouteKey()])
+        ->assertSuccessful()
+        ->assertSee('Keterangan retensi: Data pribadi pemohon pada tiket yang telah ditutup ini sudah dianonimkan (retensi 24 bulan selesai).')
+        ->assertSee('Masa penyimpanan 24 bulan telah berakhir')
+        ->assertDontSee('retensi 12 bulan selesai');
+
+    $this->get('/privasi')
+        ->assertOk()
+        ->assertSee('Disimpan maksimal 24 bulan')
+        ->assertSee('disimpan maksimal 24 bulan setelah tiket ditutup')
+        ->assertDontSee('12 bulan');
 });
 
 test('layar 14d Dialog Konfirmasi eskalasi, tutup tiket, dan anonimisasi wajib centang sesuai Figma 142:209', function (): void {

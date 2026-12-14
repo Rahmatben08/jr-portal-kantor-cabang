@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Regulations;
 use App\Filament\Resources\Regulations\Pages\CreateRegulation;
 use App\Filament\Resources\Regulations\Pages\EditRegulation;
 use App\Filament\Resources\Regulations\Pages\ListRegulations;
+use App\Filament\Resources\Regulations\RelationManagers\ClaimRulesRelationManager;
 use App\Filament\Resources\Regulations\Schemas\RegulationForm;
 use App\Filament\Resources\Regulations\Tables\RegulationsTable;
 use App\Models\Regulation;
@@ -49,7 +50,7 @@ class RegulationResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            ClaimRulesRelationManager::class,
         ];
     }
 

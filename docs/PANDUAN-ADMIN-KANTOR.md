@@ -54,7 +54,7 @@ Sebagai Administrator Cabang, wewenang Anda dibatasi secara ketat pada kantor ca
 1. Buka halaman utama **Dasbor**.
 2. Periksa 4 metrik kinerja kantor Anda:
    - **Tiket Aktif Antrean:** Jumlah total tiket berstatus `Baru` dan `Dalam Proses` yang sedang ditangani oleh staf Anda.
-   - **Melewati Batas SLA:** Jumlah tiket yang belum mendapatkan respons pertama lebih dari 24 jam. Jika angka ini merah (>0), segera instruksikan petugas untuk segera membalas tiket tersebut.
+   - **Melewati Batas SLA:** Jumlah tiket aktif yang belum mendapatkan respons pertama melampaui batas SLA (default **1 hari kerja** pada jam layanan 08.00–17.00 WIB, Senin–Jumat dikurangi hari libur; perhitungan dijeda selama menunggu balasan pemohon). Jika angka ini merah (>0), segera instruksikan petugas untuk membalas tiket tersebut.
    - **Rata-rata Respons Pertama:** Kecepatan staf dalam jam/menit sejak tiket diajukan penanya.
    - **Rata-rata Kepuasan:** Skor penilaian bintang (1-5) dari warga yang telah dilayani oleh kantor Anda.
 3. Grafik **Distribusi Topik** memperlihatkan kategori masalah yang paling sering ditanyakan masyarakat di wilayah Anda.

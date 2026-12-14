@@ -18,7 +18,7 @@ Implementasi antarmuka sistem dibagi menjadi dua kelompok utama, yaitu **Portal 
 2. **Kotak Masuk Tiket Bebas PII (`/admin/consultations`):** Menampilkan daftar antrean permohonan warga tanpa membocorkan nama, email, atau telepon pemohon pada tabel ringkasan. Akses data dibatasi ketat per wilayah kantor cabang (*office scoping*).
 3. **Halaman Penanganan & Aksi Tiket (`ViewConsultation`):** Membuka detail percakapan terenkripsi, mencatat jejak audit pembukaan data (`consultation.viewed`), serta menyediakan tombol aksi: *Ambil Tanggung Jawab*, *Kirim Balasan Resmi* (dengan templat *canned response*), *Tambah Catatan Internal* (berlatar kuning khusus staf), *Eskalasi Tiket*, *Tutup Tiket*, dan *Anonimkan Data Pribadi*.
 4. **Manajemen Kantor & Versi Baru Santunan (`BenefitRuleResource`):** Mendukung pembuatan versi aturan santunan baru (NFR-10) yang secara otomatis menutup tanggal berlaku aturan lama (`effective_to`) dan membuat baris baru tanpa menimpa data historis.
-5. **Dasbor Statistik Agregat & Ekspor CSV:** Menyajikan 4 kartu metrik operasional kantor cabang (Tiket Aktif, Melewati SLA 24 Jam, Rata-rata Durasi Respons, dan Rata-rata Kepuasan) serta tombol ekspor CSV murni agregat yang bebas data pribadi pemohon.
+5. **Dasbor Statistik Agregat & Ekspor CSV:** Menyajikan 4 kartu metrik operasional kantor cabang (Tiket Aktif, Melewati Batas SLA 1 Hari Kerja, Rata-rata Durasi Respons, dan Rata-rata Kepuasan) serta tombol ekspor CSV murni agregat yang bebas data pribadi pemohon.
 6. **Penampil Jejak Audit (`AuditLogResource`):** Menyajikan catatan mutasi dan aktivitas operasional staf secara *read-only* eksklusif untuk Super Admin.
 
 ---
@@ -28,10 +28,10 @@ Implementasi antarmuka sistem dibagi menjadi dua kelompok utama, yaitu **Portal 
 ### 4.2.1 Pengujian Regresi Otomatis (Pest Framework)
 Seluruh fungsionalitas logika bisnis, kontrol akses otorisasi, kriptografi, dan alur antrean diuji menggunakan *test suite* Pest yang terhubung ke database `jr_portal_testing`. Hasil eksekusi pengujian:
 
-- **Total Kasus Uji (*Tests*):** **108 pengujian**
-- **Total Asersi (*Assertions*):** **627 asersi**
+- **Total Kasus Uji (*Tests*):** **190 pengujian**
+- **Total Asersi (*Assertions*):** **2.094 asersi**
 - **Tingkat Kelulusan:** **100% LULUS (GREEN)**
-- **Waktu Eksekusi:** 149,43 detik
+- **Waktu Eksekusi:** 36,85 detik
 
 Seluruh modul inti (Skema Database, Isolasi Wilayah Kerja, Enkripsi PII, Notifikasi Email, Job Terjadwal SLA/Anonimisasi, Panel Filament, dan Matriks Otorisasi) terbukti berjalan stabil dan bebas galat.
 
@@ -94,4 +94,4 @@ Pengujian Penerimaan Pengguna (*User Acceptance Testing* - UAT) dan pengukuran t
 3. **Harmonisasi Pelayanan Publik dan Pelindungan Data Pribadi (UU PDP):**
    Inovasi arsitektur sistem ini membuktikan bahwa layanan konsultasi asuransi sosial dapat berjalan prima tanpa harus mengumpulkan Nomor Induk Kependudukan (NIK) pemohon di awal. Penerapan enkripsi AES-256-CBC, PIN sekali tampil, dan antrean petugas bebas PII memberikan rasa aman maksimal bagi masyarakat untuk berkonsultasi secara terbuka tanpa takut data identitasnya disalahgunakan.
 4. **Peningkatan Akuntabilitas Operasional Kedinasan:**
-   Fitur dasbor SLA 24 jam dan pelacakan eskalasi tiket antar-kantor meningkatkan transparansi tata kelola pelayanan di lingkungan PT Jasa Raharja. Petugas memiliki batas waktu pelayanan yang jelas, mutasi tiket tercatat rapi pada jejak audit *append-only*, dan laporan bulanan dapat diekspor secara instan dalam format CSV bebas PII.
+   Fitur dasbor kepatuhan SLA respons pertama (1 hari kerja, dengan jeda otomatis saat menunggu balasan pemohon), penutupan otomatis tiket tidak aktif 14 hari, retensi anonimisasi 12 bulan pasca tiket ditutup, serta pelacakan eskalasi tiket antar-kantor meningkatkan transparansi tata kelola pelayanan. Petugas memiliki batas waktu pelayanan yang jelas, mutasi tiket tercatat rapi pada jejak audit *append-only*, dan laporan bulanan dapat diekspor secara instan dalam format CSV bebas PII.
