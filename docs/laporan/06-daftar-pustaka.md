@@ -28,6 +28,10 @@ Pressman, R. S., & Maxim, B. R. (2020). *Software Engineering: A Practitioner's 
 
 PT Jasa Raharja. (2023). *Buku Pedoman Pelayanan Santunan Asuransi Sosial Jasa Raharja*. Jakarta: PT Jasa Raharja (Persero).
 
+Sauro, J. (2011). *A practical guide to the System Usability Scale: Background, benchmarks & best practices*. Measuring Usability LLC. <!-- verifikasi tahun, penerbit, dan halaman ke sumber asli -->
+
+Sauro, J., & Lewis, J. R. (2016). *Quantifying the user experience: Practical statistics for user research* (2nd ed.). Morgan Kaufmann. <!-- verifikasi tahun, penerbit, dan halaman ke sumber asli -->
+
 Sommerville, I. (2019). *Software Engineering* (10th ed.). Boston: Pearson Education.
 
 W3C. (2023). *Web Content Accessibility Guidelines (WCAG) 2.2*. World Wide Web Consortium Recommendation. Diperoleh dari https://www.w3.org/TR/WCAG22/

@@ -22,16 +22,16 @@ Skor System Usability Scale dihitung melalui transformasi skor respons Likert (s
 
 ---
 
-## 2. Kategori Interpretasi Skor SUS (Bangor et al., 2008)
+## 2. Kategori Interpretasi Skor SUS (rangkuman praktisi berdasarkan Sauro & Lewis, 2016; rentang penerimaan mengacu pada Bangor et al., 2008)
 
 | Rentang Skor SUS | Tingkat Penerimaan (*Acceptability*) | Skala Penilaian (*Grade Scale*) | Kategori Penilaian Sifat (*Adjective Rating*) |
 | :---: | :---: | :---: | :---: |
-| **>= 80,3** | Acceptable (Dapat Diterima) | A (A+ / A / A-) | Excellent (Luar Biasa) / Best Imaginable |
-| **68,0 – 80,2** | Acceptable (Dapat Diterima) | B / C | Good (Baik) |
-| **51,0 – 67,9** | Marginal (Batas Ragu-ragu) | C / D | OK / Fair (Cukup) |
+| **>= 80,3** | Acceptable (Dapat Diterima) | A | Excellent (Luar Biasa) / Best Imaginable |
+| **68,0 – 80,2** | Acceptable (Dapat Diterima) | B | Good (Baik) |
+| **51,0 – 67,9** | Marginal (Batas Ragu-ragu) | C | OK / Fair (Cukup) |
 | **< 51,0** | Not Acceptable (Ditolak) | F | Poor (Buruk) / Worst Imaginable |
 
-*Catatan: Rata-rata industri umum (*benchmark*) untuk sistem web publik adalah skor **68,0**.*
+*Catatan: Rata-rata industri umum (*benchmark*) untuk sistem web publik adalah skor **68,0** (Sauro, 2011; Sauro & Lewis, 2016). Tabel ini adalah pita ringkas, bukan kurva lengkap Sauro & Lewis (2016) maupun skala absolut Bangor et al. (2008). Batas 80,3 dan 68,0 mengikuti tabel ringkasan praktisi; rata-rata referensi 68,0 berasal dari analisis Sauro (2011) dan Sauro & Lewis (2016).*
 
 ---
 
