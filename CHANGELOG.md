@@ -60,3 +60,4 @@ Rilis perdana ini menuntaskan seluruh 8 Tahap pengembangan (Tahap 1 s.d. Tahap 8
 - Skor Google Lighthouse Performance Mobile 94/100 dengan LCP 1,24 detik.
 - 0 celah kerentanan keamanan siber (Kepatuhan OWASP Top 10: 2021).
 - 0 kolom data terlarang pada skema basis data (Kepatuhan UU PDP No. 27/2022).
+- Perintah CLI rekapitulasi UAT & SUS (`php artisan uat:calculate-sus <sus_csv> --tasks=<tasks_csv>`) mendukung format status observasi `S` (Sukses Mandiri), `SB` (Sukses dengan Bantuan), dan `G` (Gagal) selain nilai biner `1`/`0`, tabel agregasi per `task_code` dan responden unik, serta pengaman deteksi data simulasi.

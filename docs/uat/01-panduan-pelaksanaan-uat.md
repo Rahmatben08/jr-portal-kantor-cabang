@@ -39,7 +39,7 @@ Sesuai Keputusan Final Proyek (`todo-konfirmasi.md` Butir 10), evaluasi melibatk
    - Responden menyetujui lembar persetujuan serta aturan penggunaan data fiktif (tanpa NIK/KK/rekening asli).
 2. **Tahap Pelaksanaan Tugas (Task Execution):**
    - Responden menerima lembar skenario tugas bernomor dan menjalankannya secara berurutan.
-   - Fasilitator mencatat waktu tempuh (*time on task* dalam detik) dan status penyelesaian (`1` = berhasil, `0` = gagal) pada lembar observasi (`04-lembar-observasi.md` / `templat-observasi-tugas.csv`).
+   - Fasilitator mencatat waktu tempuh (*time on task* dalam detik) dan status penyelesaian pada lembar observasi (`04-lembar-observasi.md` / kolom `completed` pada `templat-observasi-tugas.csv`) menggunakan kode `S` (*Sukses Mandiri*), `SB` (*Sukses dengan Bantuan*), atau `G` (*Gagal*) — maupun nilai biner `1` (berhasil) / `0` (gagal).
 3. **Tahap Pasca-Uji (Kuesioner SUS & Wawancara Singkat):**
    - Responden mengisi 10 butir pernyataan kuesioner SUS (skala 1–5) secara mandiri (`05-kuesioner-sus.md` / `templat-jawaban-sus.csv`) serta memberikan masukan kualitatif.
 4. **Tahap Pengolahan Data Otomatis (Rekapitulasi Skor SUS & Tugas):**
@@ -47,6 +47,7 @@ Sesuai Keputusan Final Proyek (`todo-konfirmasi.md` Butir 10), evaluasi melibatk
      ```bash
      php artisan uat:calculate-sus docs/uat/templat-jawaban-sus.csv --tasks=docs/uat/templat-observasi-tugas.csv
      ```
+   - Opsi `--tasks=` membaca status `S`/`SB`/`G` (serta `1`/`0` atau `ya`/`tidak`), lalu menampilkan tabel agregasi per `task_code` (jumlah percobaan, `S`, `SB`, `G`, keberhasilan mandiri, keberhasilan termasuk bantuan, dan rata-rata waktu tempuh) beserta jumlah responden unik.
    - Salin hasil perhitungan *Completion Rate*, *Mean Time on Task*, *Rata-rata Skor SUS*, dan *Adjective Rating* ke `06-rekap-rumus-sus.md` serta Bagian 4.3 `docs/laporan/04-bab-4-hasil-dan-pembahasan.md`.
 
 ---
