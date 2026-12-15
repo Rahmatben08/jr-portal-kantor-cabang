@@ -1,0 +1,31 @@
+respondent_id,task_code,completed,duration_seconds,notes,Nama tugas,Kesalahan interaksi,Penanda
+U01,SCN-01,S,48,Menemukan halaman syarat klaim lewat menu utama tanpa ragu,Cek syarat dan batas waktu pengajuan klaim,0,DATA SIMULASI - bukan hasil pengujian nyata
+U01,SCN-02,S,92,Memilih jenis kecelakaan dan hasil estimasi langsung dipahami,Hitung estimasi santunan,0,DATA SIMULASI - bukan hasil pengujian nyata
+U01,SCN-03,S,171,"Mengisi formulir konsultasi dengan lengkap, unggah lampiran lancar",Ajukan konsultasi santunan,0,DATA SIMULASI - bukan hasil pengujian nyata
+U01,SCN-04,S,63,Kode konsultasi dari email konfirmasi disalin dengan benar,Lacak status konsultasi,0,DATA SIMULASI - bukan hasil pengujian nyata
+U01,SCN-05,S,55,"Membuka halaman dasar hukum, lalu FAQ untuk pertanyaan pendukung",Baca dasar hukum dan FAQ,0,DATA SIMULASI - bukan hasil pengujian nyata
+U02,SCN-01,S,61,Membaca batas waktu pengajuan dari kartu ringkasan,Cek syarat dan batas waktu pengajuan klaim,0,DATA SIMULASI - bukan hasil pengujian nyata
+U02,SCN-02,SB,158,Ragu memilih kategori korban dan moda angkutan; peneliti menjelaskan pilihan menu,Hitung estimasi santunan,2,DATA SIMULASI - bukan hasil pengujian nyata
+U02,SCN-03,S,204,"Salah mengisi format nomor telepon, diperbaiki setelah pesan validasi muncul",Ajukan konsultasi santunan,1,DATA SIMULASI - bukan hasil pengujian nyata
+U02,SCN-04,S,89,Langsung menemukan kolom kode konsultasi di halaman lacak,Lacak status konsultasi,0,DATA SIMULASI - bukan hasil pengujian nyata
+U02,SCN-05,S,72,Menelusuri FAQ memakai kolom pencarian,Baca dasar hukum dan FAQ,0,DATA SIMULASI - bukan hasil pengujian nyata
+U03,SCN-01,S,54,Menemukan syarat klaim dan mencatat dokumen yang perlu disiapkan,Cek syarat dan batas waktu pengajuan klaim,0,DATA SIMULASI - bukan hasil pengujian nyata
+U03,SCN-02,S,103,Hasil estimasi dibaca bersama catatan dasar hukumnya,Hitung estimasi santunan,0,DATA SIMULASI - bukan hasil pengujian nyata
+U03,SCN-03,S,188,"Sempat melewatkan kolom persetujuan privasi, kemudian dicentang",Ajukan konsultasi santunan,1,DATA SIMULASI - bukan hasil pengujian nyata
+U03,SCN-04,SB,131,"Salah menyalin kode konsultasi (huruf O dan angka 0), dibantu memeriksa ulang",Lacak status konsultasi,2,DATA SIMULASI - bukan hasil pengujian nyata
+U03,SCN-05,S,66,Membandingkan penjelasan di halaman dasar hukum dan FAQ,Baca dasar hukum dan FAQ,0,DATA SIMULASI - bukan hasil pengujian nyata
+U04,SCN-01,S,79,Mencari syarat klaim di menu FAQ terlebih dahulu sebelum ke halaman yang tepat,Cek syarat dan batas waktu pengajuan klaim,1,DATA SIMULASI - bukan hasil pengujian nyata
+U04,SCN-02,S,121,Mengisi kalkulator dengan benar pada percobaan pertama,Hitung estimasi santunan,0,DATA SIMULASI - bukan hasil pengujian nyata
+U04,SCN-03,S,216,"Ukuran berkas lampiran melebihi batas, mengompres foto lalu mengunggah ulang",Ajukan konsultasi santunan,1,DATA SIMULASI - bukan hasil pengujian nyata
+U04,SCN-04,S,97,Menemukan status konsultasi dan memahami arti status,Lacak status konsultasi,0,DATA SIMULASI - bukan hasil pengujian nyata
+U04,SCN-05,SB,143,"Bingung membedakan menu Dasar Hukum dan FAQ, perlu arahan untuk menemukan pasal terkait",Baca dasar hukum dan FAQ,2,DATA SIMULASI - bukan hasil pengujian nyata
+U05,SCN-01,S,70,Menemukan batas waktu pengajuan tanpa bantuan,Cek syarat dan batas waktu pengajuan klaim,0,DATA SIMULASI - bukan hasil pengujian nyata
+U05,SCN-02,S,134,"Salah memilih jenis santunan pada langkah pertama, memperbaiki sendiri",Hitung estimasi santunan,1,DATA SIMULASI - bukan hasil pengujian nyata
+U05,SCN-03,G,300,Menyerah di halaman unggah lampiran pada ponsel; tombol unggah kurang terlihat dan berulang gagal,Ajukan konsultasi santunan,4,DATA SIMULASI - bukan hasil pengujian nyata
+U05,SCN-04,S,118,Awalnya mengira status ada di halaman beranda,Lacak status konsultasi,1,DATA SIMULASI - bukan hasil pengujian nyata
+U05,SCN-05,S,84,"Membaca dasar hukum, mencari pertanyaan umum di FAQ",Baca dasar hukum dan FAQ,0,DATA SIMULASI - bukan hasil pengujian nyata
+U06,SCN-01,S,52,Cepat menemukan syarat klaim,Cek syarat dan batas waktu pengajuan klaim,0,DATA SIMULASI - bukan hasil pengujian nyata
+U06,SCN-02,S,87,Estimasi santunan selesai tanpa kendala,Hitung estimasi santunan,0,DATA SIMULASI - bukan hasil pengujian nyata
+U06,SCN-03,S,162,Formulir konsultasi diisi runtut,Ajukan konsultasi santunan,0,DATA SIMULASI - bukan hasil pengujian nyata
+U06,SCN-04,S,58,Status konsultasi ditemukan dengan kode dari layar konfirmasi,Lacak status konsultasi,0,DATA SIMULASI - bukan hasil pengujian nyata
+U06,SCN-05,S,61,Membuka FAQ dan dasar hukum sesuai instruksi,Baca dasar hukum dan FAQ,0,DATA SIMULASI - bukan hasil pengujian nyata
