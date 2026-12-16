@@ -11,4 +11,10 @@ Berkas di dalam direktori `docs/uat/dummy/` ini **hanya berisi data simulasi (du
 
 ## Daftar Berkas
 - `DUMMY-jawaban-sus.csv` — Data simulasi 24 responden kuesioner SUS (`R01`–`R24`) dengan struktur kolom sesuai `templat-jawaban-sus.csv` (`respondent_id,q1..q10`) disertai kolom informasi `Profil (simulasi)` dan `Penanda`.
-- `DUMMY-observasi-tugas.csv` — Data simulasi observasi 6 responden (`U01`–`U06`) pada 5 skenario tugas (`SCN-01`–`SCN-05`, total 30 percobaan) dengan urutan kolom utama sesuai `templat-observasi-tugas.csv` (`respondent_id,task_code,completed,duration_seconds,notes`) disertai kolom tambahan `Nama tugas`, `Kesalahan interaksi`, dan `Penanda`.
+- `DUMMY-observasi-tugas.csv` — Data simulasi observasi 6 responden (`U01`–`U06`) pada 5 skenario tugas publik resmi (`02-skenario-tugas-publik.md` & `04-lembar-observasi.md`, total 30 percobaan):
+  - `SCN-01`: Penelusuran kantor cabang & jam layanan
+  - `SCN-02`: Simulasi wizard santunan & cek syarat klaim
+  - `SCN-03`: Pengajuan konsultasi & persetujuan UU PDP
+  - `SCN-04`: Pencatatan PIN & salin bukti tiket
+  - `SCN-05`: Lacak tiket & pengiriman rating kepuasan
+  Urutan kolom utama disesuaikan dengan `templat-observasi-tugas.csv` (`respondent_id,task_code,completed,duration_seconds,notes`) disertai kolom tambahan `Nama tugas`, `Kesalahan interaksi`, dan `Penanda`.

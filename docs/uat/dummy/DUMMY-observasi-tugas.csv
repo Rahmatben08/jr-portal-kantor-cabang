@@ -1,31 +1,31 @@
 respondent_id,task_code,completed,duration_seconds,notes,Nama tugas,Kesalahan interaksi,Penanda
-U01,SCN-01,S,48,Menemukan halaman syarat klaim lewat menu utama tanpa ragu,Cek syarat dan batas waktu pengajuan klaim,0,DATA SIMULASI - bukan hasil pengujian nyata
-U01,SCN-02,S,92,Memilih jenis kecelakaan dan hasil estimasi langsung dipahami,Hitung estimasi santunan,0,DATA SIMULASI - bukan hasil pengujian nyata
-U01,SCN-03,S,171,"Mengisi formulir konsultasi dengan lengkap, unggah lampiran lancar",Ajukan konsultasi santunan,0,DATA SIMULASI - bukan hasil pengujian nyata
-U01,SCN-04,S,63,Kode konsultasi dari email konfirmasi disalin dengan benar,Lacak status konsultasi,0,DATA SIMULASI - bukan hasil pengujian nyata
-U01,SCN-05,S,55,"Membuka halaman dasar hukum, lalu FAQ untuk pertanyaan pendukung",Baca dasar hukum dan FAQ,0,DATA SIMULASI - bukan hasil pengujian nyata
-U02,SCN-01,S,61,Membaca batas waktu pengajuan dari kartu ringkasan,Cek syarat dan batas waktu pengajuan klaim,0,DATA SIMULASI - bukan hasil pengujian nyata
-U02,SCN-02,SB,158,Ragu memilih kategori korban dan moda angkutan; peneliti menjelaskan pilihan menu,Hitung estimasi santunan,2,DATA SIMULASI - bukan hasil pengujian nyata
-U02,SCN-03,S,204,"Salah mengisi format nomor telepon, diperbaiki setelah pesan validasi muncul",Ajukan konsultasi santunan,1,DATA SIMULASI - bukan hasil pengujian nyata
-U02,SCN-04,S,89,Langsung menemukan kolom kode konsultasi di halaman lacak,Lacak status konsultasi,0,DATA SIMULASI - bukan hasil pengujian nyata
-U02,SCN-05,S,72,Menelusuri FAQ memakai kolom pencarian,Baca dasar hukum dan FAQ,0,DATA SIMULASI - bukan hasil pengujian nyata
-U03,SCN-01,S,54,Menemukan syarat klaim dan mencatat dokumen yang perlu disiapkan,Cek syarat dan batas waktu pengajuan klaim,0,DATA SIMULASI - bukan hasil pengujian nyata
-U03,SCN-02,S,103,Hasil estimasi dibaca bersama catatan dasar hukumnya,Hitung estimasi santunan,0,DATA SIMULASI - bukan hasil pengujian nyata
-U03,SCN-03,S,188,"Sempat melewatkan kolom persetujuan privasi, kemudian dicentang",Ajukan konsultasi santunan,1,DATA SIMULASI - bukan hasil pengujian nyata
-U03,SCN-04,SB,131,"Salah menyalin kode konsultasi (huruf O dan angka 0), dibantu memeriksa ulang",Lacak status konsultasi,2,DATA SIMULASI - bukan hasil pengujian nyata
-U03,SCN-05,S,66,Membandingkan penjelasan di halaman dasar hukum dan FAQ,Baca dasar hukum dan FAQ,0,DATA SIMULASI - bukan hasil pengujian nyata
-U04,SCN-01,S,79,Mencari syarat klaim di menu FAQ terlebih dahulu sebelum ke halaman yang tepat,Cek syarat dan batas waktu pengajuan klaim,1,DATA SIMULASI - bukan hasil pengujian nyata
-U04,SCN-02,S,121,Mengisi kalkulator dengan benar pada percobaan pertama,Hitung estimasi santunan,0,DATA SIMULASI - bukan hasil pengujian nyata
-U04,SCN-03,S,216,"Ukuran berkas lampiran melebihi batas, mengompres foto lalu mengunggah ulang",Ajukan konsultasi santunan,1,DATA SIMULASI - bukan hasil pengujian nyata
-U04,SCN-04,S,97,Menemukan status konsultasi dan memahami arti status,Lacak status konsultasi,0,DATA SIMULASI - bukan hasil pengujian nyata
-U04,SCN-05,SB,143,"Bingung membedakan menu Dasar Hukum dan FAQ, perlu arahan untuk menemukan pasal terkait",Baca dasar hukum dan FAQ,2,DATA SIMULASI - bukan hasil pengujian nyata
-U05,SCN-01,S,70,Menemukan batas waktu pengajuan tanpa bantuan,Cek syarat dan batas waktu pengajuan klaim,0,DATA SIMULASI - bukan hasil pengujian nyata
-U05,SCN-02,S,134,"Salah memilih jenis santunan pada langkah pertama, memperbaiki sendiri",Hitung estimasi santunan,1,DATA SIMULASI - bukan hasil pengujian nyata
-U05,SCN-03,G,300,Menyerah di halaman unggah lampiran pada ponsel; tombol unggah kurang terlihat dan berulang gagal,Ajukan konsultasi santunan,4,DATA SIMULASI - bukan hasil pengujian nyata
-U05,SCN-04,S,118,Awalnya mengira status ada di halaman beranda,Lacak status konsultasi,1,DATA SIMULASI - bukan hasil pengujian nyata
-U05,SCN-05,S,84,"Membaca dasar hukum, mencari pertanyaan umum di FAQ",Baca dasar hukum dan FAQ,0,DATA SIMULASI - bukan hasil pengujian nyata
-U06,SCN-01,S,52,Cepat menemukan syarat klaim,Cek syarat dan batas waktu pengajuan klaim,0,DATA SIMULASI - bukan hasil pengujian nyata
-U06,SCN-02,S,87,Estimasi santunan selesai tanpa kendala,Hitung estimasi santunan,0,DATA SIMULASI - bukan hasil pengujian nyata
-U06,SCN-03,S,162,Formulir konsultasi diisi runtut,Ajukan konsultasi santunan,0,DATA SIMULASI - bukan hasil pengujian nyata
-U06,SCN-04,S,58,Status konsultasi ditemukan dengan kode dari layar konfirmasi,Lacak status konsultasi,0,DATA SIMULASI - bukan hasil pengujian nyata
-U06,SCN-05,S,61,Membuka FAQ dan dasar hukum sesuai instruksi,Baca dasar hukum dan FAQ,0,DATA SIMULASI - bukan hasil pengujian nyata
+U01,SCN-01,S,48,Menemukan halaman direktori kantor cabang dan jam layanan lewat menu utama tanpa ragu,Penelusuran kantor cabang & jam layanan,0,DATA SIMULASI - bukan hasil pengujian nyata
+U01,SCN-02,S,92,Memilih jenis kecelakaan pada wizard panduan santunan dan ringkasan syarat klaim langsung dipahami,Simulasi wizard santunan & cek syarat klaim,0,DATA SIMULASI - bukan hasil pengujian nyata
+U01,SCN-03,S,171,"Mengisi formulir konsultasi dengan lengkap dan mencentang persetujuan privasi UU PDP tanpa kendala",Pengajuan konsultasi & persetujuan UU PDP,0,DATA SIMULASI - bukan hasil pengujian nyata
+U01,SCN-04,S,63,Kode tiket dan PIN 6 digit pada layar konfirmasi disalin dengan benar,Pencatatan PIN & salin bukti tiket,0,DATA SIMULASI - bukan hasil pengujian nyata
+U01,SCN-05,S,55,"Melacak tiket konsultasi dengan kode dan PIN, lalu memeriksa penjelasan pendukung di Dasar Hukum dan FAQ",Lacak tiket & pengiriman rating kepuasan,0,DATA SIMULASI - bukan hasil pengujian nyata
+U02,SCN-01,S,61,Menemukan kantor cabang Palembang melalui pencarian dan memeriksa kartu jam layanan,Penelusuran kantor cabang & jam layanan,0,DATA SIMULASI - bukan hasil pengujian nyata
+U02,SCN-02,SB,158,Ragu memilih kategori kondisi korban dan jenis kecelakaan pada wizard panduan santunan; peneliti menjelaskan pilihan langkah,Simulasi wizard santunan & cek syarat klaim,2,DATA SIMULASI - bukan hasil pengujian nyata
+U02,SCN-03,S,204,"Salah mengisi format nomor telepon pada formulir konsultasi, diperbaiki setelah pesan validasi muncul",Pengajuan konsultasi & persetujuan UU PDP,1,DATA SIMULASI - bukan hasil pengujian nyata
+U02,SCN-04,S,89,Langsung menyalin kode tiket dan PIN sekali tampil dari layar konfirmasi,Pencatatan PIN & salin bukti tiket,0,DATA SIMULASI - bukan hasil pengujian nyata
+U02,SCN-05,S,72,Membuka halaman lacak tiket untuk melihat balasan petugas dan mengirim rating kepuasan,Lacak tiket & pengiriman rating kepuasan,0,DATA SIMULASI - bukan hasil pengujian nyata
+U03,SCN-01,S,54,Menemukan profil kantor cabang dan memeriksa informasi jam layanan serta tautan peta,Penelusuran kantor cabang & jam layanan,0,DATA SIMULASI - bukan hasil pengujian nyata
+U03,SCN-02,S,103,Ringkasan panduan santunan dan ceklis dokumen syarat klaim dibaca bersama catatan dasar hukumnya,Simulasi wizard santunan & cek syarat klaim,0,DATA SIMULASI - bukan hasil pengujian nyata
+U03,SCN-03,S,188,"Sempat melewatkan kotak centang persetujuan privasi UU PDP, kemudian dicentang",Pengajuan konsultasi & persetujuan UU PDP,1,DATA SIMULASI - bukan hasil pengujian nyata
+U03,SCN-04,SB,131,"Salah mencatat kode tiket dan PIN dari layar konfirmasi (huruf O dan angka 0), dibantu memeriksa ulang",Pencatatan PIN & salin bukti tiket,2,DATA SIMULASI - bukan hasil pengujian nyata
+U03,SCN-05,S,66,Melacak tiket percakapan dan membandingkan rujukan dengan halaman Dasar Hukum serta FAQ,Lacak tiket & pengiriman rating kepuasan,0,DATA SIMULASI - bukan hasil pengujian nyata
+U04,SCN-01,S,79,Mencari informasi jam layanan kantor di menu FAQ terlebih dahulu sebelum membuka direktori kantor cabang,Penelusuran kantor cabang & jam layanan,1,DATA SIMULASI - bukan hasil pengujian nyata
+U04,SCN-02,S,121,Menjalankan 3 langkah wizard panduan santunan dan memeriksa batas waktu klaim 6 bulan pada percobaan pertama,Simulasi wizard santunan & cek syarat klaim,0,DATA SIMULASI - bukan hasil pengujian nyata
+U04,SCN-03,S,216,"Sempat belum memilih kantor cabang tujuan dan topik konsultasi, lalu melengkapi pilihan setelah pesan validasi tampil",Pengajuan konsultasi & persetujuan UU PDP,1,DATA SIMULASI - bukan hasil pengujian nyata
+U04,SCN-04,S,97,Menyalin kode tiket dan PIN 6 digit serta memahami peringatan PIN sekali tampil,Pencatatan PIN & salin bukti tiket,0,DATA SIMULASI - bukan hasil pengujian nyata
+U04,SCN-05,SB,143,"Sempat keliru memasukkan PIN saat melacak tiket dan bingung membedakan menu Dasar Hukum serta FAQ, perlu arahan peneliti",Lacak tiket & pengiriman rating kepuasan,2,DATA SIMULASI - bukan hasil pengujian nyata
+U05,SCN-01,S,70,Menemukan kantor cabang terdekat melalui filter provinsi tanpa bantuan,Penelusuran kantor cabang & jam layanan,0,DATA SIMULASI - bukan hasil pengujian nyata
+U05,SCN-02,S,134,"Salah memilih kondisi korban pada langkah pertama wizard panduan santunan, memperbaiki sendiri",Simulasi wizard santunan & cek syarat klaim,1,DATA SIMULASI - bukan hasil pengujian nyata
+U05,SCN-03,G,300,Menyerah saat mengisi formulir konsultasi pada ponsel; berulang gagal validasi format kontak dan melewatkan kotak persetujuan privasi UU PDP,Pengajuan konsultasi & persetujuan UU PDP,4,DATA SIMULASI - bukan hasil pengujian nyata
+U05,SCN-04,S,118,"Sempat menutup layar sebelum menyalin PIN, lalu mencatat kode tiket dan PIN dari layar konfirmasi",Pencatatan PIN & salin bukti tiket,1,DATA SIMULASI - bukan hasil pengujian nyata
+U05,SCN-05,S,84,"Melacak status tiket percakapan dan mengirimkan penilaian bintang kepuasan",Lacak tiket & pengiriman rating kepuasan,0,DATA SIMULASI - bukan hasil pengujian nyata
+U06,SCN-01,S,52,Cepat menemukan profil kantor cabang dan jam layanan,Penelusuran kantor cabang & jam layanan,0,DATA SIMULASI - bukan hasil pengujian nyata
+U06,SCN-02,S,87,Simulasi wizard panduan santunan dan ceklis syarat klaim selesai tanpa kendala,Simulasi wizard santunan & cek syarat klaim,0,DATA SIMULASI - bukan hasil pengujian nyata
+U06,SCN-03,S,162,Formulir konsultasi dan persetujuan privasi UU PDP diisi runtut,Pengajuan konsultasi & persetujuan UU PDP,0,DATA SIMULASI - bukan hasil pengujian nyata
+U06,SCN-04,S,58,Kode tiket dan PIN sekali tampil berhasil disalin dari layar konfirmasi,Pencatatan PIN & salin bukti tiket,0,DATA SIMULASI - bukan hasil pengujian nyata
+U06,SCN-05,S,61,Melacak tiket konsultasi dengan kode dan PIN serta mengirim rating kepuasan sesuai instruksi,Lacak tiket & pengiriman rating kepuasan,0,DATA SIMULASI - bukan hasil pengujian nyata
