@@ -29,9 +29,6 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        $branding = Branding::resolve();
-        $logoUrl = $branding['show_official_logo'] ? $branding['logo_url'] : null;
-
         return $panel
             ->default()
             ->id('admin')
@@ -46,9 +43,18 @@ class AdminPanelProvider extends PanelProvider
             ], isRequired: true)
             ->multiFactorAuthenticationRequiredMiddlewareName(EnsureAdminMultiFactorAuthentication::class)
             ->brandName('Portal Kantor Cabang, Panel Petugas')
-            ->brandLogo($logoUrl)
+            ->brandLogo(static function (): ?string {
+                $branding = Branding::resolve();
+
+                return $branding['show_official_logo'] ? $branding['logo_url'] : null;
+            })
             ->brandLogoHeight('2.5rem')
-            ->favicon($logoUrl)
+            ->favicon(static function (): string {
+                $branding = Branding::resolve();
+                $logoUrl = $branding['show_official_logo'] ? $branding['logo_url'] : null;
+
+                return $logoUrl ?? asset('favicon.svg');
+            })
             ->font('Public Sans')
             ->colors([
                 'primary' => Color::hex('#0B4F8A'),

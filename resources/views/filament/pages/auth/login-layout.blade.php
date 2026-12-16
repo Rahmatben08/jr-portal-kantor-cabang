@@ -14,6 +14,7 @@
 @endphp
 
 @push('styles')
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     @vite(['resources/css/app.css'])
     <style>
         .jr-admin-auth-shell {
