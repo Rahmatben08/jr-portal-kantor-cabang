@@ -56,7 +56,7 @@ MAIL_HOST=smtp.mailtrap.io
 MAIL_PORT=587
 MAIL_USERNAME=...
 MAIL_PASSWORD=...
-MAIL_ENCRYPTION=tls
+MAIL_SCHEME=tls
 MAIL_FROM_ADDRESS="noreply@demo-prototipe-ta.example.test"
 MAIL_FROM_NAME="Portal Informasi Kantor Cabang (Prototipe)"
 ```
@@ -78,7 +78,7 @@ sudo -u jr-portal php artisan view:cache
 sudo -u jr-portal php artisan migrate --force
 
 # 3. Buat akun super admin baru secara aman
-sudo -u jr-portal php artisan admin:create "Nama Admin" admin@simulasi.test "KataSandiKuatMinimal12Karakter"
+sudo -u jr-portal php artisan admin:create
 
 # 4. Restart antrean worker pasca deployment
 sudo -u jr-portal php artisan queue:restart

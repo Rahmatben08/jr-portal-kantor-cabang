@@ -404,3 +404,13 @@ test('robots txt dan sitemap xml merespons dengan benar sesuai sakelar indeks', 
     $resRobotsTrue->assertSee('Disallow: /admin');
     $resRobotsTrue->assertSee('Sitemap: '.url('/sitemap.xml'));
 });
+
+test('rute /robots.txt tidak tertutup berkas statis dan mengembalikan Disallow: / saat APP_ALLOW_INDEXING=false', function () {
+    expect(is_file(public_path('robots.txt')))->toBeFalse();
+
+    config(['app.allow_indexing' => false]);
+
+    $response = $this->get('/robots.txt');
+    $response->assertStatus(200);
+    $response->assertSee('Disallow: /');
+});

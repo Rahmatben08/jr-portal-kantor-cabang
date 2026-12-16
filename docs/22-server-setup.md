@@ -110,7 +110,7 @@ sudo chmod -R 775 /var/www/jr-portal/storage /var/www/jr-portal/bootstrap/cache
 cd /var/www/jr-portal
 sudo -u jr-portal cp .env.example .env
 
-# 4. Konfigurasi .env (diisi manual oleh administrator server):
+# 4. Konfigurasi .env (diisi manual oleh administrator server; lihat Checklist .env Produksi di bawah):
 # APP_ENV=production
 # APP_DEBUG=false
 # APP_TIMEZONE=UTC               # WAJIB UTC (perhitungan & tampilan eksplisit Asia/Jakarta; zona server bukan dasar perhitungan)
@@ -118,6 +118,9 @@ sudo -u jr-portal cp .env.example .env
 # APP_ALLOW_INDEXING=false       # WAJIB false agar prototipe tidak diindeks mesin pencari publik
 # APP_SHOW_OFFICIAL_LOGO=false   # WAJIB false di alamat publik selama belum ada izin tertulis perusahaan
 # APP_URL=https://demo-prototipe-ta.example.test
+# SESSION_SECURE_COOKIE=true     # WAJIB true di balik HTTPS
+# MAIL_SCHEME=tls                # Gunakan MAIL_SCHEME (bukan MAIL_ENCRYPTION)
+# QUEUE_CONNECTION=database      # Diproses oleh daemon jr-queue-worker.service
 # DB_CONNECTION=pgsql
 # DB_HOST=127.0.0.1
 # DB_PORT=5432
@@ -131,12 +134,21 @@ sudo -u jr-portal php artisan key:generate
 sudo -u jr-portal npm ci
 sudo -u jr-portal npm run build
 
-# 6. Migrasi basis data dan seeder awal
+# 6. Migrasi basis data, seeder data regulasi/referensi awal, dan impor data kantor cabang
 sudo -u jr-portal php artisan migrate --force
 sudo -u jr-portal php artisan db:seed --force
+# Impor data kantor cabang dari sumber CSV bawaan (database/data/offices_sample.csv)
+# atau tentukan berkas CSV tersendiri melalui opsi --file=/path/ke/offices.csv.
+# Catatan: Pada berkas bawaan database/data/offices_sample.csv, 7 dari 8 kantor sampel
+# (seluruh baris selain kantor-pusat) berlabel "(Data Fiktif)" untuk keperluan simulasi/penelitian.
+sudo -u jr-portal php artisan offices:import
 
-# 7. Buat akun super admin perdana dengan password kuat
-sudo -u jr-portal php artisan admin:create "Super Administrator Pusat" superadmin@simulasi.test "KATA_SANDI_KUAT_12_KARAKTER"
+# 7. Buat akun super admin perdana secara interaktif (tanpa argumen baris perintah)
+# Perintah akan meminta input interaktif:
+#   - Nama lengkap administrator (minimal 3 karakter)
+#   - Alamat email administrator (valid & unik)
+#   - Kata sandi administrator (minimal 12 karakter, input tersembunyi sehingga tidak tercatat di bash_history)
+sudo -u jr-portal php artisan admin:create
 
 # 8. Optimasi cache produksi Laravel
 sudo -u jr-portal php artisan config:cache
@@ -144,6 +156,19 @@ sudo -u jr-portal php artisan route:cache
 sudo -u jr-portal php artisan view:cache
 sudo -u jr-portal php artisan storage:link
 ```
+
+#### Checklist `.env` Produksi
+
+Sebelum membuka akses ke penguji UAT atau lingkungan produksi, pastikan variabel berikut terkonfigurasi dengan benar pada berkas `/var/www/jr-portal/.env`:
+
+- `APP_ENV=production` — Mengaktifkan mode produksi Laravel dan kebijakan keamanan lingkungan non-lokal (termasuk kewajiban 2FA admin).
+- `APP_DEBUG=false` — Mencegah kebocoran *stack trace* dan konfigurasi internal saat terjadi galat.
+- `APP_URL=https://...` — Wajib menggunakan skema `https://` sesuai domain aktif agar tautan tanda terima, *sitemap*, dan aset terbentuk secara aman.
+- `APP_SHOW_OFFICIAL_LOGO=false` — Wajib `false` pada server demo/publik selama belum ada izin tertulis penggunaan identitas visual resmi dari perusahaan.
+- `APP_ALLOW_INDEXING=false` — Wajib `false` agar rute `/robots.txt` mengembalikan `Disallow: /` dan mencegah pengindeksan mesin pencari publik.
+- `SESSION_SECURE_COOKIE=true` — Memastikan cookie sesi dan token CSRF hanya dikirimkan melalui koneksi HTTPS terenkripsi.
+- `MAIL_SCHEME` (bukan `MAIL_ENCRYPTION`) — Laravel 11/12/13 menggunakan variabel `MAIL_SCHEME` (mis. `tls`, `smtps`, atau `null`) pada konfigurasi `config/mail.php`, bukan `MAIL_ENCRYPTION`.
+- `QUEUE_CONNECTION=database` & **Queue Worker Aktif** — Pengiriman email notifikasi tiket berjalan secara asinkron melalui tabel `jobs`; pastikan unit systemd `jr-queue-worker.service` (`php artisan queue:work`) aktif dan berjalan.
 
 ### Langkah 6: Konfigurasi PHP-FPM Pool Khusus
 
