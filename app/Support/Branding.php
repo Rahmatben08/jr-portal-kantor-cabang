@@ -19,7 +19,7 @@ final class Branding
     {
         $logoRelativePath = ltrim((string) config('branding.logo_path', 'images/merek/jasa-raharja-logo.png'), '/');
         $flagEnabled = filter_var(config('branding.show_official_logo', false), FILTER_VALIDATE_BOOLEAN);
-        $logoExists = $logoRelativePath !== '' && is_file(public_path($logoRelativePath));
+        $logoExists = $logoRelativePath !== '' && is_file(self::resolvePublicFilePath($logoRelativePath));
         $showOfficialLogo = $flagEnabled && $logoExists;
 
         return [
@@ -52,10 +52,11 @@ final class Branding
             return null;
         }
 
-        $rel400 = "images/merek/foto/{$cleanName}-400.webp";
-        $rel800 = "images/merek/foto/{$cleanName}-800.webp";
-        $has400 = is_file(public_path($rel400));
-        $has800 = is_file(public_path($rel800));
+        $photoDir = trim((string) config('branding.photo_dir', 'images/merek/foto'), '/');
+        $rel400 = "{$photoDir}/{$cleanName}-400.webp";
+        $rel800 = "{$photoDir}/{$cleanName}-800.webp";
+        $has400 = is_file(self::resolvePublicFilePath($rel400));
+        $has800 = is_file(self::resolvePublicFilePath($rel800));
 
         if (! $has400 && ! $has800) {
             return null;
@@ -76,5 +77,18 @@ final class Branding
             'url' => $url400 ?? (string) $url800,
             'srcset' => implode(', ', $srcsetParts),
         ];
+    }
+
+    /**
+     * Menyelesaikan path fisik berkas aset di direktori public (atau direktori isolasi pada pengujian).
+     */
+    private static function resolvePublicFilePath(string $relativePath): string
+    {
+        $customBase = config('branding.public_base_path');
+        if (is_string($customBase) && trim($customBase) !== '') {
+            return rtrim($customBase, '/\\').DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, ltrim($relativePath, '/\\'));
+        }
+
+        return public_path($relativePath);
     }
 }

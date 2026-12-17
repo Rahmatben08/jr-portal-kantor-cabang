@@ -6,39 +6,33 @@ use Filament\Panel;
 use Illuminate\Support\Facades\File;
 
 /**
- * Menjalankan callback pengujian dengan mengisolasi direktori public/images/merek/ sementara,
- * lalu memulihkan berkas lokal (jika ada) setelah pengujian selesai.
+ * Menjalankan callback pengujian dengan mengarahkan lokasi pembacaan berkas branding
+ * ke direktori sementara di sys_get_temp_dir() tanpa menyentuh public/images/merek/ asli.
  */
 function withIsolatedBrandAssets(bool $createFixtures, callable $callback): void
 {
-    $merekDir = public_path('images/merek');
-    $backupDir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'jr_merek_backup_'.uniqid('', true);
-    $hadExistingDir = is_dir($merekDir);
+    $tempPublicBase = sys_get_temp_dir().DIRECTORY_SEPARATOR.'jr_branding_test_'.uniqid('', true);
+    $tempMerekDir = $tempPublicBase.DIRECTORY_SEPARATOR.'images'.DIRECTORY_SEPARATOR.'merek';
 
-    if ($hadExistingDir) {
-        File::moveDirectory($merekDir, $backupDir);
-    }
+    File::ensureDirectoryExists($tempMerekDir.DIRECTORY_SEPARATOR.'foto');
+    config(['branding.public_base_path' => $tempPublicBase]);
 
     try {
         if ($createFixtures) {
-            File::ensureDirectoryExists($merekDir.DIRECTORY_SEPARATOR.'foto');
             $onePixelPng = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=');
             $onePixelWebp = base64_decode('UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA=');
 
-            File::put($merekDir.DIRECTORY_SEPARATOR.'jasa-raharja-logo.png', $onePixelPng);
-            File::put($merekDir.DIRECTORY_SEPARATOR.'foto'.DIRECTORY_SEPARATOR.'kantor-pusat-papan-nama-400.webp', $onePixelWebp);
-            File::put($merekDir.DIRECTORY_SEPARATOR.'foto'.DIRECTORY_SEPARATOR.'kantor-pusat-papan-nama-800.webp', $onePixelWebp);
+            File::put($tempMerekDir.DIRECTORY_SEPARATOR.'jasa-raharja-logo.png', $onePixelPng);
+            File::put($tempMerekDir.DIRECTORY_SEPARATOR.'foto'.DIRECTORY_SEPARATOR.'kantor-pusat-papan-nama-400.webp', $onePixelWebp);
+            File::put($tempMerekDir.DIRECTORY_SEPARATOR.'foto'.DIRECTORY_SEPARATOR.'kantor-pusat-papan-nama-800.webp', $onePixelWebp);
         }
 
         $callback();
     } finally {
-        if (is_dir($merekDir)) {
-            File::deleteDirectory($merekDir);
-        }
+        config(['branding.public_base_path' => null]);
 
-        if ($hadExistingDir && is_dir($backupDir)) {
-            File::ensureDirectoryExists(dirname($merekDir));
-            File::moveDirectory($backupDir, $merekDir);
+        if (is_dir($tempPublicBase)) {
+            File::deleteDirectory($tempPublicBase);
         }
     }
 }

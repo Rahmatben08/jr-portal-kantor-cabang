@@ -23,6 +23,10 @@ return [
 
     'logo_path' => env('BRANDING_LOGO_PATH', 'images/merek/jasa-raharja-logo.png'),
 
+    'photo_dir' => env('BRANDING_PHOTO_DIR', 'images/merek/foto'),
+
+    'public_base_path' => null,
+
     'official_logo_clause' => 'Logo: objek penelitian — logo, nama, dan foto Kantor Pusat digunakan atas izin untuk keperluan penelitian akademik (tugas akhir); situs ini prototipe penelitian, bukan situs resmi PT Jasa Raharja.',
 
 ];
