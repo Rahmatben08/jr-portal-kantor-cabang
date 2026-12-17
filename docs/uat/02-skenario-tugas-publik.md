@@ -28,7 +28,7 @@ Silakan jalankan tugas-tugas di bawah ini sesuai urutan skenario. Lakukan senatu
   1. Buka menu **Panduan Santunan**.
   2. Pada Langkah 1, pilih jenis kecelakaan lalu lintas jalan melibatkan dua kendaraan.
   3. Pada Langkah 2, pilih kondisi korban luka-luka dan status iuran SWDKLLJ aktif.
-  4. Pada Langkah 3, lihat estimasi maksimal biaya perawatan yang dijamin dan centang checklist dokumen yang wajib disiapkan (Laporan Polisi, kuitansi RS, KTP).
+  4. Pada Langkah 3, lihat batas maksimal (plafon) biaya perawatan yang dijamin beserta syarat berkasnya dan centang checklist dokumen yang wajib disiapkan (Laporan Polisi, kuitansi RS, KTP).
   5. Cek batas kedaluwarsa pengajuan klaim.
 - **Kriteria Keberhasilan Tugas:** Menyelesaikan alur 3 langkah wizard dan menemukan batas kedaluwarsa klaim 6 bulan.
 
