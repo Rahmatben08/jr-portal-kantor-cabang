@@ -1,10 +1,49 @@
 <?php
 
 use App\Providers\Filament\AdminPanelProvider;
+use App\Support\Branding;
 use Filament\Panel;
 use Illuminate\Support\Facades\File;
 
-test('halaman beranda dan panel admin memakai favicon netral favicon.svg', function (): void {
+/**
+ * Menjalankan callback pengujian dengan mengisolasi direktori public/images/merek/ sementara,
+ * lalu memulihkan berkas lokal (jika ada) setelah pengujian selesai.
+ */
+function withIsolatedBrandAssets(bool $createFixtures, callable $callback): void
+{
+    $merekDir = public_path('images/merek');
+    $backupDir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'jr_merek_backup_'.uniqid('', true);
+    $hadExistingDir = is_dir($merekDir);
+
+    if ($hadExistingDir) {
+        File::moveDirectory($merekDir, $backupDir);
+    }
+
+    try {
+        if ($createFixtures) {
+            File::ensureDirectoryExists($merekDir.DIRECTORY_SEPARATOR.'foto');
+            $onePixelPng = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=');
+            $onePixelWebp = base64_decode('UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA=');
+
+            File::put($merekDir.DIRECTORY_SEPARATOR.'jasa-raharja-logo.png', $onePixelPng);
+            File::put($merekDir.DIRECTORY_SEPARATOR.'foto'.DIRECTORY_SEPARATOR.'kantor-pusat-papan-nama-400.webp', $onePixelWebp);
+            File::put($merekDir.DIRECTORY_SEPARATOR.'foto'.DIRECTORY_SEPARATOR.'kantor-pusat-papan-nama-800.webp', $onePixelWebp);
+        }
+
+        $callback();
+    } finally {
+        if (is_dir($merekDir)) {
+            File::deleteDirectory($merekDir);
+        }
+
+        if ($hadExistingDir && is_dir($backupDir)) {
+            File::ensureDirectoryExists(dirname($merekDir));
+            File::moveDirectory($backupDir, $merekDir);
+        }
+    }
+}
+
+test('halaman beranda dan panel admin memakai favicon netral favicon.svg saat APP_SHOW_OFFICIAL_LOGO=false', function (): void {
     config(['branding.show_official_logo' => false]);
 
     expect(file_exists(public_path('favicon.svg')))->toBeTrue()
@@ -22,56 +61,91 @@ test('halaman beranda dan panel admin memakai favicon netral favicon.svg', funct
     expect((string) $configuredPanel->getFavicon())->toContain('favicon.svg');
 });
 
-test('saat berkas foto beranda tidak ada HTML tidak memuat teks Slot foto dan tidak memuat tag img rusak', function (): void {
-    config(['branding.show_official_logo' => false]);
+test('saat APP_SHOW_OFFICIAL_LOGO=false beranda, header, footer, /penafian, dan /admin/login tidak memuat jasa-raharja-logo atau kantor-pusat dan tidak ada tag img rusak', function (): void {
+    withIsolatedBrandAssets(true, function (): void {
+        config([
+            'branding.show_official_logo' => false,
+            'branding.logo_path' => 'images/merek/jasa-raharja-logo.png',
+        ]);
 
-    $existingHeroFiles = [];
-    foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
-        $path = public_path("images/merek/beranda-tim-pelayanan.{$ext}");
-        if (is_file($path)) {
-            $existingHeroFiles[] = $path;
+        expect(Branding::photo('kantor-pusat-papan-nama'))->toBeNull();
+
+        foreach (['/', '/penafian', '/admin/login'] as $uri) {
+            $html = (string) $this->get($uri)->assertOk()->getContent();
+
+            expect($html)->not->toContain('jasa-raharja-logo')
+                ->and($html)->not->toContain('kantor-pusat')
+                ->and($html)->not->toContain('jasa-raharja-emblem')
+                ->and(preg_match('/<img\b/i', $html))->toBe(0);
         }
-    }
 
-    expect($existingHeroFiles)->toBeEmpty();
-
-    $html = (string) $this->get('/')
-        ->assertOk()
-        ->assertDontSee('Slot foto')
-        ->assertDontSee('beranda-tim-pelayanan')
-        ->getContent();
-
-    expect(preg_match('/<img\b/i', $html))->toBe(0)
-        ->and(strtolower($html))->not->toContain('slot foto')
-        ->and($html)->toContain('aria-hidden="true"');
+        $homeHtml = (string) $this->get('/')->assertOk()->getContent();
+        expect($homeHtml)->toContain('data-branding-placeholder="header"')
+            ->and($homeHtml)->toContain('data-branding-placeholder="footer"')
+            ->and($homeHtml)->toContain('Ilustrasi pendampingan layanan kantor cabang (prototipe penelitian)');
+    });
 });
 
-test('saat berkas foto beranda tersedia tag img memiliki atribut width 236 height 138 dan alt', function (): void {
-    config(['branding.show_official_logo' => false]);
+test('saat APP_SHOW_OFFICIAL_LOGO=true dengan berkas sementara tersedia logo dan foto Kantor Pusat tampil dengan atribut dan teks penafian yang benar', function (): void {
+    withIsolatedBrandAssets(true, function (): void {
+        config([
+            'branding.show_official_logo' => true,
+            'branding.logo_path' => 'images/merek/jasa-raharja-logo.png',
+        ]);
 
-    $tempPath = public_path('images/merek/beranda-tim-pelayanan.png');
-    File::ensureDirectoryExists(dirname($tempPath));
-    File::put($tempPath, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='));
+        $photo = Branding::photo('kantor-pusat-papan-nama');
+        expect($photo)->toBeArray()
+            ->and($photo['url'])->toContain('images/merek/foto/kantor-pusat-papan-nama-400.webp')
+            ->and($photo['srcset'])->toContain('kantor-pusat-papan-nama-400.webp 400w')
+            ->and($photo['srcset'])->toContain('kantor-pusat-papan-nama-800.webp 800w');
 
-    try {
-        $html = (string) $this->get('/')->assertOk()->getContent();
+        $homeHtml = (string) $this->get('/')->assertOk()->getContent();
+        expect($homeHtml)->toContain('images/merek/jasa-raharja-logo.png')
+            ->and($homeHtml)->toContain('alt="Logo objek penelitian"')
+            ->and($homeHtml)->toContain('kantor-pusat-papan-nama-400.webp 400w')
+            ->and($homeHtml)->toContain('kantor-pusat-papan-nama-800.webp 800w')
+            ->and($homeHtml)->toContain('alt="Papan nama dan gedung Kantor Pusat Jasa Raharja"')
+            ->and($homeHtml)->toContain('width="236"')
+            ->and($homeHtml)->toContain('height="138"')
+            ->and($homeHtml)->toContain('loading="lazy"')
+            ->and($homeHtml)->toContain('object-cover')
+            ->and($homeHtml)->toContain('Foto: Kantor Pusat (bukan kantor cabang)')
+            ->and($homeHtml)->toContain('Logo: objek penelitian');
 
-        expect($html)->toContain('beranda-tim-pelayanan.png')
-            ->and($html)->toContain('alt="Dokumentasi tim pelayanan"')
-            ->and($html)->toContain('width="236"')
-            ->and($html)->toContain('height="138"');
-    } finally {
-        File::delete($tempPath);
-    }
+        $adminLoginHtml = (string) $this->get('/admin/login')->assertOk()->getContent();
+        expect($adminLoginHtml)->toContain('images/merek/jasa-raharja-logo.png')
+            ->and($adminLoginHtml)->toContain('alt="Logo objek penelitian"')
+            ->and($adminLoginHtml)->toContain('width="38"')
+            ->and($adminLoginHtml)->toContain('height="38"');
+
+        $disclaimerHtml = (string) $this->get('/penafian')->assertOk()->getContent();
+        expect($disclaimerHtml)->toContain('atas izin untuk keperluan penelitian akademik (tugas akhir)')
+            ->and($disclaimerHtml)->toContain('bukan situs resmi PT Jasa Raharja')
+            ->and($disclaimerHtml)->toContain('(Data Fiktif)')
+            ->and($disclaimerHtml)->toContain('bukan data resmi');
+    });
 });
 
-test('dengan APP_SHOW_OFFICIAL_LOGO=false tidak ada URL jasa-raharja-logo atau jasa-raharja-emblem di beranda dan /admin/login', function (): void {
-    config(['branding.show_official_logo' => false]);
+test('saat APP_SHOW_OFFICIAL_LOGO=true tetapi berkas fisik tidak ada sistem menampilkan fallback netral tanpa tag img rusak', function (): void {
+    withIsolatedBrandAssets(false, function (): void {
+        config([
+            'branding.show_official_logo' => true,
+            'branding.logo_path' => 'images/merek/jasa-raharja-logo.png',
+        ]);
 
-    foreach (['/', '/admin/login'] as $uri) {
-        $html = (string) $this->get($uri)->assertOk()->getContent();
+        expect(Branding::photo('kantor-pusat-papan-nama'))->toBeNull();
 
-        expect($html)->not->toContain('jasa-raharja-logo')
-            ->and($html)->not->toContain('jasa-raharja-emblem');
-    }
+        foreach (['/', '/penafian', '/admin/login'] as $uri) {
+            $html = (string) $this->get($uri)->assertOk()->getContent();
+
+            expect($html)->not->toContain('jasa-raharja-logo')
+                ->and($html)->not->toContain('kantor-pusat')
+                ->and(preg_match('/<img\b/i', $html))->toBe(0);
+        }
+
+        $homeHtml = (string) $this->get('/')->assertOk()->getContent();
+        expect($homeHtml)->toContain('data-branding-placeholder="header"')
+            ->and($homeHtml)->toContain('data-branding-placeholder="footer"')
+            ->and($homeHtml)->toContain('Ilustrasi pendampingan layanan kantor cabang (prototipe penelitian)');
+    });
 });

@@ -16,7 +16,7 @@
                 <section class="bg-[#FFFBEB] border border-[#DE9E4D] border-l-[3px] rounded-[8px] p-3.5 flex flex-col gap-2 text-[14px] leading-[20px]">
                     <h2 class="font-bold text-[#1E293B]">Prototipe akademik, bukan situs resmi</h2>
                     <p class="text-[#334155]">
-                        Ini bukan situs resmi PT Jasa Raharja (Persero). Untuk pengajuan resmi, silakan gunakan kanal resmi perusahaan.
+                        Situs ini adalah prototipe penelitian, bukan situs resmi PT Jasa Raharja (Persero). Untuk pengajuan resmi, silakan gunakan kanal resmi perusahaan.
                     </p>
                 </section>
 
@@ -30,7 +30,14 @@
                 <section class="bg-white border border-[#E2E8F0] rounded-[8px] p-3.5 flex flex-col gap-2 text-[14px] leading-[20px]">
                     <h2 class="font-bold text-[#1E293B]">2. Data hanya untuk simulasi</h2>
                     <p class="text-[#334155]">
-                        Nomor telepon, alamat kantor cabang, jadwal layanan, dan tiket di sini adalah data tiruan yang digunakan hanya untuk uji coba sistem.
+                        Data kantor cabang berlabel "(Data Fiktif)" bukan data resmi. Nomor telepon, alamat kantor cabang, jadwal layanan, dan tiket di sini adalah data tiruan yang digunakan hanya untuk uji coba sistem.
+                    </p>
+                </section>
+
+                <section class="bg-white border border-[#E2E8F0] rounded-[8px] p-3.5 flex flex-col gap-2 text-[14px] leading-[20px]">
+                    <h2 class="font-bold text-[#1E293B]">3. Penggunaan logo, nama, dan foto Kantor Pusat</h2>
+                    <p class="text-[#334155]">
+                        Logo, nama, dan foto Kantor Pusat digunakan atas izin untuk keperluan penelitian akademik (tugas akhir). Situs ini merupakan prototipe penelitian, bukan situs resmi PT Jasa Raharja (Persero).
                     </p>
                 </section>
 
@@ -59,9 +66,9 @@
                     </h2>
                     <p class="text-[16px] leading-[23px] text-[#475569]">
                         @if (filled($officialCallCenter))
-                            Situs ini bukan situs resmi PT Jasa Raharja (Persero). Untuk mengajukan santunan, silakan kunjungi kantor cabang resmi, gunakan aplikasi JRku / JR Care, atau hubungi kanal resmi {{ $officialCallCenter }}.
+                            Situs ini merupakan prototipe penelitian, bukan situs resmi PT Jasa Raharja (Persero). Untuk mengajukan santunan, silakan kunjungi kantor cabang resmi, gunakan aplikasi JRku / JR Care, atau hubungi kanal resmi {{ $officialCallCenter }}.
                         @else
-                            Situs ini bukan situs resmi PT Jasa Raharja (Persero). Untuk mengajukan santunan, silakan kunjungi kantor cabang resmi atau gunakan aplikasi JRku / JR Care.
+                            Situs ini merupakan prototipe penelitian, bukan situs resmi PT Jasa Raharja (Persero). Untuk mengajukan santunan, silakan kunjungi kantor cabang resmi atau gunakan aplikasi JRku / JR Care.
                         @endif
                     </p>
                 </section>
@@ -71,7 +78,16 @@
                         3. Data simulasi, tidak mengikat secara hukum
                     </h2>
                     <p class="text-[16px] leading-[23px] text-[#475569]">
-                        Nomor telepon, alamat kantor, jadwal operasional, nomor tiket, dan nama petugas di portal ini digunakan sebagai data simulasi untuk penelitian akademik dan evaluasi sistem, bukan sebagai acuan layanan resmi.
+                        Data kantor cabang berlabel "(Data Fiktif)" bukan data resmi. Nomor telepon, alamat kantor, jadwal operasional, nomor tiket, dan nama petugas di portal ini digunakan sebagai data simulasi untuk penelitian akademik dan evaluasi sistem, bukan sebagai acuan layanan resmi.
+                    </p>
+                </section>
+
+                <section class="flex flex-col gap-1.5">
+                    <h2 class="font-bold text-[17px] leading-[24px] text-[#0F172A]">
+                        4. Penggunaan logo, nama, dan foto Kantor Pusat
+                    </h2>
+                    <p class="text-[16px] leading-[23px] text-[#475569]">
+                        Logo, nama, dan foto Kantor Pusat digunakan atas izin untuk keperluan penelitian akademik (tugas akhir). Situs ini adalah prototipe penelitian, bukan situs resmi PT Jasa Raharja (Persero), dan data kantor cabang berlabel "(Data Fiktif)" bukan data resmi perusahaan.
                     </p>
                 </section>
 

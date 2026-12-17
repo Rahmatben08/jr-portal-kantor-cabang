@@ -20,7 +20,7 @@
 
 ## 2. Manajemen Berkas Lingkungan (`.env`)
 
-Berkas `.env` di server demo/VPS wajib dilindungi dengan izin akses `chmod 600` milik user `jr-portal`. Selama belum ada izin tertulis dari perusahaan, versi berlogo resmi dilarang dipasang di alamat publik (`APP_SHOW_OFFICIAL_LOGO=false`) dan pengindeksan mesin pencari wajib dimatikan (`APP_ALLOW_INDEXING=false`):
+Berkas `.env` di server demo/VPS wajib dilindungi dengan izin akses `chmod 600` milik user `jr-portal`. Izin pemakaian logo dan foto Kantor Pusat untuk penelitian akademik telah diberikan; namun karena repositori Git bersifat publik, berkas aset di `public/images/merek/` tidak di-commit ke Git melainkan diunggah secara manual ke server (lihat `docs/22-server-setup.md`). Saklar `APP_SHOW_OFFICIAL_LOGO` tetap dipertahankan (default `false`; ubah menjadi `true` setelah aset merek diunggah ke server dan izin tercatat), sementara pengindeksan mesin pencari wajib tetap dimatikan (`APP_ALLOW_INDEXING=false`):
 
 ```env
 APP_NAME="Portal Informasi Kantor Cabang (Prototipe)"
