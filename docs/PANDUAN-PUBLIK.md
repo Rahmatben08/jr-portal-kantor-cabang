@@ -1,7 +1,7 @@
 # Panduan Pengguna Publik (Masyarakat / Korban / Keluarga)
 
 - **Sistem:** Portal Informasi Profil Kantor Cabang dan Layanan Konsultasi Klaim Santunan PT Jasa Raharja (Persero)
-- **Tujuan Dokumen:** Membantu masyarakat memperoleh kepastian informasi kantor cabang, menghitung estimasi santunan, serta berkonsultasi mengenai persyaratan berkas klaim kecelakaan lalu lintas.
+- **Tujuan Dokumen:** Membantu masyarakat memperoleh kepastian informasi kantor cabang, menampilkan batas maksimal (plafon) santunan beserta syarat berkasnya, serta berkonsultasi mengenai persyaratan berkas klaim kecelakaan lalu lintas.
 
 ---
 
@@ -19,7 +19,7 @@
 
 ---
 
-## 2. Menghitung Estimasi Santunan & Cek Syarat Berkas (Panduan Santunan)
+## 2. Menampilkan Batas Maksimal (Plafon) Santunan & Syarat Berkasnya (Panduan Santunan)
 
 1. Klik menu **Panduan Santunan** pada bilah navigasi.
 2. **Langkah 1 (Jenis Peristiwa):** Pilih jenis kecelakaan yang dialami:
@@ -29,7 +29,7 @@
    - Pilih kondisi korban: *Luka-luka*, *Meninggal Dunia*, atau *Cacat Tetap*.
    - Pilih status pelunasan SWDKLLJ / Iuran Wajib kendaraan.
 4. **Langkah 3 (Rincian Hak Santunan & Dokumen Syarat):**
-   - Sistem akan menampilkan estimasi batas maksimal biaya santunan yang dijamin undang-undang (contoh: biaya perawatan maksimal Rp20.000.000 untuk luka-luka).
+   - Sistem akan menampilkan batas maksimal (plafon) santunan beserta syarat berkasnya sesuai ketentuan peraturan perundang-undangan (contoh: biaya perawatan maksimal Rp20.000.000 untuk luka-luka).
    - Centang daftar periksa (*checklist*) dokumen yang wajib disiapkan:
      - [ ] Laporan Polisi (LP) dari Unit Laka Lantas Polres setempat.
      - [ ] KTP / Kartu Identitas korban atau ahli waris.

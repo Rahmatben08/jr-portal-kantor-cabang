@@ -2,12 +2,14 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\AvatarProviders\LocalSvgAvatarProvider;
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Widgets\StatsOverviewWidget;
 use App\Filament\Widgets\TopicChartWidget;
 use App\Http\Middleware\EnsureAdminMultiFactorAuthentication;
 use App\Support\Branding;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -55,7 +57,8 @@ class AdminPanelProvider extends PanelProvider
 
                 return $logoUrl ?? asset('favicon.svg');
             })
-            ->font('Public Sans')
+            ->font('Public Sans', provider: LocalFontProvider::class)
+            ->defaultAvatarProvider(LocalSvgAvatarProvider::class)
             ->colors([
                 'primary' => Color::hex('#0B4F8A'),
                 'info' => Color::hex('#3B82F6'),
