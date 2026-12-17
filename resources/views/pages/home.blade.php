@@ -150,22 +150,37 @@
                     </a>
                 </div>
 
-                <!-- Kartu Pendampingan Empatik (Slot Foto Lokal Opsional Milik Penulis) -->
+                {{-- Kartu Pendampingan Empatik --}}
                 <section class="bg-white border border-[#E2E8F0] rounded-[12px] pl-5 pr-6 py-5 min-h-[178px] flex items-center gap-7">
-                    <div class="w-[236px] h-[138px] rounded-[8px] overflow-hidden shrink-0 bg-[#F1F5F9] border border-[#E2E8F0] flex flex-col items-center justify-center text-center px-4">
+                    <div class="w-[236px] h-[138px] rounded-[8px] overflow-hidden shrink-0 bg-[#EFF6FF] border border-[#E2E8F0] flex items-center justify-center">
                         @if ($localHeroPhotoUrl)
                             <img
                                 src="{{ $localHeroPhotoUrl }}"
                                 alt="Dokumentasi tim pelayanan"
+                                width="236"
+                                height="138"
                                 class="w-full h-full object-cover"
                             />
                         @else
-                            <svg class="w-8 h-8 text-[#0B4F8A]/60 mb-1.5" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
+                            <svg
+                                viewBox="0 0 236 138"
+                                width="236"
+                                height="138"
+                                fill="none"
+                                aria-hidden="true"
+                                class="w-full h-full"
+                            >
+                                <rect width="236" height="138" fill="#EFF6FF" />
+                                <circle cx="48" cy="112" r="34" fill="#E0F2FE" />
+                                <circle cx="196" cy="28" r="24" fill="#E0F2FE" />
+                                <rect x="64" y="24" width="84" height="92" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+                                <rect x="78" y="42" width="44" height="6" rx="3" fill="#0B4F8A" />
+                                <rect x="78" y="56" width="56" height="5" rx="2.5" fill="#CBD5E1" />
+                                <rect x="78" y="68" width="52" height="5" rx="2.5" fill="#CBD5E1" />
+                                <rect x="78" y="80" width="38" height="5" rx="2.5" fill="#CBD5E1" />
+                                <circle cx="154" cy="92" r="22" fill="#F0FDF4" stroke="#16A34A" stroke-width="2.5" />
+                                <path d="M145 92.5L151.2 98.5L163.5 85.5" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
                             </svg>
-                            <span class="text-[11px] font-medium text-[#64748B] leading-snug">
-                                Slot foto dokumentasi lokal
-                            </span>
                         @endif
                     </div>
 

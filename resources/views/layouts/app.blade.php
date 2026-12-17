@@ -12,6 +12,7 @@
         <meta name="robots" content="noindex, nofollow">
     @endif
 
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="canonical" href="{{ url()->current() }}">
 
     <!-- Vite Assets & Fonts -->
