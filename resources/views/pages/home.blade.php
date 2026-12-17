@@ -1,12 +1,5 @@
 @php
-    $localHeroPhotoUrl = null;
-    foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
-        $candidate = "images/merek/beranda-tim-pelayanan.{$ext}";
-        if (is_file(public_path($candidate))) {
-            $localHeroPhotoUrl = asset($candidate);
-            break;
-        }
-    }
+    $headOfficePhoto = \App\Support\Branding::photo('kantor-pusat-papan-nama');
 @endphp
 
 <x-app-layout title="Beranda">
@@ -153,12 +146,15 @@
                 {{-- Kartu Pendampingan Empatik --}}
                 <section class="bg-white border border-[#E2E8F0] rounded-[12px] pl-5 pr-6 py-5 min-h-[178px] flex items-center gap-7">
                     <div class="w-[236px] h-[138px] rounded-[8px] overflow-hidden shrink-0 bg-[#EFF6FF] border border-[#E2E8F0] flex items-center justify-center">
-                        @if ($localHeroPhotoUrl)
+                        @if ($headOfficePhoto)
                             <img
-                                src="{{ $localHeroPhotoUrl }}"
-                                alt="Dokumentasi tim pelayanan"
+                                src="{{ $headOfficePhoto['url'] }}"
+                                srcset="{{ $headOfficePhoto['srcset'] }}"
+                                sizes="236px"
+                                alt="Papan nama dan gedung Kantor Pusat Jasa Raharja"
                                 width="236"
                                 height="138"
+                                loading="lazy"
                                 class="w-full h-full object-cover"
                             />
                         @else
@@ -192,7 +188,7 @@
                             Petugas kantor cabang melayani penjelasan alur serta kelengkapan berkas santunan secara terbuka.
                         </p>
                         <p class="text-[12px] font-medium leading-[18px] text-[#64748B]">
-                            {{ $localHeroPhotoUrl ? 'Dokumentasi tim pelayanan' : 'Ilustrasi pendampingan layanan kantor cabang (prototipe penelitian)' }}
+                            {{ $headOfficePhoto ? 'Foto: Kantor Pusat (bukan kantor cabang)' : 'Ilustrasi pendampingan layanan kantor cabang (prototipe penelitian)' }}
                         </p>
                     </div>
                 </section>

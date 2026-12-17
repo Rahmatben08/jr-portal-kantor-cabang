@@ -116,7 +116,7 @@ sudo -u jr-portal cp .env.example .env
 # APP_TIMEZONE=UTC               # WAJIB UTC (perhitungan & tampilan eksplisit Asia/Jakarta; zona server bukan dasar perhitungan)
 # DB_TIMEZONE=UTC                # WAJIB UTC agar sesi PostgreSQL konsisten lintas lingkungan
 # APP_ALLOW_INDEXING=false       # WAJIB false agar prototipe tidak diindeks mesin pencari publik
-# APP_SHOW_OFFICIAL_LOGO=false   # WAJIB false di alamat publik selama belum ada izin tertulis perusahaan
+# APP_SHOW_OFFICIAL_LOGO=false   # Set true setelah aset merek diunggah manual ke public/images/merek/ dan izin tercatat
 # APP_URL=https://demo-prototipe-ta.example.test
 # SESSION_SECURE_COOKIE=true     # WAJIB true di balik HTTPS
 # MAIL_SCHEME=tls                # Gunakan MAIL_SCHEME (bukan MAIL_ENCRYPTION)
@@ -164,11 +164,36 @@ Sebelum membuka akses ke penguji UAT atau lingkungan produksi, pastikan variabel
 - `APP_ENV=production` — Mengaktifkan mode produksi Laravel dan kebijakan keamanan lingkungan non-lokal (termasuk kewajiban 2FA admin).
 - `APP_DEBUG=false` — Mencegah kebocoran *stack trace* dan konfigurasi internal saat terjadi galat.
 - `APP_URL=https://...` — Wajib menggunakan skema `https://` sesuai domain aktif agar tautan tanda terima, *sitemap*, dan aset terbentuk secara aman.
-- `APP_SHOW_OFFICIAL_LOGO=false` — Wajib `false` pada server demo/publik selama belum ada izin tertulis penggunaan identitas visual resmi dari perusahaan.
+- `APP_SHOW_OFFICIAL_LOGO=false` (atau `true` pasca unggah manual aset) — Bawaan `false`; ubah menjadi `true` setelah berkas di `public/images/merek/` diunggah manual ke server dan izin pemakaian tercatat.
 - `APP_ALLOW_INDEXING=false` — Wajib `false` agar rute `/robots.txt` mengembalikan `Disallow: /` dan mencegah pengindeksan mesin pencari publik.
 - `SESSION_SECURE_COOKIE=true` — Memastikan cookie sesi dan token CSRF hanya dikirimkan melalui koneksi HTTPS terenkripsi.
 - `MAIL_SCHEME` (bukan `MAIL_ENCRYPTION`) — Laravel 11/12/13 menggunakan variabel `MAIL_SCHEME` (mis. `tls`, `smtps`, atau `null`) pada konfigurasi `config/mail.php`, bukan `MAIL_ENCRYPTION`.
 - `QUEUE_CONNECTION=database` & **Queue Worker Aktif** — Pengiriman email notifikasi tiket berjalan secara asinkron melalui tabel `jobs`; pastikan unit systemd `jr-queue-worker.service` (`php artisan queue:work`) aktif dan berjalan.
+
+#### Unggah Aset Merek Manual ke `public/images/merek/` di Server
+
+Karena repositori Git bersifat **publik**, direktori `public/images/merek/` dan `assets-mentah/` dikecualikan melalui `.gitignore` agar berkas logo resmi maupun foto gedung Kantor Pusat tidak tersimpan di repositori publik. Untuk menampilkan logo dan foto Kantor Pusat di server setelah izin tercatat, unggah berkas hasil optimasi secara manual ke server:
+
+1. **Daftar Berkas dan Jalur Tujuan di Server:**
+   - `/var/www/jr-portal/public/images/merek/jasa-raharja-logo.png` (Logo objek penelitian)
+   - `/var/www/jr-portal/public/images/merek/foto/kantor-pusat-papan-nama-800.webp` (Foto papan nama Kantor Pusat, 800w)
+   - `/var/www/jr-portal/public/images/merek/foto/kantor-pusat-papan-nama-400.webp` (Foto papan nama Kantor Pusat, 400w)
+   - `/var/www/jr-portal/public/images/merek/foto/kantor-pusat-fasad-800.webp` (Foto fasad gedung Kantor Pusat, 800w — cadangan)
+   - `/var/www/jr-portal/public/images/merek/foto/kantor-pusat-fasad-400.webp` (Foto fasad gedung Kantor Pusat, 400w — cadangan)
+   - `/var/www/jr-portal/public/images/merek/foto/kantor-pusat-logo-dinding-800.webp` (Foto logo dinding Kantor Pusat, 800w — cadangan)
+   - `/var/www/jr-portal/public/images/merek/foto/kantor-pusat-logo-dinding-400.webp` (Foto logo dinding Kantor Pusat, 400w — cadangan)
+
+2. **Perintah Penyiapan Direktori dan Hak Akses di Server:**
+   ```bash
+   sudo -u jr-portal mkdir -p /var/www/jr-portal/public/images/merek/foto
+   # Setelah menyalin berkas via scp/sftp ke direktori tersebut:
+   sudo chown -R jr-portal:www-data /var/www/jr-portal/public/images/merek
+   sudo chmod -R 755 /var/www/jr-portal/public/images/merek
+   ```
+
+3. **Aktivasi Saklar `.env`:**
+   - Setel `APP_SHOW_OFFICIAL_LOGO=true` pada `/var/www/jr-portal/.env`, lalu jalankan `sudo -u jr-portal php artisan config:cache`.
+   - **Peringatan:** Tanpa unggahan berkas di atas ke `public/images/merek/` (atau apabila `APP_SHOW_OFFICIAL_LOGO=false`), situs secara otomatis memakai emblem dan ilustrasi vektor netral tanpa menimbulkan tag `<img>` rusak.
 
 ### Langkah 6: Konfigurasi PHP-FPM Pool Khusus
 
