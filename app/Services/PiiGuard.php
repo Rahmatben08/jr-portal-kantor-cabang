@@ -35,12 +35,17 @@ class PiiGuard
 
         $normalized = $this->normalize($text);
 
-        // 1. Urutan tepat 16 digit dengan maksimal satu pemisah opsional (spasi, titik, tanda hubung) di antara digit
-        if (preg_match('/(?<!\d)\d(?:[ .-]\d|\d){15}(?!\d)/u', $normalized) === 1) {
+        // 1. Urutan 16 digit ke atas yang menempel tanpa pemisah (termasuk salah ketik NIK)
+        if (preg_match('/(?<!\d)\d{16,}(?!\d)/u', $normalized) === 1) {
             return true;
         }
 
-        // 2. Nomor rekening hanya jika diawali penanda eksplisit diikuti 8+ digit
+        // 2. NIK berpemisah seragam (spasi, titik, atau tanda hubung) pada pola kelompok 4-4-4-4, 6-6-4, atau 8-8
+        if (preg_match('/(?<!\d)(?:\d{4}(?<sep>[ .-])\d{4}\k<sep>\d{4}\k<sep>\d{4}|\d{6}(?<sep2>[ .-])\d{6}\k<sep2>\d{4}|\d{8}(?<sep3>[ .-])\d{8})(?!\d)/u', $normalized) === 1) {
+            return true;
+        }
+
+        // 3. Nomor rekening hanya jika diawali penanda eksplisit diikuti 8+ digit
         if (preg_match('/\b(?:no\.?\s*rek(?:ening)?|norek|rekening|rek\.?)\b[\s:.\-#]*\d(?:[ .-]\d|\d){7,}/iu', $normalized) === 1) {
             return true;
         }

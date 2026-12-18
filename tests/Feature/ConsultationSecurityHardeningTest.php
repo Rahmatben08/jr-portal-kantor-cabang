@@ -41,6 +41,7 @@ test('PiiGuard menolak NIK dengan pemisah spasi, titik, tanda hubung, full-width
     'nik tanda hubung' => ['Data 1671-0123-4567-8901 terlampir'],
     'nik full-width' => ['NIK １６７１０１２３４５６７８９０１'],
     'nik arab-indic' => ['NIK ١٦٧١٠١٢٣٤٥٦٧٨٩٠١'],
+    'nik salah ketik 17 digit menempel' => ['NIK saya 12345678901234567 mohon dicek'],
     'rekening berpenanda no rek' => ['Transfer ke no rek 1234567890'],
     'rekening berpenanda norek' => ['norek: 123-456-7890 atas nama'],
     'rekening berpenanda rekening' => ['rekening 12345678 bank'],
@@ -55,9 +56,11 @@ test('PiiGuard meloloskan nomor telepon sah, nomor tiket, nominal rupiah, dan ka
     'telepon bertanda hubung' => ['Nomor WA 0812-3456-78901 aktif'],
     'nominal rupiah 20 juta' => ['Estimasi biaya 20.000.000 di rumah sakit'],
     'nominal rupiah 50 juta' => ['Santunan maksimal Rp 50.000.000 sesuai PMK'],
+    'nominal ganda tanpa koma' => ['santunan 50.000.000 20.000.000'],
+    'nominal tiga angka berurutan' => ['Rp 1.000.000 5.000.000 20.000.000'],
+    'nominal ganda dengan koma' => ['meninggal 50.000.000, perawatan 20.000.000'],
     'kode tiket' => ['Tiket saya KS-20261219-ABCD belum dijawab'],
     'kata rekening tanpa angka' => ['Apakah berkas memerlukan buku rekening korban?'],
-    'urutan 17 digit bukan NIK' => ['Nomor registrasi panjang 12345678901234567'],
 ]);
 
 test('formulir konsultasi menolak NIK/rekening di field nama, subjek, dan rincian, serta meloloskan input wajar', function () {
