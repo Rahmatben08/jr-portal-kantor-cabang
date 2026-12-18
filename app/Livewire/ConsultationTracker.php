@@ -6,6 +6,7 @@ use App\Actions\Consultation\ReplyConsultationAction;
 use App\Actions\Consultation\SubmitFeedbackAction;
 use App\Models\Consultation;
 use App\Models\Setting;
+use App\Services\PiiGuard;
 use App\Services\PinService;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -119,7 +120,7 @@ class ConsultationTracker extends Component
         if (! $consultation || ! $pinService->verify($consultation, $this->pin)) {
             $attempts = $pinService->recordFailedAttempt($this->ticket_code, $ip);
 
-            if ($attempts >= PinService::MAX_ATTEMPTS) {
+            if ($attempts >= (int) config('portal.consultation.pin_max_attempts_per_ip', PinService::MAX_ATTEMPTS)) {
                 $this->isLocked = true;
                 $this->lockoutSeconds = $pinService->lockoutRemainingSeconds($this->ticket_code, $ip);
                 $this->addError('verification', $pinService->getLockoutMessage());
@@ -162,7 +163,7 @@ class ConsultationTracker extends Component
     /**
      * Pemohon mengirimkan pesan tanggapan lanjutan.
      */
-    public function sendReply(ReplyConsultationAction $replyAction): void
+    public function sendReply(ReplyConsultationAction $replyAction, PiiGuard $piiGuard): void
     {
         $consultation = $this->getActiveConsultation();
         if (! $consultation) {
@@ -178,9 +179,9 @@ class ConsultationTracker extends Component
             'reply_body.min' => 'Pesan tanggapan minimal 5 karakter.',
         ]);
 
-        // Cegah pengiriman data NIK 16-digit pada tanggapan
-        if (preg_match('/\b\d{16}\b/', $this->reply_body)) {
-            $this->addError('reply_body', 'Mohon jangan mencantumkan nomor NIK KTP (16 digit) pada pesan balasan demi privasi Anda.');
+        // Cegah pengiriman identitas sensitif (NIK / nomor rekening) pada tanggapan
+        if ($piiGuard->containsSensitiveIdentifier($this->reply_body)) {
+            $this->addError('reply_body', $piiGuard->getRejectionMessage());
 
             return;
         }
@@ -194,7 +195,7 @@ class ConsultationTracker extends Component
     /**
      * Pemohon mengirimkan penilaian kepuasan layanan.
      */
-    public function submitRating(SubmitFeedbackAction $feedbackAction): void
+    public function submitRating(SubmitFeedbackAction $feedbackAction, PiiGuard $piiGuard): void
     {
         $consultation = $this->getActiveConsultation();
         if (! $consultation) {
@@ -207,6 +208,12 @@ class ConsultationTracker extends Component
             'feedback_rating' => ['required', 'integer', 'between:1,5'],
             'feedback_comment' => ['nullable', 'string', 'max:500'],
         ]);
+
+        if ($piiGuard->containsSensitiveIdentifier($this->feedback_comment)) {
+            $this->addError('feedback_comment', $piiGuard->getRejectionMessage());
+
+            return;
+        }
 
         $feedbackAction->execute($consultation, $this->feedback_rating, $this->feedback_comment);
 

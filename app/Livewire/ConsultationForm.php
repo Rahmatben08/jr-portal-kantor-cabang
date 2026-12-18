@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Actions\Consultation\CreateConsultationAction;
 use App\Enums\ConsultationTopic;
 use App\Models\Office;
+use App\Services\PiiGuard;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Layout;
@@ -89,7 +90,7 @@ class ConsultationForm extends Component
         ];
     }
 
-    public function submit(CreateConsultationAction $createAction)
+    public function submit(CreateConsultationAction $createAction, PiiGuard $piiGuard)
     {
         // 1. Pemeriksaan Honeypot Bot
         if (! empty($this->honeypot)) {
@@ -97,9 +98,12 @@ class ConsultationForm extends Component
             return redirect()->route('public.home');
         }
 
-        // 2. Pembatasan Laju Akses (Throttle / Rate Limiting: 5 per jam per IP)
+        // 2. Pembatasan Laju Akses (Throttle / Rate Limiting per IP dari config/portal.php)
+        $maxAttempts = (int) config('portal.consultation.submit_rate_limit_max_attempts', 5);
+        $decaySeconds = (int) config('portal.consultation.submit_rate_limit_decay_seconds', 3600);
         $rateLimitKey = 'consultation_submit:'.request()->ip();
-        if (RateLimiter::tooManyAttempts($rateLimitKey, 5)) {
+
+        if (RateLimiter::tooManyAttempts($rateLimitKey, $maxAttempts)) {
             $seconds = RateLimiter::availableIn($rateLimitKey);
             $this->addError('rate_limit', "Terlalu banyak pengajuan dari perangkat Anda. Silakan tunggu {$seconds} detik sebelum mencoba kembali.");
 
@@ -118,10 +122,16 @@ class ConsultationForm extends Component
             return;
         }
 
-        // 4. Peringatan Proaktif: Larangan NIK 16 digit atau Nomor Rekening
-        if (preg_match('/\b\d{16}\b/', $this->body) || preg_match('/\b\d{16}\b/', $this->subject)) {
-            $this->addError('body', 'Mohon jangan mencantumkan nomor NIK KTP (16 digit) di dalam formulir demi pelindungan privasi Anda.');
+        // 4. Peringatan Proaktif: Tolak NIK 16 digit (ternormalisasi) dan nomor rekening berpenanda
+        $hasSensitivePii = false;
+        foreach (['requester_name' => $this->requester_name, 'subject' => $this->subject, 'body' => $this->body] as $field => $value) {
+            if ($piiGuard->containsSensitiveIdentifier($value)) {
+                $this->addError($field, $piiGuard->getRejectionMessage());
+                $hasSensitivePii = true;
+            }
+        }
 
+        if ($hasSensitivePii) {
             return;
         }
 
@@ -139,7 +149,7 @@ class ConsultationForm extends Component
             'ip_address' => request()->ip(),
         ]);
 
-        RateLimiter::hit($rateLimitKey, 3600);
+        RateLimiter::hit($rateLimitKey, $decaySeconds);
 
         // 6. Flash Data Sekali Tampil ke Sesi (Flash Session)
         session()->flash('ticket_code', $consultation->ticket_code);

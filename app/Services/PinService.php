@@ -47,14 +47,12 @@ class PinService
      */
     public function isLockedOut(string $ticketCode, ?string $ip = null): bool
     {
-        $codeKey = "consultation_lockout:{$ticketCode}";
-        if (Cache::has($codeKey)) {
+        if (Cache::has("consultation_lockout:{$ticketCode}")) {
             return true;
         }
 
-        if ($ip) {
-            $ipKey = "consultation_lockout_ip:{$ticketCode}:".md5($ip);
-            if (Cache::has($ipKey)) {
+        if ($ip !== null && $ip !== '') {
+            if (Cache::has("consultation_lockout_ip:{$ticketCode}:".md5($ip))) {
                 return true;
             }
         }
@@ -63,27 +61,43 @@ class PinService
     }
 
     /**
-     * Mencatat percobaan PIN yang gagal dan mengunci jika mencapai batas 5 kali.
+     * Mencatat percobaan PIN yang gagal dan mengunci jika mencapai batas percobaan.
+     * Kunci utama: kombinasi kode tiket + IP (5x gagal). Pengaman kedua: total per kode tiket (15x gagal).
      *
-     * @return int Jumlah percobaan gagal saat ini
+     * @return int Jumlah percobaan gagal saat ini pada kunci aktif
      */
     public function recordFailedAttempt(string $ticketCode, ?string $ip = null): int
     {
-        $attemptsKey = "consultation_attempts:{$ticketCode}";
-        $attempts = (int) Cache::get($attemptsKey, 0) + 1;
-        Cache::put($attemptsKey, $attempts, now()->addSeconds(self::LOCKOUT_DURATION_SECONDS));
+        $maxPerIp = (int) config('portal.consultation.pin_max_attempts_per_ip', self::MAX_ATTEMPTS);
+        $maxPerTicket = (int) config('portal.consultation.pin_max_attempts_per_ticket', 15);
+        $lockoutSeconds = (int) config('portal.consultation.pin_lockout_seconds', self::LOCKOUT_DURATION_SECONDS);
+        $ttl = now()->addSeconds($lockoutSeconds);
 
-        if ($ip) {
+        $ticketAttemptsKey = "consultation_attempts:{$ticketCode}";
+        $ticketAttempts = (int) Cache::get($ticketAttemptsKey, 0) + 1;
+        Cache::put($ticketAttemptsKey, $ticketAttempts, $ttl);
+
+        if ($ip !== null && $ip !== '') {
             $ipAttemptsKey = "consultation_attempts_ip:{$ticketCode}:".md5($ip);
             $ipAttempts = (int) Cache::get($ipAttemptsKey, 0) + 1;
-            Cache::put($ipAttemptsKey, $ipAttempts, now()->addSeconds(self::LOCKOUT_DURATION_SECONDS));
+            Cache::put($ipAttemptsKey, $ipAttempts, $ttl);
+
+            if ($ipAttempts >= $maxPerIp) {
+                $this->lockoutIp($ticketCode, $ip, $lockoutSeconds);
+            }
+
+            if ($ticketAttempts >= $maxPerTicket) {
+                $this->lockoutTicket($ticketCode, $lockoutSeconds);
+            }
+
+            return $ipAttempts;
         }
 
-        if ($attempts >= self::MAX_ATTEMPTS) {
-            $this->lockout($ticketCode, $ip);
+        if ($ticketAttempts >= $maxPerIp) {
+            $this->lockoutTicket($ticketCode, $lockoutSeconds);
         }
 
-        return $attempts;
+        return $ticketAttempts;
     }
 
     /**
@@ -91,13 +105,27 @@ class PinService
      */
     public function lockout(string $ticketCode, ?string $ip = null): void
     {
-        $expiresAt = now()->addSeconds(self::LOCKOUT_DURATION_SECONDS)->timestamp;
+        $lockoutSeconds = (int) config('portal.consultation.pin_lockout_seconds', self::LOCKOUT_DURATION_SECONDS);
 
-        Cache::put("consultation_lockout:{$ticketCode}", $expiresAt, now()->addSeconds(self::LOCKOUT_DURATION_SECONDS));
+        if ($ip !== null && $ip !== '') {
+            $this->lockoutIp($ticketCode, $ip, $lockoutSeconds);
 
-        if ($ip) {
-            Cache::put("consultation_lockout_ip:{$ticketCode}:".md5($ip), $expiresAt, now()->addSeconds(self::LOCKOUT_DURATION_SECONDS));
+            return;
         }
+
+        $this->lockoutTicket($ticketCode, $lockoutSeconds);
+    }
+
+    protected function lockoutIp(string $ticketCode, string $ip, int $lockoutSeconds): void
+    {
+        $expiresAt = now()->addSeconds($lockoutSeconds)->timestamp;
+        Cache::put("consultation_lockout_ip:{$ticketCode}:".md5($ip), $expiresAt, now()->addSeconds($lockoutSeconds));
+    }
+
+    protected function lockoutTicket(string $ticketCode, int $lockoutSeconds): void
+    {
+        $expiresAt = now()->addSeconds($lockoutSeconds)->timestamp;
+        Cache::put("consultation_lockout:{$ticketCode}", $expiresAt, now()->addSeconds($lockoutSeconds));
     }
 
     /**
