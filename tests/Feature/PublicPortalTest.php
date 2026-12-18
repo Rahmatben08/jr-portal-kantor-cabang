@@ -142,6 +142,7 @@ test('panduan wizard santunan dapat diakses dan berganti langkah sesuai Figma 04
         ->assertSee('Hasil analisis santunan kecelakaan lalu lintas')
         ->assertSee('Panduan awal, bukan keputusan klaim')
         ->assertDontSee('Sedang diverifikasi terhadap sumber resmi (JDIH)')
+        ->assertSee('Terverifikasi terhadap sumber resmi JDIH (14 Des 2026)')
         ->assertSee('Rp 20.000.000')
         ->assertSee('6 bulan sejak kejadian')
         ->assertSee('Mari siapkan dokumen berikut')

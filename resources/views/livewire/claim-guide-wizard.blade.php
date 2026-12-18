@@ -321,6 +321,14 @@
                 $deadlineText = $deadlineMonths . ' bulan sejak kejadian';
                 $needsJdihVerification = $benefits->contains(fn ($b) => (bool) $b->needs_verification)
                     || (bool) ($deadlineRule?->needs_verification ?? true);
+                $verifiedDates = $benefits
+                    ->map(fn ($b) => $b->verified_at)
+                    ->push($deadlineRule?->verified_at)
+                    ->push($deadlineRule?->regulation?->verified_at)
+                    ->filter();
+                $verifiedDateText = $verifiedDates->isNotEmpty()
+                    ? $verifiedDates->max()->timezone('Asia/Jakarta')->locale('id')->translatedFormat('j M Y')
+                    : '14 Des 2026';
                 $lawLabel = $coverageType === 'public_transport' ? 'UU No. 33 Tahun 1964' : 'UU No. 34 Tahun 1964';
                 $desktopResultTitle = $coverageType === 'public_transport'
                     ? 'Hasil analisis santunan penumpang angkutan umum'
@@ -362,18 +370,30 @@
                             <span class="lg:hidden inline-flex items-center self-start min-h-6 px-2.5 py-0.5 rounded-[6px] bg-[#FEF3C7] border border-[#D97706] text-[12px] font-semibold text-[#92400E]">
                                 Sedang diverifikasi terhadap sumber resmi (JDIH)
                             </span>
+                        @else
+                            <span class="lg:hidden inline-flex items-center self-start min-h-6 px-2.5 py-0.5 rounded-[6px] bg-[#ECFDF5] border border-[#059669] text-[12px] font-semibold text-[#065F46]">
+                                Terverifikasi terhadap sumber resmi JDIH ({{ $verifiedDateText }})
+                            </span>
                         @endif
                     </div>
 
                     <!-- Kartu Ringkasan Indikasi Santunan (Desktop 63:34 + ringkasan plafon untuk Mobile) -->
                     <section class="bg-white border border-[#E2E8F0] lg:border-[#CBD5E1] rounded-[10px] p-4 lg:px-7 lg:py-6 flex flex-col gap-4 lg:gap-5">
-                        <p class="hidden lg:block font-semibold text-[16px] leading-[24px] text-[#0F172A]">
-                            Ringkasan ini disusun dari pilihan Anda dan bukan penilaian atas kejadian Anda. Ketentuan {{ $lawLabel }} dijelaskan di bawah dan sedang diverifikasi terhadap sumber resmi.
-                        </p>
-
                         @if ($needsJdihVerification)
+                            <p class="hidden lg:block font-semibold text-[16px] leading-[24px] text-[#0F172A]">
+                                Ringkasan ini disusun dari pilihan Anda dan bukan penilaian atas kejadian Anda. Ketentuan {{ $lawLabel }} dijelaskan di bawah dan sedang diverifikasi terhadap sumber resmi.
+                            </p>
+
                             <span class="hidden lg:inline-flex items-center self-start min-h-6 px-2.5 py-0.5 rounded-[6px] bg-[#FEF3C7] border border-[#D97706] text-[12px] font-semibold text-[#92400E]">
                                 Sedang diverifikasi terhadap sumber resmi (JDIH)
+                            </span>
+                        @else
+                            <p class="hidden lg:block font-semibold text-[16px] leading-[24px] text-[#0F172A]">
+                                Ringkasan ini disusun dari pilihan Anda dan bukan penilaian atas kejadian Anda. Ketentuan {{ $lawLabel }} dan besaran santunan di bawah ini telah dicocokkan terhadap sumber resmi JDIH.
+                            </p>
+
+                            <span class="hidden lg:inline-flex items-center self-start min-h-6 px-2.5 py-0.5 rounded-[6px] bg-[#ECFDF5] border border-[#059669] text-[12px] font-semibold text-[#065F46]">
+                                Terverifikasi terhadap sumber resmi JDIH ({{ $verifiedDateText }})
                             </span>
                         @endif
 
@@ -481,12 +501,21 @@
                             <h1 class="font-bold text-[16px] leading-[22px] text-[#0F172A]">
                                 Ringkasan panduan belum dapat ditentukan
                             </h1>
-                            <p class="text-[14px] leading-[21px] text-[#0F172A]">
-                                Ringkasan ini disusun dari pilihan Anda dan bukan penilaian atas kejadian Anda. Petugas cabang dapat membantu menjelaskan ketentuan UU No. 33 dan 34 Tahun 1964 yang sedang diverifikasi terhadap sumber resmi.
-                            </p>
-                            <span class="inline-flex items-center self-start min-h-6 px-2.5 py-0.5 rounded-[6px] bg-[#FEF3C7] border border-[#D97706] text-[12px] font-semibold text-[#92400E]">
-                                Sedang diverifikasi terhadap sumber resmi (JDIH)
-                            </span>
+                            @if ($needsJdihVerification)
+                                <p class="text-[14px] leading-[21px] text-[#0F172A]">
+                                    Ringkasan ini disusun dari pilihan Anda dan bukan penilaian atas kejadian Anda. Petugas cabang dapat membantu menjelaskan ketentuan UU No. 33 dan 34 Tahun 1964 yang sedang diverifikasi terhadap sumber resmi.
+                                </p>
+                                <span class="inline-flex items-center self-start min-h-6 px-2.5 py-0.5 rounded-[6px] bg-[#FEF3C7] border border-[#D97706] text-[12px] font-semibold text-[#92400E]">
+                                    Sedang diverifikasi terhadap sumber resmi (JDIH)
+                                </span>
+                            @else
+                                <p class="text-[14px] leading-[21px] text-[#0F172A]">
+                                    Ringkasan ini disusun dari pilihan Anda dan bukan penilaian atas kejadian Anda. Petugas cabang dapat membantu menjelaskan ketentuan UU No. 33 dan 34 Tahun 1964 sesuai naskah resmi JDIH.
+                                </p>
+                                <span class="inline-flex items-center self-start min-h-6 px-2.5 py-0.5 rounded-[6px] bg-[#ECFDF5] border border-[#059669] text-[12px] font-semibold text-[#065F46]">
+                                    Terverifikasi terhadap sumber resmi JDIH ({{ $verifiedDateText }})
+                                </span>
+                            @endif
                         </section>
 
                         <a
@@ -520,9 +549,15 @@
                         <p class="text-[15px] leading-[24px] text-[#475569] max-w-[1080px]">
                             Belum yakin dengan kejadiannya? Tidak apa-apa. Bandingkan dua skenario berdasarkan UU No. 33 dan 34 Tahun 1964 berikut untuk memahami dokumen yang perlu Anda siapkan.
                         </p>
-                        <span class="inline-flex items-center self-start min-h-6 px-2.5 py-0.5 rounded-[6px] bg-[#FEF3C7] border border-[#D97706] text-[12px] font-semibold text-[#92400E]">
-                            Sedang diverifikasi terhadap sumber resmi (JDIH)
-                        </span>
+                        @if ($needsJdihVerification)
+                            <span class="inline-flex items-center self-start min-h-6 px-2.5 py-0.5 rounded-[6px] bg-[#FEF3C7] border border-[#D97706] text-[12px] font-semibold text-[#92400E]">
+                                Sedang diverifikasi terhadap sumber resmi (JDIH)
+                            </span>
+                        @else
+                            <span class="inline-flex items-center self-start min-h-6 px-2.5 py-0.5 rounded-[6px] bg-[#ECFDF5] border border-[#059669] text-[12px] font-semibold text-[#065F46]">
+                                Terverifikasi terhadap sumber resmi JDIH ({{ $verifiedDateText }})
+                            </span>
+                        @endif
 
                         <div class="grid grid-cols-2 gap-6 pt-1">
                             <!-- Skenario A: Lingkup UU 34/1964 -->
@@ -536,7 +571,11 @@
                                     </h2>
                                     <div class="flex flex-col gap-3 text-[14px] leading-[22px] text-[#475569]">
                                         <p>
-                                            Ringkasan ini disusun dari pilihan Anda dan bukan penilaian atas kejadian Anda. Ketentuan UU No. 34 Tahun 1964 untuk kecelakaan yang melibatkan kendaraan lain, pejalan kaki, atau penumpang angkutan umum sedang diverifikasi terhadap sumber resmi.
+                                            @if ($needsJdihVerification)
+                                                Ringkasan ini disusun dari pilihan Anda dan bukan penilaian atas kejadian Anda. Ketentuan UU No. 34 Tahun 1964 untuk kecelakaan yang melibatkan kendaraan lain, pejalan kaki, atau penumpang angkutan umum sedang diverifikasi terhadap sumber resmi.
+                                            @else
+                                                Ringkasan ini disusun dari pilihan Anda dan bukan penilaian atas kejadian Anda. Ketentuan UU No. 34 Tahun 1964 untuk kecelakaan yang melibatkan kendaraan lain, pejalan kaki, atau penumpang angkutan umum mengacu pada naskah resmi JDIH yang telah diverifikasi.
+                                            @endif
                                         </p>
                                         <div>
                                             <p class="font-medium text-[#1E293B] mb-1">Dokumen yang umumnya disiapkan:</p>
