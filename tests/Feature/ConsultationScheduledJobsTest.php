@@ -186,6 +186,15 @@ test('perintah terjadwal terdaftar pada laravel scheduler', function () {
     expect($commands->contains(fn ($cmd) => str_contains((string) $cmd, 'consultations:flag-sla')))->toBeTrue()
         ->and($commands->contains(fn ($cmd) => str_contains((string) $cmd, 'consultations:close-stale')))->toBeTrue()
         ->and($commands->contains(fn ($cmd) => str_contains((string) $cmd, 'consultations:anonymize')))->toBeTrue();
+
+    $dailyEvents = $events->filter(fn ($event) => str_contains((string) $event->command, 'consultations:close-stale')
+        || str_contains((string) $event->command, 'consultations:anonymize'));
+
+    expect($dailyEvents)->toHaveCount(2);
+    foreach ($dailyEvents as $event) {
+        expect($event->expression)->toBe('0 0 * * *')
+            ->and($event->timezone)->toBe('Asia/Jakarta');
+    }
 });
 
 test('close-stale menutup tiket waiting_requester tepat 14 hari dan membiarkan yang baru 13 hari', function () {

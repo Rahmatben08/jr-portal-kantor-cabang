@@ -154,7 +154,8 @@ test('header keamanan lengkap aktif, HSTS hanya di production + HTTPS, dan Cache
         ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
         ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
 
-    expect($response->headers->has('Strict-Transport-Security'))->toBeFalse();
+    expect($response->headers->has('Strict-Transport-Security'))->toBeFalse()
+        ->and($response->headers->has('X-XSS-Protection'))->toBeFalse();
 
     // Production + HTTPS memunculkan HSTS
     app()->detectEnvironment(fn () => 'production');
