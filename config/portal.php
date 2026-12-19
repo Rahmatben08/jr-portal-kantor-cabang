@@ -11,4 +11,10 @@ return [
         'pin_max_attempts_per_ticket' => (int) env('CONSULTATION_PIN_MAX_ATTEMPTS_PER_TICKET', 15),
         'pin_lockout_seconds' => (int) env('CONSULTATION_PIN_LOCKOUT_SECONDS', 900),
     ],
+
+    'demo' => [
+        'allow_seed' => filter_var(env('ALLOW_DEMO_SEED', false), FILTER_VALIDATE_BOOLEAN),
+        'password' => env('DEMO_PASSWORD'),
+        'totp_secret' => env('DEMO_TOTP_SECRET'),
+    ],
 ];
