@@ -254,6 +254,22 @@ sudo systemctl status jr-scheduler.timer
 | :--- | :--- |
 | **Lihat Log Antrean Worker** | `sudo journalctl -u jr-queue-worker.service -f` |
 | **Restart Queue Worker Pasca Update** | `sudo systemctl restart jr-queue-worker.service` atau `php artisan queue:restart` |
-| **Periksa Eksekusi Scheduler** | `sudo systemctl list-timers | grep jr-scheduler` |
+| **Periksa Eksekusi Scheduler** | `sudo systemctl list-timers | grep jr-scheduler` dan `php artisan schedule:list` |
+| **Periksa Pekerjaan Gagal (Queue)** | `php artisan queue:failed` |
 | **Bersihkan Cache Aplikasi** | `sudo -u jr-portal php artisan optimize:clear && sudo -u jr-portal php artisan optimize` |
 | **Cek Kesehatan Sistem** | `curl -i http://localhost/up` |
+
+### Opsi Alternatif: Cron & Supervisor
+Jika server menggunakan `cron` dan `supervisor` (sebagai alternatif *systemd* di atas):
+- **Cron Scheduler** (`crontab -e` untuk user aplikasi):
+  ```cron
+  * * * * * cd /var/www/jr-portal && php artisan schedule:run >> /dev/null 2>&1
+  ```
+- **Supervisor Queue Worker:** Salin [deploy/supervisor-queue.conf](../deploy/supervisor-queue.conf) ke `/etc/supervisor/conf.d/jr-portal-worker.conf`, lalu jalankan:
+  ```bash
+  sudo supervisorctl reread && sudo supervisorctl update
+  sudo supervisorctl status jr-portal-worker:*
+  ```
+- **Pemeriksaan Hidup Scheduler & Worker:**
+  - Scheduler: jalankan `php artisan schedule:list` untuk memastikan seluruh tugas terdaftar, lalu periksa kunci cache `scheduler:heartbeat` (`php artisan tinker --execute="dump(cache('scheduler:heartbeat'))"`).
+  - Queue Worker: jalankan `sudo supervisorctl status` (atau `sudo systemctl status jr-queue-worker.service`), cek antrean gagal via `php artisan queue:failed`, dan selalu jalankan `php artisan queue:restart` setelah setiap deploy.

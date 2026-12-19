@@ -9,6 +9,7 @@ use App\Models\Setting;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
@@ -182,7 +183,165 @@ test('perintah terjadwal terdaftar pada laravel scheduler', function () {
         return $event->command;
     });
 
-    expect($commands->contains(fn ($cmd) => str_contains($cmd, 'consultations:flag-sla')))->toBeTrue()
-        ->and($commands->contains(fn ($cmd) => str_contains($cmd, 'consultations:close-stale')))->toBeTrue()
-        ->and($commands->contains(fn ($cmd) => str_contains($cmd, 'consultations:anonymize')))->toBeTrue();
+    expect($commands->contains(fn ($cmd) => str_contains((string) $cmd, 'consultations:flag-sla')))->toBeTrue()
+        ->and($commands->contains(fn ($cmd) => str_contains((string) $cmd, 'consultations:close-stale')))->toBeTrue()
+        ->and($commands->contains(fn ($cmd) => str_contains((string) $cmd, 'consultations:anonymize')))->toBeTrue();
+});
+
+test('close-stale menutup tiket waiting_requester tepat 14 hari dan membiarkan yang baru 13 hari', function () {
+    $now = Carbon::parse('2026-12-19 09:00:00', 'Asia/Jakarta');
+    Carbon::setTestNow($now);
+
+    $createAction = app(CreateConsultationAction::class);
+    [$ticket14] = $createAction->execute([
+        'office_id' => $this->office->id,
+        'topic' => ConsultationTopic::Documents,
+        'requester_name' => 'Pemohon 14 Hari',
+        'requester_email' => '14hari@contoh.test',
+        'subject' => 'Batas 14 hari',
+        'body' => 'Pertanyaan uji batas penutupan otomatis tepat 14 hari.',
+    ]);
+    [$ticket13] = $createAction->execute([
+        'office_id' => $this->office->id,
+        'topic' => ConsultationTopic::Documents,
+        'requester_name' => 'Pemohon 13 Hari',
+        'requester_email' => '13hari@contoh.test',
+        'subject' => 'Batas 13 hari',
+        'body' => 'Pertanyaan uji tiket berumur 13 hari belum ditutup.',
+    ]);
+
+    DB::table('consultations')->where('id', $ticket14->id)->update([
+        'status' => ConsultationStatus::WaitingRequester->value,
+        'updated_at' => now()->subDays(14),
+    ]);
+    DB::table('consultations')->where('id', $ticket13->id)->update([
+        'status' => ConsultationStatus::WaitingRequester->value,
+        'updated_at' => now()->subDays(13),
+    ]);
+
+    $this->artisan('consultations:close-stale')
+        ->expectsOutputToContain('Berhasil menutup 1 tiket secara otomatis.')
+        ->assertExitCode(0);
+
+    expect($ticket14->fresh()->status)->toBe(ConsultationStatus::Closed)
+        ->and($ticket13->fresh()->status)->toBe(ConsultationStatus::WaitingRequester);
+
+    Carbon::setTestNow(null);
+});
+
+test('consultations:anonymize memproses tiket 12 bulan + 1 hari secara idempotent dan melewatkan tiket 11 bulan', function () {
+    $now = Carbon::parse('2026-12-19 09:00:00', 'Asia/Jakarta');
+    Carbon::setTestNow($now);
+
+    $createAction = app(CreateConsultationAction::class);
+    $closeAction = app(CloseConsultationAction::class);
+
+    [$oldTicket] = $createAction->execute([
+        'office_id' => $this->office->id,
+        'topic' => ConsultationTopic::Procedure,
+        'requester_name' => 'Pemohon Lama',
+        'requester_email' => 'lama@contoh.test',
+        'subject' => 'Subjek Rahasia Lama',
+        'body' => 'Isi kronologi lama yang wajib dianonimkan.',
+    ]);
+    [$recentTicket] = $createAction->execute([
+        'office_id' => $this->office->id,
+        'topic' => ConsultationTopic::Procedure,
+        'requester_name' => 'Pemohon Baru 11 Bulan',
+        'requester_email' => 'baru11@contoh.test',
+        'subject' => 'Subjek 11 Bulan',
+        'body' => 'Isi kronologi yang belum melewati masa retensi 12 bulan.',
+    ]);
+
+    $closeAction->execute($oldTicket, null, 'Selesai');
+    $closeAction->execute($recentTicket, null, 'Selesai');
+
+    DB::table('consultation_feedbacks')->insert([
+        'consultation_id' => $oldTicket->id,
+        'rating' => 4,
+        'comment' => 'Komentar sensitif',
+        'created_at' => $now,
+    ]);
+
+    $oldTicket->update(['closed_at' => $now->copy()->subMonths(12)->subDay()]);
+    $recentTicket->update(['closed_at' => $now->copy()->subMonths(11)]);
+
+    // Jalankan pertama kali: 1 tiket dianonimkan
+    $this->artisan('consultations:anonymize')
+        ->expectsOutputToContain('Berhasil meng-anonimkan 1 tiket sesuai mandat UU PDP.')
+        ->assertExitCode(0);
+
+    $oldTicket->refresh();
+    $recentTicket->refresh();
+    $firstAnonymizedAt = $oldTicket->anonymized_at;
+
+    expect($firstAnonymizedAt)->not->toBeNull()
+        ->and($oldTicket->requester_name)->toBe('Anonim (Dihapus sesuai UU PDP)')
+        ->and($oldTicket->ticket_code)->not->toBeEmpty()
+        ->and($oldTicket->office_id)->toBe($this->office->id)
+        ->and($oldTicket->statusHistories()->count())->toBeGreaterThanOrEqual(2)
+        ->and(DB::table('consultation_feedbacks')->where('consultation_id', $oldTicket->id)->value('rating'))->toBe(4)
+        ->and($recentTicket->anonymized_at)->toBeNull()
+        ->and($recentTicket->requester_name)->toBe('Pemohon Baru 11 Bulan');
+
+    // Jalankan kedua kali (idempotent): tidak ada perubahan atau kerusakan data
+    $this->artisan('consultations:anonymize')
+        ->expectsOutputToContain('Tidak ditemukan tiket ditutup yang memenuhi batas masa retensi untuk dianonimkan.')
+        ->assertExitCode(0);
+
+    expect($oldTicket->fresh()->anonymized_at?->toIso8601String())->toBe($firstAnonymizedAt?->toIso8601String());
+
+    Carbon::setTestNow(null);
+});
+
+test('flag-sla tidak berjalan di akhir pekan dan hari libur settings serta terjeda saat waiting_requester', function () {
+    // 1. Hari libur nasional di settings: Senin 2026-12-21 ditetapkan sebagai libur
+    Setting::query()->updateOrCreate(['key' => 'holidays'], ['value' => ['2026-12-21']]);
+
+    // Tiket dibuat Jumat 2026-12-18 pukul 10:00 WIB (tersisa 7 jam kerja hari Jumat)
+    $friday = Carbon::parse('2026-12-18 10:00:00', 'Asia/Jakarta');
+    Carbon::setTestNow($friday);
+
+    [$ticket] = app(CreateConsultationAction::class)->execute([
+        'office_id' => $this->office->id,
+        'topic' => ConsultationTopic::Deadline,
+        'requester_name' => 'Pemohon Libur',
+        'requester_email' => 'libur@contoh.test',
+        'subject' => 'Uji SLA akhir pekan dan hari libur',
+        'body' => 'Pertanyaan uji perhitungan SLA saat akhir pekan dan libur nasional.',
+    ]);
+
+    // Cek pada Senin libur 2026-12-21 pukul 16:00 WIB: hanya 7 jam kerja (Jumat 10:00-17:00), target 9 jam -> belum breach
+    Carbon::setTestNow(Carbon::parse('2026-12-21 16:00:00', 'Asia/Jakarta'));
+    $this->artisan('consultations:flag-sla')->assertExitCode(0);
+    expect($ticket->fresh()->sla_breached_at)->toBeNull();
+
+    // 2. Masuk waiting_requester pada Selasa 2026-12-22 pukul 08:00 WIB sehingga waktu kerja terjeda
+    Carbon::setTestNow(Carbon::parse('2026-12-22 08:00:00', 'Asia/Jakarta'));
+    DB::table('consultation_status_histories')->insert([
+        'consultation_id' => $ticket->id,
+        'from_status' => ConsultationStatus::New->value,
+        'to_status' => ConsultationStatus::WaitingRequester->value,
+        'from_office_id' => $this->office->id,
+        'to_office_id' => $this->office->id,
+        'user_id' => null,
+        'note' => 'Menunggu balasan pemohon',
+        'created_at' => now(),
+    ]);
+    $ticket->update(['status' => ConsultationStatus::WaitingRequester->value]);
+
+    // Rabu 2026-12-23 pukul 17:00 WIB: karena terjeda sejak Selasa 08:00, jam kerja bersih tetap 7 jam -> belum breach
+    Carbon::setTestNow(Carbon::parse('2026-12-23 17:00:00', 'Asia/Jakarta'));
+    $this->artisan('consultations:flag-sla')->assertExitCode(0);
+    expect($ticket->fresh()->sla_breached_at)->toBeNull();
+
+    Carbon::setTestNow(null);
+});
+
+test('scheduler:heartbeat mengisi cache saat php artisan schedule:run dijalankan', function () {
+    Cache::forget('scheduler:heartbeat');
+
+    $this->artisan('schedule:run')->assertExitCode(0);
+
+    expect(Cache::get('scheduler:heartbeat'))->not->toBeNull();
 });

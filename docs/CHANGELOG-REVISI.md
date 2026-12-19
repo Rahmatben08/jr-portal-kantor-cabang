@@ -1,0 +1,11 @@
+# Changelog Revisi Sidang (`revisi-sidang`)
+
+Catatan perubahan kode, konfigurasi, pengujian, dan dampaknya terhadap naskah Laporan Tugas Akhir.
+
+| Tahap | Perubahan | Berkas Utama | Bagian Laporan Terdampak | Nilai Lama -> Baru |
+| :--- | :--- | :--- | :--- | :--- |
+| **Tahap 0** | Rekam baseline rute dan kondisi awal kode tanpa mengubah kode aplikasi | `docs/evidence/routes.txt` | Tabel 4.1, Tabel 4.3 (angka awal) | Baseline awal: `201` tes, `2232` asersi (`47,97` dtk) |
+| **Tahap 1** | Normalisasi digit Unicode & pemisah opsional NIK, deteksi rekening berpenanda pada seluruh input bebas, eksternalisasi batas ke `config/portal.php`, serta pemisahan kunci lockout PIN per tiket+IP (5x) & pengaman kedua per tiket (15x) | `config/portal.php`, `app/Services/PiiGuard.php`, `app/Services/PinService.php`, `app/Livewire/ConsultationForm.php`, `app/Livewire/ConsultationTracker.php`, `tests/Feature/ConsultationSecurityHardeningTest.php` | NFR-02, Potongan Kode 3, Tabel 4.4 | `201` tes (`2232` asersi) -> `220` tes (`2277` asersi) |
+| **Tahap 1b** | Perbaiki *false positive* nominal rupiah berurutan (kelompok NIK seragam `4-4-4-4`/`6-6-4`/`8-8`) dan blokir urutan `16+` digit menempel tanpa pemisah | `app/Services/PiiGuard.php`, `tests/Feature/ConsultationSecurityHardeningTest.php` | NFR-02, Potongan Kode 3, Tabel 4.4 | `220` tes (`2277` asersi) -> `223` tes (`2280` asersi) |
+| **Tahap 2** | Konfigurasi `TRUSTED_PROXIES`, tambah `X-Robots-Tag` & HSTS kondisional HTTPS produksi di `SecurityHeaders`, default `SESSION_SECURE_COOKIE` true di produksi, `MAIL_MAILER=log` di `.env.example`, dan tes 2FA production | `bootstrap/app.php`, `app/Http/Middleware/SecurityHeaders.php`, `config/session.php`, `.env.example`, `tests/Feature/ProductionReadinessTest.php` | NFR-01, Subbab 3.3, Tabel 4.4, Lampiran Env | `223` tes (`2280` asersi) -> `228` tes (`2321` asersi) |
+| **Tahap 3** | Tambah `withoutOverlapping()` & `scheduler:heartbeat` per menit di scheduler, `deploy/supervisor-queue.conf`, lengkapi `docs/22-server-setup.md`, dan tes batas 14/13 hari, 12 bln+1h/11 bln + idempotensi 2x, hari libur/akhir pekan & jeda `waiting_requester` | `routes/console.php`, `deploy/supervisor-queue.conf`, `docs/22-server-setup.md`, `tests/Feature/ConsultationScheduledJobsTest.php` | Subbab 3.3, Tabel 4.3 | `228` tes (`2321` asersi) -> `232` tes (`2345` asersi) |
