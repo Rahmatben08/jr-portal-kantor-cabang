@@ -14,6 +14,23 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo(fn () => route('filament.admin.auth.login'));
+
+        $trustedProxiesRaw = trim((string) env('TRUSTED_PROXIES', ''));
+        $trustedProxies = $trustedProxiesRaw === '*'
+            ? '*'
+            : array_values(array_filter(
+                array_map('trim', explode(',', $trustedProxiesRaw)),
+                static fn (string $ip): bool => $ip !== '',
+            ));
+
+        $middleware->trustProxies(
+            at: $trustedProxies,
+            headers: Request::HEADER_X_FORWARDED_FOR
+                | Request::HEADER_X_FORWARDED_HOST
+                | Request::HEADER_X_FORWARDED_PROTO
+                | Request::HEADER_X_FORWARDED_PORT,
+        );
+
         $middleware->append(SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
