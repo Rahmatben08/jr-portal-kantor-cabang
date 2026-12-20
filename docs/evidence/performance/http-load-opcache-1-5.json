@@ -1,0 +1,34 @@
+{
+  "measured_at": "2026-12-20T02:45:14.381Z",
+  "target_url": "http://127.0.0.1:8030/kantor?keyword=palembang",
+  "opcache_enabled": true,
+  "note": "indikatif, bukan Nginx/PHP-FPM",
+  "runs": [
+    {
+      "runner": "node-http-opcache-single-worker",
+      "connections": 1,
+      "duration_seconds": 15,
+      "requests_per_sec_avg": 2.41,
+      "latency_ms_p50": 412.65,
+      "latency_ms_p95": 441.73,
+      "latency_ms_p99": 469.77,
+      "status_2xx": 37,
+      "non2xx": 0,
+      "timeouts": 0,
+      "errors": 0
+    },
+    {
+      "runner": "node-http-opcache-single-worker",
+      "connections": 5,
+      "duration_seconds": 15,
+      "requests_per_sec_avg": 2.4,
+      "latency_ms_p50": 2057.81,
+      "latency_ms_p95": 2262.7,
+      "latency_ms_p99": 2288.61,
+      "status_2xx": 40,
+      "non2xx": 0,
+      "timeouts": 0,
+      "errors": 0
+    }
+  ]
+}

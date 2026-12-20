@@ -32,8 +32,8 @@ await page.waitForFunction(() => Boolean(window.Livewire));
 
 const timingsMs = [];
 const pairs = [
-    { keyword: 'palembang', expected: 'Kantor Cabang Sintetis Palembang' },
-    { keyword: 'surabaya', expected: 'Kantor Cabang Sintetis Surabaya' },
+    { keyword: 'palembang', expected: process.env.EXPECTED_PALEMBANG || 'Perwakilan Palembang' },
+    { keyword: 'surabaya', expected: process.env.EXPECTED_SURABAYA || 'Perwakilan Surabaya' },
 ];
 
 for (let i = 0; i < iterations; i++) {
@@ -71,7 +71,9 @@ const summary = {
 
 const outDir = path.resolve(__dirname, '../../docs/evidence/performance');
 fs.mkdirSync(outDir, { recursive: true });
-const outFile = path.join(outDir, 'playwright-hydration.json');
+const outFile = process.env.OUT_FILE
+    ? path.resolve(process.cwd(), process.env.OUT_FILE)
+    : path.join(outDir, 'playwright-hydration.json');
 fs.writeFileSync(outFile, JSON.stringify(summary, null, 2) + '\n', 'utf8');
 console.log(`Saved: ${outFile}`);
 console.log(JSON.stringify({ min_ms: summary.min_ms, median_ms: summary.median_ms, p95_ms: summary.p95_ms, max_ms: summary.max_ms }));
