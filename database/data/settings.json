@@ -16,6 +16,10 @@
     "value": 12
   },
   {
+    "key": "holidays",
+    "value": []
+  },
+  {
     "key": "consent_version",
     "value": "v1.0"
   },

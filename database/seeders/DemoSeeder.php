@@ -8,6 +8,7 @@ use App\Enums\MessageSenderType;
 use App\Enums\OfficeHoursSource;
 use App\Enums\OfficeType;
 use App\Enums\UserRole;
+use App\Models\CannedResponse;
 use App\Models\Consultation;
 use App\Models\ConsultationFeedback;
 use App\Models\ConsultationMessage;
@@ -30,62 +31,204 @@ class DemoSeeder extends Seeder
      */
     private const SAFE_CHARS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 
+    /**
+     * Daftar eksplisit data simulasi lama (hanya diproses bila --legacy dipakai).
+     *
+     * @var list<int>
+     */
+    private const LEGACY_OFFICE_IDS = [2, 3, 4, 5];
+
+    /** @var list<string> */
+    private const LEGACY_TICKET_CODES = [
+        'KS-20261121-ZES7',
+        'KS-20261215-SIM1',
+        'KS-20261215-SIM2',
+        'KS-20261215-SIM3',
+        'KS-20261219-CJAC',
+    ];
+
+    /** @var list<string> */
+    private const LEGACY_USER_EMAILS = [
+        'petugas.simulasi@simulasi.test',
+    ];
+
     public function run(): void
     {
         $this->seedForDate(null);
     }
 
     /**
-     * Menghapus hanya baris data demo berdasarkan konvensi nama "(Data Fiktif)" dan email @example.test.
+     * Menghitung rencana penghapusan dan baris yang dipertahankan per tabel tanpa menulis ke DB.
+     *
+     * @return array{
+     *     offices_delete: list<array{id: int, label: string}>,
+     *     offices_keep: list<array{id: int, label: string}>,
+     *     users_delete: list<array{id: int, label: string}>,
+     *     users_keep: list<array{id: int, label: string}>,
+     *     consultations_delete: list<array{id: int, label: string}>,
+     *     consultations_keep: list<array{id: int, label: string}>,
+     *     related_counts: array<string, int>
+     * }
      */
-    public function resetDemoData(): void
+    public function planResetDemoData(bool $includeLegacy = false): array
     {
-        DB::transaction(function (): void {
-            $demoOfficeIds = Office::withTrashed()
-                ->where(function ($query): void {
-                    $query->where('slug', 'like', 'demo-%')
-                        ->orWhere('name', 'like', '%(Data Fiktif)');
+        $demoOfficeQuery = Office::withTrashed()->where(function ($query) use ($includeLegacy): void {
+            $query->where(function ($q): void {
+                $q->where('slug', 'like', 'demo-%')
+                    ->where('name', 'like', '%(Data Fiktif)');
+            });
+
+            if ($includeLegacy) {
+                $query->orWhereIn('id', self::LEGACY_OFFICE_IDS);
+            }
+        });
+
+        $deleteOfficeIds = $demoOfficeQuery->pluck('id')->all();
+
+        $demoEmailHashes = [];
+        for ($i = 1; $i <= 20; $i++) {
+            $demoEmailHashes[] = hash('sha256', "pemohon{$i}@example.test");
+        }
+
+        $consultationQuery = Consultation::query()->where(function ($query) use ($deleteOfficeIds, $demoEmailHashes, $includeLegacy): void {
+            if ($deleteOfficeIds !== []) {
+                $query->whereIn('office_id', $deleteOfficeIds);
+            } else {
+                $query->whereRaw('1 = 0');
+            }
+
+            $query->orWhereIn('email_hash', $demoEmailHashes);
+
+            if ($includeLegacy) {
+                $query->orWhereIn('ticket_code', self::LEGACY_TICKET_CODES);
+            }
+        });
+
+        $deleteConsultationIds = $consultationQuery->pluck('id')->all();
+
+        $userQuery = User::query()->where(function ($query) use ($includeLegacy): void {
+            $query->where('email', 'like', '%@example.test');
+            if ($includeLegacy) {
+                $query->orWhereIn('email', self::LEGACY_USER_EMAILS);
+            }
+        })->where('email', '!=', 'admin@jasaraharja.co.id');
+
+        $deleteUserIds = $userQuery->pluck('id')->all();
+
+        // Pastikan kantor demo yang masih dirujuk oleh konsultasi non-demo atau pengguna non-demo tidak dihapus
+        $safeDeleteOfficeIds = [];
+        if ($deleteOfficeIds !== []) {
+            $safeDeleteOfficeIds = Office::withTrashed()
+                ->whereIn('id', $deleteOfficeIds)
+                ->whereNotExists(function ($q) use ($deleteConsultationIds): void {
+                    $q->select(DB::raw(1))
+                        ->from('consultations')
+                        ->whereColumn('consultations.office_id', 'offices.id');
+                    if ($deleteConsultationIds !== []) {
+                        $q->whereNotIn('consultations.id', $deleteConsultationIds);
+                    }
+                })
+                ->whereNotExists(function ($q) use ($deleteUserIds): void {
+                    $q->select(DB::raw(1))
+                        ->from('users')
+                        ->whereColumn('users.office_id', 'offices.id');
+                    if ($deleteUserIds !== []) {
+                        $q->whereNotIn('users.id', $deleteUserIds);
+                    }
                 })
                 ->pluck('id')
                 ->all();
+        }
 
-            $demoEmailHashes = [];
-            for ($i = 1; $i <= 20; $i++) {
-                $demoEmailHashes[] = hash('sha256', "pemohon{$i}@example.test");
+        $officesDelete = Office::withTrashed()
+            ->whereIn('id', $safeDeleteOfficeIds === [] ? [-1] : $safeDeleteOfficeIds)
+            ->orderBy('id')
+            ->get(['id', 'name'])
+            ->map(fn (Office $o): array => ['id' => $o->id, 'label' => $o->name])
+            ->all();
+
+        $officesKeep = Office::withTrashed()
+            ->whereNotIn('id', $safeDeleteOfficeIds === [] ? [-1] : $safeDeleteOfficeIds)
+            ->orderBy('id')
+            ->get(['id', 'name'])
+            ->map(fn (Office $o): array => ['id' => $o->id, 'label' => $o->name])
+            ->all();
+
+        $usersDelete = User::query()
+            ->whereIn('id', $deleteUserIds === [] ? [-1] : $deleteUserIds)
+            ->orderBy('id')
+            ->get(['id', 'email'])
+            ->map(fn (User $u): array => ['id' => $u->id, 'label' => $u->email])
+            ->all();
+
+        $usersKeep = User::query()
+            ->whereNotIn('id', $deleteUserIds === [] ? [-1] : $deleteUserIds)
+            ->orderBy('id')
+            ->get(['id', 'email'])
+            ->map(fn (User $u): array => ['id' => $u->id, 'label' => $u->email])
+            ->all();
+
+        $consultationsDelete = Consultation::query()
+            ->whereIn('id', $deleteConsultationIds === [] ? [-1] : $deleteConsultationIds)
+            ->orderBy('id')
+            ->get(['id', 'ticket_code'])
+            ->map(fn (Consultation $c): array => ['id' => $c->id, 'label' => $c->ticket_code])
+            ->all();
+
+        $consultationsKeep = Consultation::query()
+            ->whereNotIn('id', $deleteConsultationIds === [] ? [-1] : $deleteConsultationIds)
+            ->orderBy('id')
+            ->get(['id', 'ticket_code'])
+            ->map(fn (Consultation $c): array => ['id' => $c->id, 'label' => $c->ticket_code])
+            ->all();
+
+        return [
+            'offices_delete' => $officesDelete,
+            'offices_keep' => $officesKeep,
+            'users_delete' => $usersDelete,
+            'users_keep' => $usersKeep,
+            'consultations_delete' => $consultationsDelete,
+            'consultations_keep' => $consultationsKeep,
+            'related_counts' => [
+                'consultation_feedbacks' => $deleteConsultationIds === [] ? 0 : DB::table('consultation_feedbacks')->whereIn('consultation_id', $deleteConsultationIds)->count(),
+                'consultation_status_histories' => $deleteConsultationIds === [] ? 0 : DB::table('consultation_status_histories')->whereIn('consultation_id', $deleteConsultationIds)->count(),
+                'consultation_messages' => $deleteConsultationIds === [] ? 0 : DB::table('consultation_messages')->whereIn('consultation_id', $deleteConsultationIds)->count(),
+                'canned_responses' => $safeDeleteOfficeIds === [] ? 0 : DB::table('canned_responses')->whereIn('office_id', $safeDeleteOfficeIds)->count(),
+                'office_hours' => $safeDeleteOfficeIds === [] ? 0 : DB::table('office_hours')->whereIn('office_id', $safeDeleteOfficeIds)->count(),
+            ],
+        ];
+    }
+
+    /**
+     * Menghapus hanya baris data demo berdasarkan konvensi nama "(Data Fiktif)" dan email @example.test.
+     */
+    public function resetDemoData(bool $includeLegacy = false): void
+    {
+        $plan = $this->planResetDemoData($includeLegacy);
+        $deleteConsultationIds = array_column($plan['consultations_delete'], 'id');
+        $deleteUserIds = array_column($plan['users_delete'], 'id');
+        $deleteOfficeIds = array_column($plan['offices_delete'], 'id');
+
+        DB::transaction(function () use ($deleteConsultationIds, $deleteUserIds, $deleteOfficeIds): void {
+            // Urutan penghapusan mengikuti ketergantungan foreign key tanpa menonaktifkan constraint
+            if ($deleteConsultationIds !== []) {
+                DB::table('consultation_feedbacks')->whereIn('consultation_id', $deleteConsultationIds)->delete();
+                DB::table('consultation_status_histories')->whereIn('consultation_id', $deleteConsultationIds)->delete();
+                DB::table('consultation_messages')->whereIn('consultation_id', $deleteConsultationIds)->delete();
+                Consultation::query()->whereIn('id', $deleteConsultationIds)->delete();
             }
 
-            $demoConsultationIds = Consultation::query()
-                ->whereIn('office_id', $demoOfficeIds === [] ? [-1] : $demoOfficeIds)
-                ->orWhereIn('email_hash', $demoEmailHashes)
-                ->pluck('id')
-                ->all();
-
-            if ($demoConsultationIds !== []) {
-                DB::table('consultation_feedbacks')->whereIn('consultation_id', $demoConsultationIds)->delete();
-                DB::table('consultation_status_histories')->whereIn('consultation_id', $demoConsultationIds)->delete();
-                DB::table('consultation_messages')->whereIn('consultation_id', $demoConsultationIds)->delete();
-                Consultation::query()->whereIn('id', $demoConsultationIds)->delete();
+            if ($deleteOfficeIds !== []) {
+                DB::table('canned_responses')->whereIn('office_id', $deleteOfficeIds)->delete();
+                DB::table('office_hours')->whereIn('office_id', $deleteOfficeIds)->delete();
             }
 
-            User::query()->where('email', 'like', '%@example.test')->delete();
+            if ($deleteUserIds !== []) {
+                User::query()->whereIn('id', $deleteUserIds)->delete();
+            }
 
-            $demoSlugIds = Office::withTrashed()
-                ->where('slug', 'like', 'demo-%')
-                ->where('name', 'like', '%(Data Fiktif)')
-                ->pluck('id')
-                ->all();
-
-            if ($demoSlugIds !== []) {
-                DB::table('office_hours')->whereIn('office_id', $demoSlugIds)->delete();
-                DB::table('offices')
-                    ->whereIn('id', $demoSlugIds)
-                    ->whereNotExists(function ($q): void {
-                        $q->select(DB::raw(1))->from('consultations')->whereColumn('consultations.office_id', 'offices.id');
-                    })
-                    ->whereNotExists(function ($q): void {
-                        $q->select(DB::raw(1))->from('users')->whereColumn('users.office_id', 'offices.id');
-                    })
-                    ->delete();
+            if ($deleteOfficeIds !== []) {
+                DB::table('offices')->whereIn('id', $deleteOfficeIds)->delete();
             }
         });
     }
@@ -123,6 +266,9 @@ class DemoSeeder extends Seeder
 
         // 4. 12 Tiket demo deterministik (KS-YYYYMMDD-XXXX)
         $this->seedDemoConsultations($offices, $users, $reference);
+
+        // 5. 4 Templat jawaban cepat (canned_responses) netral untuk kantor cabang demo
+        $this->seedDemoCannedResponses($offices['palembang']);
     }
 
     protected function resolveDemoPassword(): string
@@ -252,7 +398,7 @@ class DemoSeeder extends Seeder
         $superAdmin = User::query()->updateOrCreate(
             ['email' => 'superadmin.demo@example.test'],
             [
-                'name' => 'Admin Pusat Demo (Simulasi)',
+                'name' => 'Admin Pusat Demo (Data Fiktif)',
                 'password' => $hashedPassword,
                 'role' => UserRole::SuperAdmin,
                 'office_id' => null,
@@ -263,7 +409,7 @@ class DemoSeeder extends Seeder
         $branchAdmin = User::query()->updateOrCreate(
             ['email' => 'admin.cabang.demo@example.test'],
             [
-                'name' => 'Admin Cabang Demo (Simulasi)',
+                'name' => 'Admin Cabang Demo (Data Fiktif)',
                 'password' => $hashedPassword,
                 'role' => UserRole::BranchAdmin,
                 'office_id' => $offices['palembang']->id,
@@ -274,7 +420,7 @@ class DemoSeeder extends Seeder
         $officer = User::query()->updateOrCreate(
             ['email' => 'petugas.demo@example.test'],
             [
-                'name' => 'Petugas Layanan Demo (Simulasi)',
+                'name' => 'Petugas Layanan Demo (Data Fiktif)',
                 'password' => $hashedPassword,
                 'role' => UserRole::Officer,
                 'office_id' => $offices['palembang']->id,
@@ -344,7 +490,7 @@ class DemoSeeder extends Seeder
                     'office_id' => $office->id,
                     'original_office_id' => $originalOffice?->id,
                     'topic' => $item['topic']->value,
-                    'requester_name' => "Pemohon Simulasi {$num}",
+                    'requester_name' => "Pemohon {$num} (Data Fiktif)",
                     'requester_email' => $email,
                     'requester_phone' => ($num % 2 === 0) ? '0000-0000-0000' : null,
                     'email_hash' => hash('sha256', $email),
@@ -440,5 +586,34 @@ class DemoSeeder extends Seeder
         }
 
         return "KS-{$dateStr}-{$suffix}";
+    }
+
+    protected function seedDemoCannedResponses(Office $office): void
+    {
+        $templates = [
+            [
+                'title' => 'Kelengkapan Berkas Rawat Inap',
+                'body' => 'Mohon menyiapkan surat keterangan kepolisian, kuitansi asli perawatan dari rumah sakit, serta identitas korban/keluarga saat datang ke loket layanan resmi.',
+            ],
+            [
+                'title' => 'Penjelasan Batas Waktu 6 Bulan',
+                'body' => 'Sesuai ketentuan peraturan perundang-undangan, pengajuan santunan memiliki batas waktu 6 bulan sejak tanggal kejadian kecelakaan.',
+            ],
+            [
+                'title' => 'Konfirmasi Wilayah Kantor Pelayanan',
+                'body' => 'Berkas Anda kami teruskan ke kantor cabang yang melayani lokasi kejadian kecelakaan agar pemeriksaan administrasi dapat berjalan lebih cepat.',
+            ],
+            [
+                'title' => 'Penutupan Konsultasi Selesai',
+                'body' => 'Terima kasih telah menghubungi layanan informasi pra-klaim. Apabila membutuhkan penjelasan tambahan, silakan membuka tiket baru melalui portal resmi.',
+            ],
+        ];
+
+        foreach ($templates as $tpl) {
+            CannedResponse::query()->updateOrCreate(
+                ['office_id' => $office->id, 'title' => $tpl['title']],
+                ['body' => $tpl['body']],
+            );
+        }
     }
 }

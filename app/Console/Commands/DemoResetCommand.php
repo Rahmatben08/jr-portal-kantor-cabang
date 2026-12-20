@@ -15,6 +15,8 @@ class DemoResetCommand extends Command
      */
     protected $signature = 'demo:reset
         {--base-date= : Tanggal acuan deterministik (YYYY-MM-DD)}
+        {--legacy : Bersihkan juga data simulasi lama sesuai daftar eksplisit}
+        {--dry-run : Tampilkan baris yang akan dihapus dan dipertahankan tanpa menulis ke database}
         {--force : Lewati konfirmasi interaktif}';
 
     /**
@@ -50,19 +52,65 @@ class DemoResetCommand extends Command
             $baseDate = null;
         }
 
+        $includeLegacy = (bool) $this->option('legacy');
+        $isDryRun = (bool) $this->option('dry-run');
+
+        if ($isDryRun) {
+            $plan = $demoSeeder->planResetDemoData($includeLegacy);
+            $this->renderDryRunReport($plan);
+
+            return self::SUCCESS;
+        }
+
         if (! (bool) $this->option('force')) {
-            if (! $this->confirm('Hanya baris data demo (kantor berakhiran "(Data Fiktif)", akun @example.test, dan tiket terkait) yang akan dihapus dan diisi ulang. Lanjutkan?')) {
+            if (! $this->confirm('Hanya baris data demo yang akan dihapus dan diisi ulang. Lanjutkan?')) {
                 $this->info('Reset data demo dibatalkan.');
 
                 return self::SUCCESS;
             }
         }
 
-        $demoSeeder->resetDemoData();
+        $demoSeeder->resetDemoData($includeLegacy);
         $demoSeeder->seedForDate($baseDate);
 
         $this->info('Data demo berhasil di-reset secara deterministik.');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * @param  array{
+     *     offices_delete: list<array{id: int, label: string}>,
+     *     offices_keep: list<array{id: int, label: string}>,
+     *     users_delete: list<array{id: int, label: string}>,
+     *     users_keep: list<array{id: int, label: string}>,
+     *     consultations_delete: list<array{id: int, label: string}>,
+     *     consultations_keep: list<array{id: int, label: string}>,
+     *     related_counts: array<string, int>
+     * }  $plan
+     */
+    protected function renderDryRunReport(array $plan): void
+    {
+        $this->warn('[DRY-RUN] Ringkasan rencana reset data demo (tidak ada perubahan database):');
+
+        $rows = [];
+        foreach (['offices' => 'offices', 'users' => 'users', 'consultations' => 'consultations'] as $key => $table) {
+            $delList = array_map(fn (array $r): string => "#{$r['id']} {$r['label']}", $plan["{$key}_delete"]);
+            $keepList = array_map(fn (array $r): string => "#{$r['id']} {$r['label']}", $plan["{$key}_keep"]);
+
+            $rows[] = [
+                $table,
+                count($delList),
+                $delList === [] ? '-' : implode('; ', $delList),
+                count($keepList),
+                $keepList === [] ? '-' : implode('; ', $keepList),
+            ];
+        }
+
+        foreach ($plan['related_counts'] as $table => $count) {
+            $rows[] = [$table, $count, "{$count} baris terkait", '-', 'baris non-demo tetap'];
+        }
+
+        $this->table(['Tabel', 'Jml Hapus', 'Baris Dihapus', 'Jml Pertahankan', 'Baris Dipertahankan'], $rows);
     }
 }
