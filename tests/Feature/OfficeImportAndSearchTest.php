@@ -3,6 +3,7 @@
 use App\Enums\UserRole;
 use App\Models\Office;
 use App\Models\User;
+use App\Services\OfficeSearch;
 use Illuminate\Support\Facades\DB;
 
 test('perintah offices:import dalam mode dry-run tidak mengubah isi database', function (): void {
@@ -192,4 +193,44 @@ test('perintah offices:import memperbarui baris lama per slug tanpa duplikat, me
         ->and($sumsel->id)->toBe($originalSumselId)
         ->and($sumsel->name)->toBe('PT Jasa Raharja Cabang Sumatera Selatan (Data Fiktif)')
         ->and($sumsel->phone)->toBeNull();
+});
+
+test('OfficeSearch menemukan kantor untuk kata kunci salah ketik dan berdiakritik dengan indeks trigram fungsional', function (): void {
+    Office::query()->create([
+        'slug' => 'kantor-uji-palembang-fiktif',
+        'type' => 'branch',
+        'name' => 'Kantor Cabang Palembang (Data Fiktif)',
+        'address' => 'Jl. Contoh No. 10, Palembang',
+        'city' => 'Palembang',
+        'province' => 'Sumatera Selatan',
+        'is_active' => true,
+        'hours_source' => 'unknown',
+    ]);
+
+    Office::query()->create([
+        'slug' => 'kantor-uji-surabaya-fiktif',
+        'type' => 'branch',
+        'name' => 'Kantor Cabang Surabaya (Data Fiktif)',
+        'address' => 'Jl. Contoh No. 20, Surabaya',
+        'city' => 'Surabaya',
+        'province' => 'Jawa Timur',
+        'is_active' => true,
+        'hours_source' => 'unknown',
+    ]);
+
+    $search = app(OfficeSearch::class);
+
+    // Salah ketik
+    $typoPalembang = $search->search(keyword: 'palmbang');
+    expect($typoPalembang->pluck('slug')->all())->toContain('kantor-uji-palembang-fiktif');
+
+    $typoSurabaya = $search->search(keyword: 'surabya');
+    expect($typoSurabaya->pluck('slug')->all())->toContain('kantor-uji-surabaya-fiktif');
+
+    // Diakritik (unaccent)
+    $diacriticPalembang = $search->search(keyword: 'Palémbáng');
+    expect($diacriticPalembang->pluck('slug')->all())->toContain('kantor-uji-palembang-fiktif');
+
+    $diacriticSurabaya = $search->search(keyword: 'Sùrabàyà');
+    expect($diacriticSurabaya->pluck('slug')->all())->toContain('kantor-uji-surabaya-fiktif');
 });

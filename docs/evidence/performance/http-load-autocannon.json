@@ -1,0 +1,49 @@
+{
+  "measured_at": "2026-12-20T02:14:57.986Z",
+  "target_url": "http://127.0.0.1:8029/kantor?keyword=palembang",
+  "duration_seconds": 30,
+  "runs": [
+    {
+      "runner": "node-http-fallback",
+      "connections": 10,
+      "duration_seconds": 30,
+      "requests_per_sec_avg": 0.56,
+      "latency_ms_p50": 14443.27,
+      "latency_ms_p90": 23432.64,
+      "latency_ms_p97_5": 26256.36,
+      "latency_ms_p99": 26697.9,
+      "errors": 0,
+      "timeouts": 0,
+      "non2xx": 0,
+      "status_2xx": 22
+    },
+    {
+      "runner": "node-http-fallback",
+      "connections": 25,
+      "duration_seconds": 30,
+      "requests_per_sec_avg": 0.18,
+      "latency_ms_p50": 39380.73,
+      "latency_ms_p90": 42976.55,
+      "latency_ms_p97_5": 43613.59,
+      "latency_ms_p99": 43740.99,
+      "errors": 0,
+      "timeouts": 17,
+      "non2xx": 0,
+      "status_2xx": 8
+    },
+    {
+      "runner": "node-http-fallback",
+      "connections": 50,
+      "duration_seconds": 30,
+      "requests_per_sec_avg": 0,
+      "latency_ms_p50": 0,
+      "latency_ms_p90": 0,
+      "latency_ms_p97_5": 0,
+      "latency_ms_p99": 0,
+      "errors": 0,
+      "timeouts": 50,
+      "non2xx": 0,
+      "status_2xx": 0
+    }
+  ]
+}

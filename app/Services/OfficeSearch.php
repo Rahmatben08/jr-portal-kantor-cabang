@@ -38,25 +38,26 @@ class OfficeSearch
             $query->where('type', $type);
         }
 
-        // Pencarian Teks Penuh & Toleran Salah Ketik (PostgreSQL tsvector & pg_trgm)
+        // Pencarian Teks Penuh & Toleran Salah Ketik (PostgreSQL tsvector & pg_trgm dengan indeks fungsional)
         if (! empty($keyword)) {
             $cleanKeyword = trim($keyword);
+            $normalizedKeyword = mb_strtolower($cleanKeyword);
 
-            $query->where(function (Builder $q) use ($cleanKeyword): void {
-                $q->whereRaw("search_vector @@ plainto_tsquery('indonesian', unaccent(?))", [$cleanKeyword])
-                    ->orWhereRaw('similarity(unaccent(name), ?) > 0.3', [$cleanKeyword])
-                    ->orWhereRaw('similarity(unaccent(city), ?) > 0.3', [$cleanKeyword])
-                    ->orWhereRaw('similarity(unaccent(address), ?) > 0.3', [$cleanKeyword]);
+            $query->where(function (Builder $q) use ($cleanKeyword, $normalizedKeyword): void {
+                $q->whereRaw("search_vector @@ plainto_tsquery('indonesian', public.immutable_unaccent(?))", [$cleanKeyword])
+                    ->orWhereRaw('public.immutable_unaccent(lower(name)) % public.immutable_unaccent(?)', [$normalizedKeyword])
+                    ->orWhereRaw('public.immutable_unaccent(lower(city)) % public.immutable_unaccent(?)', [$normalizedKeyword])
+                    ->orWhereRaw('public.immutable_unaccent(lower(address)) % public.immutable_unaccent(?)', [$normalizedKeyword]);
             });
 
             // Urutkan berdasarkan kemiripan terbaik
             $query->orderByRaw("
-                ts_rank(search_vector, plainto_tsquery('indonesian', unaccent(?))) DESC,
+                ts_rank(search_vector, plainto_tsquery('indonesian', public.immutable_unaccent(?))) DESC,
                 greatest(
-                    similarity(unaccent(name), ?),
-                    similarity(unaccent(city), ?)
+                    similarity(public.immutable_unaccent(lower(name)), public.immutable_unaccent(?)),
+                    similarity(public.immutable_unaccent(lower(city)), public.immutable_unaccent(?))
                 ) DESC
-            ", [$cleanKeyword, $cleanKeyword, $cleanKeyword]);
+            ", [$cleanKeyword, $normalizedKeyword, $normalizedKeyword]);
         } else {
             // Urutan default: Kantor Pusat duluan, lalu Kantor Cabang, lalu nama
             $query->orderByRaw("
