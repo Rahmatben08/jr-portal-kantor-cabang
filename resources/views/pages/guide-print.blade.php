@@ -49,10 +49,18 @@
 
         $needsJdihVerification = $displayBenefits->contains(fn ($b) => (bool) $b->needs_verification)
             || (bool) ($deadlineRule?->needs_verification ?? true);
-        $latestVerifiedAt = $displayBenefits->pluck('verified_at')->filter()->max();
+        $latestVerifiedAt = $displayBenefits->pluck('verified_at')
+            ->push($deadlineRule?->verified_at)
+            ->filter()
+            ->max();
         $verifiedDateText = $latestVerifiedAt
             ? \Illuminate\Support\Carbon::parse($latestVerifiedAt)->timezone('Asia/Jakarta')->locale('id')->translatedFormat('j M Y')
             : null;
+        $sourceLabel = \App\Models\Regulation::sourceLabelsFromUrls(
+            $displayBenefits->map(fn ($b) => $b->regulation?->source_url)
+                ->push($deadlineRule?->regulation?->source_url)
+                ->all()
+        );
     @endphp
 
     <!-- Lembar A4 794px (Figma 06c-Panduan-Cetak-A4 / 141:137) -->
@@ -123,7 +131,7 @@
                         </span>
                     @else
                         <span class="inline-flex items-center min-h-6 px-2.5 py-0.5 rounded-[6px] bg-[#ECFDF5] border border-[#059669] text-[12px] font-semibold text-[#065F46]">
-                            Terverifikasi terhadap sumber resmi JDIH{{ $verifiedDateText ? ' (' . $verifiedDateText . ')' : '' }}
+                            Terverifikasi terhadap sumber resmi {{ $sourceLabel }}{{ $verifiedDateText ? ' (' . $verifiedDateText . ')' : '' }}
                         </span>
                     @endif
                 </div>

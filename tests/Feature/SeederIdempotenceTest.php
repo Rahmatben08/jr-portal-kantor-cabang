@@ -50,9 +50,8 @@ test('seluruh data aturan hukum dan santunan awal telah terverifikasi terhadap t
         ->and(Regulation::whereNull('verified_at')->count())->toBe(0)
         ->and(BenefitRule::where('needs_verification', true)->count())->toBe(0)
         ->and(BenefitRule::whereNull('verified_at')->count())->toBe(0)
-        // Tahap 5a: batas waktu (claim_rules) ditandai needs_verification=true sampai konfirmasi PP 17/18 1965
-        ->and(ClaimRule::where('needs_verification', true)->count())->toBe(3)
-        ->and(ClaimRule::whereNull('verified_at')->count())->toBe(3);
+        ->and(ClaimRule::where('needs_verification', true)->count())->toBe(0)
+        ->and(ClaimRule::whereNull('verified_at')->count())->toBe(0);
 
     // Simulasikan perubahan oleh admin di panel Filament pada baris yang sudah terverifikasi
     $pmk16 = Regulation::where('code', 'PMK-16-2017')->firstOrFail();
@@ -61,11 +60,15 @@ test('seluruh data aturan hukum dan santunan awal telah terverifikasi terhadap t
     $deathRoad = BenefitRule::where('code', 'DEATH_ROAD')->firstOrFail();
     $deathRoad->update(['unit_note' => 'Catatan khusus dari super admin']);
 
+    $expiryRoad = ClaimRule::where('code', 'EXPIRATION_LIMIT_ROAD')->firstOrFail();
+    $expiryRoad->update(['description' => 'Deskripsi yang diperbarui super admin']);
+
     // Jalankan seeder ulang: ubahan admin yang sudah terverifikasi tidak boleh ditimpa
     $this->seed(DatabaseSeeder::class);
 
     expect($pmk16->fresh()->source_url)->toBe('https://jdih.kemenkeu.go.id/custom-admin-url')
-        ->and($deathRoad->fresh()->unit_note)->toBe('Catatan khusus dari super admin');
+        ->and($deathRoad->fresh()->unit_note)->toBe('Catatan khusus dari super admin')
+        ->and($expiryRoad->fresh()->description)->toBe('Deskripsi yang diperbarui super admin');
 });
 
 test('SettingSeeder memigrasikan kunci usang anonymization_months ke anonymize_after_months tanpa kehilangan nilai', function (): void {

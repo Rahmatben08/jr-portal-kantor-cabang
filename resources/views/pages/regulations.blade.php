@@ -27,6 +27,7 @@
     $verifiedDateText = $latestVerifiedAt
         ? \Illuminate\Support\Carbon::parse($latestVerifiedAt)->timezone('Asia/Jakarta')->locale('id')->translatedFormat('j M Y')
         : null;
+    $sourceLabel = \App\Models\Regulation::sourceLabelsFromUrls($regulations->pluck('source_url')->all());
     $pmk15Url = $regulations->firstWhere('code', 'PMK-15-2017')?->source_url;
     $jdihUrl = filled($pmk15Url)
         ? $pmk15Url
@@ -81,7 +82,7 @@
             @else
                 <div class="inline-flex items-center self-start bg-[#ECFDF5] border border-[#059669] rounded-[6px] px-3 py-1.5">
                     <p class="font-semibold text-[12px] leading-[18px] text-[#065F46]">
-                        Terverifikasi terhadap sumber resmi JDIH{{ $verifiedDateText ? ' (' . $verifiedDateText . ')' : '' }}
+                        Terverifikasi terhadap sumber resmi {{ $sourceLabel }}{{ $verifiedDateText ? ' (' . $verifiedDateText . ')' : '' }}
                     </p>
                 </div>
             @endif

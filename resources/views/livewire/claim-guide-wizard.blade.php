@@ -328,7 +328,12 @@
                     ->filter();
                 $verifiedDateText = $verifiedDates->isNotEmpty()
                     ? $verifiedDates->max()->timezone('Asia/Jakarta')->locale('id')->translatedFormat('j M Y')
-                    : '14 Des 2026';
+                    : '20 Des 2026';
+                $sourceLabel = \App\Models\Regulation::sourceLabelsFromUrls(
+                    $benefits->map(fn ($b) => $b->regulation?->source_url)
+                        ->push($deadlineRule?->regulation?->source_url)
+                        ->all()
+                );
                 $lawLabel = $coverageType === 'public_transport' ? 'UU No. 33 Tahun 1964' : 'UU No. 34 Tahun 1964';
                 $desktopResultTitle = $coverageType === 'public_transport'
                     ? 'Hasil analisis santunan penumpang angkutan umum'
@@ -372,7 +377,7 @@
                             </span>
                         @else
                             <span class="lg:hidden inline-flex items-center self-start min-h-6 px-2.5 py-0.5 rounded-[6px] bg-[#ECFDF5] border border-[#059669] text-[12px] font-semibold text-[#065F46]">
-                                Terverifikasi terhadap sumber resmi JDIH ({{ $verifiedDateText }})
+                                Terverifikasi terhadap sumber resmi {{ $sourceLabel }} ({{ $verifiedDateText }})
                             </span>
                         @endif
                     </div>
@@ -393,7 +398,7 @@
                             </p>
 
                             <span class="hidden lg:inline-flex items-center self-start min-h-6 px-2.5 py-0.5 rounded-[6px] bg-[#ECFDF5] border border-[#059669] text-[12px] font-semibold text-[#065F46]">
-                                Terverifikasi terhadap sumber resmi JDIH ({{ $verifiedDateText }})
+                                Terverifikasi terhadap sumber resmi {{ $sourceLabel }} ({{ $verifiedDateText }})
                             </span>
                         @endif
 
@@ -416,6 +421,11 @@
                                 <span class="font-bold text-[20px] lg:text-[22px] leading-[28px] lg:leading-[30px] text-[#0B4F8A]">
                                     {{ $deadlineText }}
                                 </span>
+                                @if (filled($deadlineRule?->article_ref))
+                                    <span class="text-[12px] leading-[16px] text-[#64748B]">
+                                        {{ strtoupper((string) $deadlineRule->regulation?->type?->value) }} No. {{ $deadlineRule->regulation?->number }} {{ $deadlineRule->article_ref }}
+                                    </span>
+                                @endif
                             </div>
                         </div>
 
