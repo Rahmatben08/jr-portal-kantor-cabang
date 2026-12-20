@@ -16,6 +16,14 @@
 | Node.js / npm | v24.16.0 / 11.13.0 |
 | Konfigurasi Aplikasi | `APP_ENV=production`, `APP_DEBUG=false`, aset terbuild (`npm run build`) |
 
+## Metodologi
+
+- **Cara memaksa mode `before`:** Mode `before_seq_scan` tidak menghapus indeks maupun mengubah `SET enable_*`, melainkan mengeksekusi kueri asli sebelum perbaikan (`similarity(unaccent(col), ?) > 0.3`). Karena `unaccent()` bersifat `STABLE` (bukan `IMMUTABLE`) dan `similarity() > x` bukan operator indeks GIN, planner PostgreSQL otomatis memilih `Seq Scan on offices` (terverifikasi pada seluruh `EXPLAIN`). Mode `after_gin_trgm` memakai `public.immutable_unaccent(lower(col)) % public.immutable_unaccent(?)` dengan `SET pg_trgm.similarity_threshold = 0.3`.
+- **Jumlah pengulangan per pengukuran:** Benchmark kueri DB dijalankan **10 iterasi** per kombinasi mode/kata kunci/ukuran tabel (`500`, `2.000`, `5.000` baris); uji beban HTTP dijalankan **30 detik** per tingkat konkurensi (`10`/`25`/`50` koneksi pada 6b; `15 detik` untuk `1`/`5` koneksi OPcache pada 6c); pengukuran hidrasi Livewire dijalankan **20 iterasi** per skenario (`palembang`/`surabaya` bergantian).
+- **Kondisi cache (hangat vs dingin):** Pengukuran DB dilakukan pada kondisi **cache hangat** (*warm cache*) setelah pengisian/pembaruan statistik `ANALYZE offices` dan pemanasan buffer bersama PostgreSQL, sehingga seluruh pembacaan halaman berasal dari memori (`Buffers: shared hit=...`, `read=0`).
+- **Setelan PostgreSQL 18.3 penting (`jr_portal_perf`):** `shared_buffers = 128MB`, `work_mem = 4MB`, `effective_cache_size = 4GB`, `max_connections = 100`, `pg_trgm.similarity_threshold = 0.3`.
+- **Spesifikasi perangkat keras:** Windows 11 Home Single Language, CPU 13th Gen Intel Core i5-13450HX, RAM 23.71 GB, PHP 8.5.4, PostgreSQL 18.3.
+
 ---
 
 ## 1. Diagnosis Tahap 6b vs Data Realistis Tahap 6c
