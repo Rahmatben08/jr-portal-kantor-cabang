@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\ClaimRule;
 use App\Models\Regulation;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 
 class ClaimRuleSeeder extends Seeder
 {
@@ -52,8 +53,13 @@ class ClaimRuleSeeder extends Seeder
                 continue;
             }
 
-            // Hanya mutakhirkan baris draf lama yang belum pernah diverifikasi admin
-            if ($existing->verified_at === null && $existing->needs_verification) {
+            // Mutakhirkan bila baris masih draf, atau seed menandai perlu verifikasi ulang (Tahap 5a), atau seed punya verifikasi lebih baru
+            $seedVerifiedAt = isset($data['verified_at']) ? Carbon::parse((string) $data['verified_at']) : null;
+            $seedNeedsVerification = (bool) ($data['needs_verification'] ?? true);
+            $isNewerSeedVerification = $seedVerifiedAt !== null
+                && ($existing->verified_at === null || $seedVerifiedAt->greaterThan($existing->verified_at));
+
+            if (($existing->verified_at === null && $existing->needs_verification) || $seedNeedsVerification || $isNewerSeedVerification) {
                 $existing->update([
                     'effective_from' => $data['effective_from'] ?? null,
                     'title' => $data['title'],

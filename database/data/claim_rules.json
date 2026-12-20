@@ -8,8 +8,8 @@
     "regulation_code": "PP-18-1965",
     "article_ref": "Pasal 18 ayat (1) huruf a",
     "effective_from": "1965-04-10",
-    "verified_at": "2026-12-14T00:00:00+00:00",
-    "needs_verification": false
+    "verified_at": null,
+    "needs_verification": true
   },
   {
     "code": "EXPIRATION_LIMIT_PUB",
@@ -20,8 +20,8 @@
     "regulation_code": "PP-17-1965",
     "article_ref": "Pasal 16 jo. Pasal 18 ayat (1) huruf a",
     "effective_from": "1965-04-10",
-    "verified_at": "2026-12-14T00:00:00+00:00",
-    "needs_verification": false
+    "verified_at": null,
+    "needs_verification": true
   },
   {
     "code": "CLAIM_SUBMISSION_EXPIRY",
@@ -32,7 +32,7 @@
     "regulation_code": "PP-18-1965",
     "article_ref": "Pasal 18 ayat (1) huruf c",
     "effective_from": "1965-04-10",
-    "verified_at": "2026-12-14T00:00:00+00:00",
-    "needs_verification": false
+    "verified_at": null,
+    "needs_verification": true
   }
 ]

@@ -3,6 +3,7 @@
 use App\Livewire\ClaimGuideWizard;
 use App\Livewire\OfficeDirectory;
 use App\Models\BenefitRule;
+use App\Models\ClaimRule;
 use App\Models\Office;
 use App\Models\Post;
 use App\Models\Regulation;
@@ -132,6 +133,7 @@ test('panduan wizard santunan dapat diakses dan berganti langkah sesuai Figma 04
     $response->assertSee('Siapkan dokumen santunan Anda');
     $response->assertSee('Bagaimana kondisi korban setelah kecelakaan?');
 
+    // Saat batas waktu (claim_rules) masih needs_verification=true (Tahap 5a), lencana sedang diverifikasi tampil
     Livewire::test(ClaimGuideWizard::class)
         ->assertSee('Bagaimana kondisi korban setelah kecelakaan?')
         ->call('chooseScenario', 'luka')
@@ -141,8 +143,7 @@ test('panduan wizard santunan dapat diakses dan berganti langkah sesuai Figma 04
         ->call('proceedToStep3')
         ->assertSee('Hasil analisis santunan kecelakaan lalu lintas')
         ->assertSee('Panduan awal, bukan keputusan klaim')
-        ->assertDontSee('Sedang diverifikasi terhadap sumber resmi (JDIH)')
-        ->assertSee('Terverifikasi terhadap sumber resmi JDIH (14 Des 2026)')
+        ->assertSee('Sedang diverifikasi terhadap sumber resmi (JDIH)')
         ->assertSee('Rp 20.000.000')
         ->assertSee('6 bulan sejak kejadian')
         ->assertSee('Mari siapkan dokumen berikut')
@@ -153,6 +154,20 @@ test('panduan wizard santunan dapat diakses dan berganti langkah sesuai Figma 04
         ->assertDontSee('Pasal 13 PP No. 18 Tahun 1965')
         ->assertDontSee('Berdasarkan Pasal 10 UU No. 34 Tahun 1964')
         ->assertSee('Ringkasan panduan belum dapat ditentukan');
+
+    // Jika semua aturan pada jalur ini terverifikasi, lencana Terverifikasi + tanggal tampil
+    ClaimRule::query()->where('code', 'EXPIRATION_LIMIT_ROAD')->update([
+        'needs_verification' => false,
+        'verified_at' => '2026-12-20 00:00:00',
+    ]);
+
+    Livewire::test(ClaimGuideWizard::class)
+        ->call('chooseScenario', 'luka')
+        ->call('proceedToStep2')
+        ->call('chooseCoverage', 'road_traffic')
+        ->call('proceedToStep3')
+        ->assertDontSee('Sedang diverifikasi terhadap sumber resmi (JDIH)')
+        ->assertSee('Terverifikasi terhadap sumber resmi JDIH (20 Des 2026)');
 
     // Jika salah satu aturan ditandai perlu verifikasi ulang, lencana JDIH wajib tampil
     BenefitRule::query()->where('code', 'MEDICAL_ROAD')->update(['needs_verification' => true]);
@@ -166,11 +181,17 @@ test('panduan wizard santunan dapat diakses dan berganti langkah sesuai Figma 04
 });
 
 test('halaman cetak panduan A4 sesuai Figma 06c dapat diakses untuk semua tipe perlindungan', function () {
+    ClaimRule::query()->where('code', 'EXPIRATION_LIMIT_ROAD')->update([
+        'needs_verification' => false,
+        'verified_at' => '2026-12-20 00:00:00',
+    ]);
+
     $resRoad = $this->get('/panduan-santunan/cetak?scenario=luka&coverageType=road_traffic');
     $resRoad->assertStatus(200);
     $resRoad->assertSee('Panduan persyaratan');
     $resRoad->assertSee('Simulasi riset akademis');
     $resRoad->assertDontSee('Sedang diverifikasi terhadap sumber resmi (JDIH)');
+    $resRoad->assertSee('Terverifikasi terhadap sumber resmi JDIH (20 Des 2026)');
     $resRoad->assertSee('Maksimal 6 bulan sejak tanggal kecelakaan');
     $resRoad->assertSee('Rp20.000.000');
     $resRoad->assertSee('Berkas yang perlu Anda bawa');
@@ -197,7 +218,7 @@ test('halaman cetak panduan A4 sesuai Figma 06c dapat diakses untuk semua tipe p
 test('halaman dasar hukum, faq, berita, kanal resmi, privasi, dan penafian dapat diakses sesuai Figma 07a–07g', function () {
     Setting::clearFooterOfficialChannelsCache();
 
-    // 1. Dasar Hukum (07a)
+    // 1. Dasar Hukum (07a): saat batas waktu (claim_rules) needs_verification=true, lencana sedang diverifikasi tampil
     $resRegulations = $this->get('/dasar-hukum');
     $resRegulations->assertStatus(200);
     $resRegulations->assertSee('Dasar hukum layanan Jasa Raharja');
@@ -207,7 +228,14 @@ test('halaman dasar hukum, faq, berita, kanal resmi, privasi, dan penafian dapat
     $resRegulations->assertSee('Rp50.000.000');
     $resRegulations->assertSee('Rp20.000.000');
     $resRegulations->assertSee('Berkas santunan diajukan paling lambat 6 bulan setelah kecelakaan');
-    $resRegulations->assertDontSee('Sedang diverifikasi ke sumber resmi (JDIH)');
+    $resRegulations->assertSee('Sedang diverifikasi ke sumber resmi (JDIH)');
+
+    // Saat seluruh claim_rules terverifikasi, lencana Terverifikasi + tanggal tampil
+    ClaimRule::query()->update(['needs_verification' => false, 'verified_at' => '2026-12-20 00:00:00']);
+    $this->get('/dasar-hukum')
+        ->assertStatus(200)
+        ->assertDontSee('Sedang diverifikasi ke sumber resmi (JDIH)')
+        ->assertSee('Terverifikasi terhadap sumber resmi JDIH (20 Des 2026)');
 
     // 2. FAQ (07b) + filter kategori + lencana kondisional saat ada aturan belum terverifikasi
     $resFaq = $this->get('/faq');

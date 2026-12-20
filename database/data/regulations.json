@@ -57,11 +57,11 @@
     "type": "pmk",
     "number": "15/PMK.010/2017",
     "year": 2017,
-    "source_url": "https://jdih.kemenkeu.go.id/download/749aa018-9366-412f-9293-1b91eb0aafe1/15~PMK.010~2017Per.pdf",
+    "source_url": "https://jdih.kemenkeu.go.id/api/download/fulltext/2017/15~PMK.010~2017Per.pdf",
     "effective_from": "2017-06-01",
     "effective_to": null,
     "status": "active",
-    "verified_at": "2026-12-14T00:00:00+00:00",
+    "verified_at": "2026-12-20T00:00:00+00:00",
     "needs_verification": false
   },
   {
@@ -70,11 +70,11 @@
     "type": "pmk",
     "number": "16/PMK.010/2017",
     "year": 2017,
-    "source_url": "https://jdih.kemenkeu.go.id/download/b9bbf977-cfc8-4770-9ee7-76fa563eb6a0/16~PMK.010~2017Per.pdf",
+    "source_url": "https://jdih.kemenkeu.go.id/download/934d9eef-ccdb-4b60-89b9-ee768b653808/16~PMK.010~2017Per.pdf",
     "effective_from": "2017-06-01",
     "effective_to": null,
     "status": "active",
-    "verified_at": "2026-12-14T00:00:00+00:00",
+    "verified_at": "2026-12-20T00:00:00+00:00",
     "needs_verification": false
   }
 ]

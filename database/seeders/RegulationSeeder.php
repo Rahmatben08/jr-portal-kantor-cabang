@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Regulation;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 
 class RegulationSeeder extends Seeder
 {
@@ -43,8 +44,12 @@ class RegulationSeeder extends Seeder
                 continue;
             }
 
-            // Hanya mutakhirkan baris draf lama yang belum pernah diverifikasi admin
-            if ($existing->verified_at === null && $existing->needs_verification) {
+            // Mutakhirkan baris draf lama atau baris yang tanggal verifikasi seed-nya lebih baru dari database
+            $seedVerifiedAt = isset($data['verified_at']) ? Carbon::parse((string) $data['verified_at']) : null;
+            $isNewerSeedVerification = $seedVerifiedAt !== null
+                && ($existing->verified_at === null || $seedVerifiedAt->greaterThan($existing->verified_at));
+
+            if (($existing->verified_at === null && $existing->needs_verification) || $isNewerSeedVerification) {
                 $existing->update([
                     'title' => $data['title'],
                     'type' => $data['type'],

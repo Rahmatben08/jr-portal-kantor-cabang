@@ -23,6 +23,10 @@
     $hasUnverified = $regulations->contains('needs_verification', true)
         || $allBenefits->contains('needs_verification', true)
         || $claimRulesCollection->contains('needs_verification', true);
+    $latestVerifiedAt = $regulations->pluck('verified_at')->filter()->max();
+    $verifiedDateText = $latestVerifiedAt
+        ? \Illuminate\Support\Carbon::parse($latestVerifiedAt)->timezone('Asia/Jakarta')->locale('id')->translatedFormat('j M Y')
+        : null;
     $pmk15Url = $regulations->firstWhere('code', 'PMK-15-2017')?->source_url;
     $jdihUrl = filled($pmk15Url)
         ? $pmk15Url
@@ -74,6 +78,12 @@
                         Ringkasan di bawah ini sedang dicocokkan dengan sumber resmi. Rujukan: jdih.jasaraharja.co.id.
                     </p>
                 </section>
+            @else
+                <div class="inline-flex items-center self-start bg-[#ECFDF5] border border-[#059669] rounded-[6px] px-3 py-1.5">
+                    <p class="font-semibold text-[12px] leading-[18px] text-[#065F46]">
+                        Terverifikasi terhadap sumber resmi JDIH{{ $verifiedDateText ? ' (' . $verifiedDateText . ')' : '' }}
+                    </p>
+                </div>
             @endif
 
             {{-- Kartu 1: UU No. 33 Tahun 1964 (Figma 72:33 Desktop & 154:13 Mobile) --}}
