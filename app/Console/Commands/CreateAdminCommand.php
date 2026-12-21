@@ -21,6 +21,13 @@ class CreateAdminCommand extends Command
     protected $signature = 'admin:create';
 
     /**
+     * Alias perintah agar kompatibel dengan runbook `portal:make-admin`.
+     *
+     * @var list<string>
+     */
+    protected $aliases = ['portal:make-admin'];
+
+    /**
      * Deskripsi perintah artisan.
      *
      * @var string

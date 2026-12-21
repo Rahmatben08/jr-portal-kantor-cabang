@@ -5,6 +5,7 @@
 - **Kelas:** 5MIO, Program Studi D-IV Manajemen Informatika, Politeknik Negeri Sriwijaya
 - **Tahun:** 2026
 - **Sistem Operasi Target:** Ubuntu 24.04 LTS (Noble Numbat) / Ubuntu 22.04 LTS (Jammy Jellyfish)
+- **Spesifikasi Minimum VPS:** 1–2 vCPU, **RAM minimal 2 GB** (disarankan tambah swap 1 GB bila 2 GB), disk 20 GB SSD
 - **Dasar Kebutuhan:** `NFR-3` (Keamanan Infrastruktur), `NFR-5` (Keandalan Operasional & Pemeliharaan)
 
 ---
@@ -99,16 +100,16 @@ sudo ufw enable
 ### Langkah 5: Deployment Kode Sumber Aplikasi
 
 ```bash
-# 1. Clone repository ke direktori target
-sudo git clone https://github.com/Rahmatben08/jr-portal-kantor-cabang.git /var/www/jr-portal
+# 1. Clone repository ke direktori target (disarankan memakai Deploy Key SSH read-only)
+sudo git clone git@github.com:Rahmatben08/jr-portal-kantor-cabang.git /var/www/jr-portal
 
 # 2. Set kepemilikan direktori
 sudo chown -R jr-portal:www-data /var/www/jr-portal
 sudo chmod -R 775 /var/www/jr-portal/storage /var/www/jr-portal/bootstrap/cache
 
-# 3. Salin file konfigurasi lingkungan (.env)
+# 3. Salin templat lingkungan produksi (.env.production.example)
 cd /var/www/jr-portal
-sudo -u jr-portal cp .env.example .env
+sudo -u jr-portal cp .env.production.example .env
 
 # 4. Konfigurasi .env (diisi manual oleh administrator server; lihat Checklist .env Produksi di bawah):
 # APP_ENV=production
@@ -130,11 +131,14 @@ sudo -u jr-portal cp .env.example .env
 
 # 5. Pasang dependensi dan kompilasi aset frontend
 sudo -u jr-portal composer install --no-dev --optimize-autoloader
+# Jalankan key:generate HANYA SEKALI saat instalasi awal.
+# PERINGATAN: Kehilangan atau mengganti APP_KEY membuat data PII terenkripsi di database tidak dapat dibaca lagi!
 sudo -u jr-portal php artisan key:generate
-sudo -u jr-portal npm ci
-sudo -u jr-portal npm run build
+# Opsi A (build di server jika Node terpasang):
+sudo -u jr-portal npm ci && sudo -u jr-portal npm run build
+# Opsi B (tanpa Node di VPS): jalankan `npm run build` di laptop lalu salin folder `public/build/` ke server via rsync/scp.
 
-# 6. Migrasi basis data, seeder data regulasi/referensi awal, dan impor data kantor cabang
+# 6. Migrasi basis data dan seeder master netral (DatabaseSeeder tidak membuat akun admin/demo)
 sudo -u jr-portal php artisan migrate --force
 sudo -u jr-portal php artisan db:seed --force
 # Impor data kantor cabang dari sumber CSV bawaan (database/data/offices_sample.csv)
@@ -144,16 +148,23 @@ sudo -u jr-portal php artisan db:seed --force
 sudo -u jr-portal php artisan offices:import
 
 # 7. Buat akun super admin perdana secara interaktif (tanpa argumen baris perintah)
-# Perintah akan meminta input interaktif:
+# Perintah `portal:make-admin` (alias `admin:create`) meminta input interaktif:
 #   - Nama lengkap administrator (minimal 3 karakter)
 #   - Alamat email administrator (valid & unik)
 #   - Kata sandi administrator (minimal 12 karakter, input tersembunyi sehingga tidak tercatat di bash_history)
-sudo -u jr-portal php artisan admin:create
+sudo -u jr-portal php artisan portal:make-admin
 
-# 8. Optimasi cache produksi Laravel
-sudo -u jr-portal php artisan config:cache
-sudo -u jr-portal php artisan route:cache
-sudo -u jr-portal php artisan view:cache
+# (Opsional UAT Demo di Production):
+# Jika ingin mengisi data & akun demo di server demo:
+# 1) Setel sementara ALLOW_DEMO_SEED=true dan DEMO_PASSWORD=<sandi_kuat_min_12_karakter> di .env
+# 2) Jalankan: sudo -u jr-portal php artisan demo:reset --base-date=2026-12-20 --force
+# 3) SEGERA kembalikan ALLOW_DEMO_SEED=false dan hapus DEMO_PASSWORD dari .env!
+# Catatan: DEMO_TOTP_SECRET tidak berlaku di production; super_admin & branch_admin
+# mendaftarkan 2FA sendiri saat login pertama, sedangkan penguji UAT dapat memakai akun officer demo (2FA opsional).
+
+# 8. Optimasi cache produksi Laravel & Filament 5
+sudo -u jr-portal php artisan optimize
+sudo -u jr-portal php artisan filament:optimize
 sudo -u jr-portal php artisan storage:link
 ```
 
@@ -195,13 +206,18 @@ Karena repositori Git bersifat **publik**, direktori `public/images/merek/` dan 
    - Setel `APP_SHOW_OFFICIAL_LOGO=true` pada `/var/www/jr-portal/.env`, lalu jalankan `sudo -u jr-portal php artisan config:cache`.
    - **Peringatan:** Tanpa unggahan berkas di atas ke `public/images/merek/` (atau apabila `APP_SHOW_OFFICIAL_LOGO=false`), situs secara otomatis memakai emblem dan ilustrasi vektor netral tanpa menimbulkan tag `<img>` rusak.
 
-### Langkah 6: Konfigurasi PHP-FPM Pool Khusus
+### Langkah 6: Konfigurasi PHP-FPM Pool Khusus & OPcache
 
 ```bash
 # 1. Salin konfigurasi pool
 sudo cp /var/www/jr-portal/deploy/php-fpm-pool.conf /etc/php/8.3/fpm/pool.d/jr-portal.conf
 
-# 2. Restart layanan PHP-FPM
+# 2. Pastikan OPcache produksi aktif di /etc/php/8.3/fpm/conf.d/99-jr-opcache.ini:
+#    opcache.enable=1
+#    opcache.validate_timestamps=0
+#    (Dengan validate_timestamps=0, WAJIB `sudo systemctl reload php8.3-fpm` setiap deploy!)
+
+# 3. Restart layanan PHP-FPM
 sudo systemctl restart php8.3-fpm
 ```
 
@@ -273,3 +289,18 @@ Jika server menggunakan `cron` dan `supervisor` (sebagai alternatif *systemd* di
 - **Pemeriksaan Hidup Scheduler & Worker:**
   - Scheduler: jalankan `php artisan schedule:list` untuk memastikan seluruh tugas terdaftar, lalu periksa kunci cache `scheduler:heartbeat` (`php artisan tinker --execute="dump(cache('scheduler:heartbeat'))"`).
   - Queue Worker: jalankan `sudo supervisorctl status` (atau `sudo systemctl status jr-queue-worker.service`), cek antrean gagal via `php artisan queue:failed`, dan selalu jalankan `php artisan queue:restart` setelah setiap deploy.
+- **Rotasi Log (`logrotate`):** Buat `/etc/logrotate.d/jr-portal`:
+  ```text
+  /var/www/jr-portal/storage/logs/*.log {
+      daily
+      missingok
+      rotate 14
+      compress
+      delaycompress
+      notifempty
+      create 0640 jr-portal www-data
+  }
+  ```
+- **Deploy Ulang & Pemeriksaan Pra-Terbang:**
+  - Gunakan [deploy/deploy.sh](../deploy/deploy.sh) untuk pembaruan kode (`down` -> `git pull` -> `composer install --no-dev` -> `migrate --force` -> `optimize` + `filament:optimize` -> `queue:restart` -> `reload php8.3-fpm` -> `up` -> `portal:preflight`).
+  - Jalankan `php artisan portal:preflight` dan `bash scripts/smoke.sh https://demo-prototipe-ta.example.test` untuk memastikan seluruh pemeriksaan `PASS` sebelum dibuka ke penguji.

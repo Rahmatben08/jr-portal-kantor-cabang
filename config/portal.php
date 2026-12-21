@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'trusted_proxies' => env('TRUSTED_PROXIES', ''),
+
     'consultation' => [
         // Batas pengajuan konsultasi per IP per jendela waktu
         'submit_rate_limit_max_attempts' => (int) env('CONSULTATION_RATE_LIMIT_MAX_ATTEMPTS', 5),
