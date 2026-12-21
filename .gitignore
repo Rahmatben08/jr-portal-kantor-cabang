@@ -36,6 +36,7 @@
 /storage/pail
 /vendor
 /docs/sumber-regulasi/
+/docs/evidence/screenshots/*.png
 _ide_helper.php
 Homestead.json
 Homestead.yaml
