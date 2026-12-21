@@ -10,6 +10,7 @@ final class Branding
      * @return array{
      *     show_official_logo: bool,
      *     logo_url: ?string,
+     *     dark_bg_logo_url: ?string,
      *     portal_name: string,
      *     subtitle: string,
      *     official_logo_clause: string
@@ -18,13 +19,16 @@ final class Branding
     public static function resolve(): array
     {
         $logoRelativePath = ltrim((string) config('branding.logo_path', 'images/merek/jasa-raharja-logo.png'), '/');
+        $darkBgRelativePath = ltrim((string) config('branding.dark_bg_logo_path', ''), '/');
         $flagEnabled = filter_var(config('branding.show_official_logo', false), FILTER_VALIDATE_BOOLEAN);
         $logoExists = $logoRelativePath !== '' && is_file(self::resolvePublicFilePath($logoRelativePath));
+        $darkBgExists = $darkBgRelativePath !== '' && is_file(self::resolvePublicFilePath($darkBgRelativePath));
         $showOfficialLogo = $flagEnabled && $logoExists;
 
         return [
             'show_official_logo' => $showOfficialLogo,
             'logo_url' => $showOfficialLogo ? asset($logoRelativePath) : null,
+            'dark_bg_logo_url' => ($flagEnabled && $darkBgExists) ? asset($darkBgRelativePath) : null,
             'portal_name' => (string) config('branding.portal_name', 'Portal Informasi Kantor Cabang'),
             'subtitle' => (string) config('branding.subtitle', 'Prototipe penelitian, bukan situs resmi PT Jasa Raharja'),
             'official_logo_clause' => (string) config(

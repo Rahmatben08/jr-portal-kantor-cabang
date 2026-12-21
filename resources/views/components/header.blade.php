@@ -15,7 +15,7 @@
                         alt="Logo objek penelitian"
                         width="44"
                         height="44"
-                        class="w-[38px] h-[38px] sm:w-11 sm:h-11 object-contain shrink-0"
+                        class="w-10 h-10 sm:w-11 sm:h-11 object-contain shrink-0"
                     >
                 @else
                     <span

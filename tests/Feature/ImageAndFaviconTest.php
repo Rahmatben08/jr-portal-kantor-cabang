@@ -117,9 +117,15 @@ test('saat APP_SHOW_OFFICIAL_LOGO=true dengan berkas sementara tersedia logo dan
 
         $adminLoginHtml = (string) $this->get('/admin/login')->assertOk()->getContent();
         expect($adminLoginHtml)->toContain('images/merek/jasa-raharja-logo.png')
+            ->and($adminLoginHtml)->toContain('data-branding-logo-container="admin-login"')
             ->and($adminLoginHtml)->toContain('alt="Logo objek penelitian"')
-            ->and($adminLoginHtml)->toContain('width="38"')
-            ->and($adminLoginHtml)->toContain('height="38"');
+            ->and($adminLoginHtml)->toContain('height: 40px')
+            ->and($adminLoginHtml)->not->toContain('<html lang="id" class="dark">');
+
+        $adminBrandHtml = view('filament.hooks.admin-brand-logo')->render();
+        expect($adminBrandHtml)->toContain('data-branding-logo-container="admin"')
+            ->and($adminBrandHtml)->toContain('height: 34px')
+            ->and($adminBrandHtml)->toContain('images/merek/jasa-raharja-logo.png');
 
         $disclaimerHtml = (string) $this->get('/penafian')->assertOk()->getContent();
         expect($disclaimerHtml)->toContain('atas izin untuk keperluan penelitian akademik (tugas akhir)')
@@ -127,6 +133,22 @@ test('saat APP_SHOW_OFFICIAL_LOGO=true dengan berkas sementara tersedia logo dan
             ->and($disclaimerHtml)->toContain('(Data Fiktif)')
             ->and($disclaimerHtml)->toContain('bukan data resmi');
     });
+});
+
+test('panel admin menonaktifkan mode gelap dan fallback inisial netral dirender saat APP_SHOW_OFFICIAL_LOGO=false', function (): void {
+    config(['branding.show_official_logo' => false]);
+
+    $configuredPanel = (new AdminPanelProvider(app()))->panel(Panel::make());
+    expect($configuredPanel->hasDarkMode())->toBeFalse();
+
+    $adminBrandHtml = view('filament.hooks.admin-brand-logo')->render();
+    expect($adminBrandHtml)->toContain('data-branding-placeholder="admin-topbar"')
+        ->and($adminBrandHtml)->toContain('JR')
+        ->and($adminBrandHtml)->not->toContain('jasa-raharja-logo');
+
+    $loginHtml = (string) $this->get('/admin/login')->assertOk()->getContent();
+    expect($loginHtml)->toContain('data-branding-placeholder="admin-login-header"')
+        ->and($loginHtml)->not->toContain('class="fi dark');
 });
 
 test('saat APP_SHOW_OFFICIAL_LOGO=true tetapi berkas fisik tidak ada sistem menampilkan fallback netral tanpa tag img rusak', function (): void {

@@ -194,4 +194,25 @@
         flex-direction: row-reverse;
         justify-content: flex-end;
     }
+
+    /* Kontras Tabel & Tombol Sekunder (Batal / Kembalikan Semula) di Mode Terang */
+    .fi-panel-admin .fi-ta-table th,
+    .fi-panel-admin .fi-ta-table th span,
+    .fi-panel-admin .fi-ta-table td,
+    .fi-panel-admin .fi-ta-table td span,
+    .fi-panel-admin .fi-ta-text-item {
+        color: #0F172A;
+    }
+
+    .fi-panel-admin .fi-btn.fi-color-gray:not(.fi-outlined) {
+        background-color: #FFFFFF !important;
+        color: #0F172A !important;
+        border: 1px solid #94A3B8 !important;
+        box-shadow: none !important;
+    }
+
+    .fi-panel-admin .fi-btn.fi-color-gray:not(.fi-outlined):hover {
+        background-color: #F1F5F9 !important;
+        color: #0B4F8A !important;
+    }
 </style>

@@ -23,6 +23,8 @@ return [
 
     'logo_path' => env('BRANDING_LOGO_PATH', 'images/merek/jasa-raharja-logo.png'),
 
+    'dark_bg_logo_path' => env('BRANDING_DARK_BG_LOGO_PATH'),
+
     'photo_dir' => env('BRANDING_PHOTO_DIR', 'images/merek/foto'),
 
     'public_base_path' => null,

@@ -7,7 +7,6 @@ use App\Filament\Pages\Auth\Login;
 use App\Filament\Widgets\StatsOverviewWidget;
 use App\Filament\Widgets\TopicChartWidget;
 use App\Http\Middleware\EnsureAdminMultiFactorAuthentication;
-use App\Support\Branding;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
@@ -37,6 +36,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login(Login::class)
             ->profile()
+            ->darkMode(false)
             ->topNavigation()
             ->multiFactorAuthentication([
                 AppAuthentication::make()
@@ -45,12 +45,8 @@ class AdminPanelProvider extends PanelProvider
             ], isRequired: true)
             ->multiFactorAuthenticationRequiredMiddlewareName(EnsureAdminMultiFactorAuthentication::class)
             ->brandName('Portal Kantor Cabang, Panel Petugas')
-            ->brandLogo(static function (): ?string {
-                $branding = Branding::resolve();
-
-                return $branding['show_official_logo'] ? $branding['logo_url'] : null;
-            })
-            ->brandLogoHeight('2.5rem')
+            ->brandLogo(static fn (): View => view('filament.hooks.admin-brand-logo'))
+            ->brandLogoHeight('2.75rem')
             ->favicon(asset('favicon.svg'))
             ->font('Public Sans', provider: LocalFontProvider::class)
             ->defaultAvatarProvider(LocalSvgAvatarProvider::class)

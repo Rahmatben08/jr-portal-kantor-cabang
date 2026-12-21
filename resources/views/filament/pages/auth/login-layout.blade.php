@@ -8,6 +8,7 @@
     $branding = Branding::resolve();
     $showOfficialLogo = $branding['show_official_logo'];
     $logoUrl = $branding['logo_url'];
+    $darkBgLogoUrl = $branding['dark_bg_logo_url'];
     $isChallengingMfa = is_object($livewire) && method_exists($livewire, 'isChallengingMultiFactor')
         ? (bool) $livewire->isChallengingMultiFactor()
         : false;
@@ -192,23 +193,35 @@
         <header class="bg-[#0B4F8A] h-[68px] shrink-0">
             <div class="max-w-[1280px] mx-auto h-full px-5 lg:px-8 flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3 min-w-0">
-                    @if ($showOfficialLogo && $logoUrl)
+                    @if ($darkBgLogoUrl)
                         <img
-                            src="{{ $logoUrl }}"
+                            src="{{ $darkBgLogoUrl }}"
                             alt="Logo objek penelitian"
-                            width="38"
-                            height="38"
-                            class="w-[38px] h-[38px] object-contain shrink-0"
+                            width="40"
+                            height="40"
+                            class="h-[40px] w-auto object-contain shrink-0"
                         >
+                    @elseif ($showOfficialLogo && $logoUrl)
+                        <span
+                            data-branding-logo-container="admin-login"
+                            style="background-color: #FFFFFF; padding: 4px 6px; border-radius: 8px;"
+                            class="inline-flex items-center justify-center shrink-0"
+                        >
+                            <img
+                                src="{{ $logoUrl }}"
+                                alt="Logo objek penelitian"
+                                style="height: 40px; width: auto;"
+                                class="object-contain"
+                            >
+                        </span>
                     @else
                         <span
                             data-branding-placeholder="admin-login-header"
                             aria-hidden="true"
-                            class="w-[38px] h-[38px] rounded-full bg-white/15 border border-white/30 text-white inline-flex items-center justify-center shrink-0"
+                            style="background-color: #FFFFFF; color: #0B4F8A;"
+                            class="w-[40px] h-[40px] rounded-[8px] font-bold text-[14px] inline-flex items-center justify-center shrink-0"
                         >
-                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
-                            </svg>
+                            JR
                         </span>
                     @endif
 

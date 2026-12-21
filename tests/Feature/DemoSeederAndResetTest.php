@@ -229,3 +229,13 @@ test('demo:reset --dry-run tidak menulis ke database dan --legacy membersihkan d
         ->and(Consultation::query()->where('ticket_code', 'KS-20261121-ZES7')->exists())->toBeFalse()
         ->and(Consultation::query()->count())->toBe(12);
 });
+
+test('kantor demo memiliki kode pos dan koordinat fiktif sekitar wilayahnya', function (): void {
+    $this->seed(SettingSeeder::class);
+    $this->seed(DemoSeeder::class);
+
+    $palembang = Office::query()->where('slug', 'demo-cabang-palembang')->firstOrFail();
+    expect($palembang->postal_code)->toBe('30135')
+        ->and((float) $palembang->latitude)->toBeLessThan(0.0)
+        ->and((float) $palembang->longitude)->toBeGreaterThan(100.0);
+});

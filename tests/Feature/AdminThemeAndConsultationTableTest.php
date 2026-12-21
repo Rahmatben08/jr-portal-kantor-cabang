@@ -79,9 +79,11 @@ test('panel admin mengaktifkan topNavigation, brandName sesuai spesifikasi, kend
     expect($panel->hasTopNavigation())->toBeTrue()
         ->and($panel->getBrandName())->toBe('Portal Kantor Cabang, Panel Petugas');
 
-    // Default APP_SHOW_OFFICIAL_LOGO=false -> fallback nama teks (brandLogo null)
+    // Default APP_SHOW_OFFICIAL_LOGO=false -> fallback inisial netral di bar biru
     config(['branding.show_official_logo' => false]);
-    expect((new AdminPanelProvider(app()))->panel(Panel::make())->getBrandLogo())->toBeNull();
+    $fallbackBrandHtml = (string) (new AdminPanelProvider(app()))->panel(Panel::make())->getBrandLogo();
+    expect($fallbackBrandHtml)->toContain('data-branding-placeholder="admin-topbar"')
+        ->and($fallbackBrandHtml)->not->toContain('jasa-raharja-logo');
 
     // Saat APP_SHOW_OFFICIAL_LOGO=true dan berkas ada -> brandLogo berisi URL berkas logo
     $tempLogoRel = 'images/merek/admin-temp-logo-test.svg';

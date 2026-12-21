@@ -24,6 +24,9 @@
    - **Perbaikan:** Mempublikasikan/menyesuaikan [resources/views/vendor/livewire/tailwind.blade.php](../../../resources/views/vendor/livewire/tailwind.blade.php) untuk menambahkan `role="link"` pada elemen `<span>` tombol paginasi nonaktif (`previous` dan `next`), tanpa mengubah tampilan maupun desain.
    - **Sesudah:** `0` pelanggaran pada seluruh 7 halaman publik (`critical=0, serious=0, moderate=0, minor=0`).
 2. **Temuan `moderate` dan `minor`:** `0` temuan di seluruh 7 halaman publik.
+3. **Pemeriksaan Mode Gelap (`colorScheme: 'dark'`) pada Halaman Publik (Tahap 6e):** Seluruh 6 rute publik (`/`, `/kantor`, `/panduan-santunan`, `/konsultasi`, `/konsultasi/lacak`, `/dasar-hukum`) mencatat `0` pelanggaran `color-contrast` setelah menghapus kelas `dark:*` bawaan dari template paginasi Livewire.
+4. **Audit Halaman Admin Ubah Kantor (`/admin/offices/{id}/edit`, Mode Terang):**
+   - Hasil `axe-core`: `critical = 1` (`button-name`: 4 tombol ikon bawaan Filament), `serious = 2` (`list`: 1, `listitem`: 4 pada navigasi grup topbar bawaan Filament), `moderate = 0`, `minor = 1` (`empty-table-header`: 1 kolom header checkbox/aksi tabel relation manager bawaan Filament), serta **`0` pelanggaran `color-contrast`** (tabel jadwal dan tombol `Batal` terbaca jelas).
 
 ## Berkas Bukti Mentah
 - Sebelum perbaikan: `docs/evidence/axe-before.json`
