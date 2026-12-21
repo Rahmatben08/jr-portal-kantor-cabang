@@ -96,6 +96,11 @@ test('saat APP_SHOW_OFFICIAL_LOGO=true dengan berkas sementara tersedia logo dan
         $homeHtml = (string) $this->get('/')->assertOk()->getContent();
         expect($homeHtml)->toContain('images/merek/jasa-raharja-logo.png')
             ->and($homeHtml)->toContain('alt="Logo objek penelitian"')
+            ->and($homeHtml)->toContain('Prototipe penelitian, bukan situs resmi PT Jasa Raharja')
+            ->and($homeHtml)->toContain('Tentang portal ini')
+            ->and($homeHtml)->toContain('/penafian')
+            ->and($homeHtml)->toContain('/kanal-resmi')
+            ->and($homeHtml)->toContain('<link rel="icon" href="/favicon.svg" type="image/svg+xml">')
             ->and($homeHtml)->toContain('kantor-pusat-papan-nama-400.webp 400w')
             ->and($homeHtml)->toContain('kantor-pusat-papan-nama-800.webp 800w')
             ->and($homeHtml)->toContain('alt="Papan nama dan gedung Kantor Pusat Jasa Raharja"')
@@ -105,6 +110,10 @@ test('saat APP_SHOW_OFFICIAL_LOGO=true dengan berkas sementara tersedia logo dan
             ->and($homeHtml)->toContain('object-cover')
             ->and($homeHtml)->toContain('Foto: Kantor Pusat (bukan kantor cabang)')
             ->and($homeHtml)->toContain('Logo: objek penelitian');
+
+        $configuredPanel = (new AdminPanelProvider(app()))->panel(Panel::make());
+        expect((string) $configuredPanel->getFavicon())->toContain('favicon.svg')
+            ->and((string) $configuredPanel->getFavicon())->not->toContain('jasa-raharja-logo');
 
         $adminLoginHtml = (string) $this->get('/admin/login')->assertOk()->getContent();
         expect($adminLoginHtml)->toContain('images/merek/jasa-raharja-logo.png')

@@ -1,0 +1,30 @@
+# Ringkasan Audit Aksesibilitas `axe-core` (Tahap 6)
+
+- **Tanggal Pengukuran:** 2026-12-21
+- **Perkakas:** `@axe-core/playwright` v`4.14.1` (`axe-core` v`4.14.1`, `devDependencies` di `package.json`), dijalankan melalui `scripts/evidence/axe-audit.mjs` pada Chromium lokal (`1280x800`, `APP_SHOW_OFFICIAL_LOGO=true`).
+- **Cakupan Halaman (7 halaman publik):** `/`, `/kantor`, `/kantor/demo-cabang-palembang`, `/panduan-santunan` (sampai hasil wizard), `/konsultasi`, `/konsultasi/lacak`, `/dasar-hukum`.
+
+## Ringkasan Pelanggaran Sebelum vs Sesudah Perbaikan
+
+| Halaman | Sebelum (`critical / serious / moderate / minor`) | Sesudah (`critical / serious / moderate / minor`) |
+| :--- | :---: | :---: |
+| `/` (Beranda) | `0 / 0 / 0 / 0` | `0 / 0 / 0 / 0` |
+| `/kantor` (Direktori Kantor) | `0 / 1 / 0 / 0` | `0 / 0 / 0 / 0` |
+| `/kantor/demo-cabang-palembang` | `0 / 0 / 0 / 0` | `0 / 0 / 0 / 0` |
+| `/panduan-santunan` (Hasil Wizard) | `0 / 0 / 0 / 0` | `0 / 0 / 0 / 0` |
+| `/konsultasi` (Formulir Konsultasi) | `0 / 0 / 0 / 0` | `0 / 0 / 0 / 0` |
+| `/konsultasi/lacak` (Lacak Konsultasi) | `0 / 0 / 0 / 0` | `0 / 0 / 0 / 0` |
+| `/dasar-hukum` (Dasar Hukum) | `0 / 0 / 0 / 0` | `0 / 0 / 0 / 0` |
+| **Total** | **`0 / 1 / 0 / 0`** | **`0 / 0 / 0 / 0`** |
+
+## Detail Temuan & Perbaikan
+
+1. **`aria-prohibited-attr` (`serious`, 1 node pada `/kantor`):**
+   - **Sebelum:** Template paginasi bawaan Livewire merender `<span aria-disabled="true" aria-label="pagination.previous">` tanpa atribut `role` yang valid sehingga `aria-label` pada `<span>` melanggar aturan ARIA (`aria-prohibited-attr`).
+   - **Perbaikan:** Mempublikasikan/menyesuaikan [resources/views/vendor/livewire/tailwind.blade.php](../../../resources/views/vendor/livewire/tailwind.blade.php) untuk menambahkan `role="link"` pada elemen `<span>` tombol paginasi nonaktif (`previous` dan `next`), tanpa mengubah tampilan maupun desain.
+   - **Sesudah:** `0` pelanggaran pada seluruh 7 halaman publik (`critical=0, serious=0, moderate=0, minor=0`).
+2. **Temuan `moderate` dan `minor`:** `0` temuan di seluruh 7 halaman publik.
+
+## Berkas Bukti Mentah
+- Sebelum perbaikan: `docs/evidence/axe-before.json`
+- Sesudah perbaikan: `docs/evidence/axe-after.json`

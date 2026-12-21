@@ -1,0 +1,92 @@
+{
+  "measured_at": "2026-12-21T11:13:11.720Z",
+  "base_url": "http://127.0.0.1:8032",
+  "axe_playwright_version": "4.14.1",
+  "axe_core_version": "4.14.1",
+  "dev_dependency": "^4.14.1",
+  "total_violations_by_impact": {
+    "critical": 0,
+    "serious": 0,
+    "moderate": 0,
+    "minor": 0
+  },
+  "pages": [
+    {
+      "name": "Beranda",
+      "path": "/",
+      "counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "violations": []
+    },
+    {
+      "name": "Direktori Kantor",
+      "path": "/kantor",
+      "counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "violations": []
+    },
+    {
+      "name": "Profil Kantor Demo",
+      "path": "/kantor/demo-cabang-palembang",
+      "counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "violations": []
+    },
+    {
+      "name": "Wizard Santunan (Hasil)",
+      "path": "/panduan-santunan",
+      "counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "violations": []
+    },
+    {
+      "name": "Formulir Konsultasi",
+      "path": "/konsultasi",
+      "counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "violations": []
+    },
+    {
+      "name": "Lacak Konsultasi",
+      "path": "/konsultasi/lacak",
+      "counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "violations": []
+    },
+    {
+      "name": "Dasar Hukum",
+      "path": "/dasar-hukum",
+      "counts": {
+        "critical": 0,
+        "serious": 0,
+        "moderate": 0,
+        "minor": 0
+      },
+      "violations": []
+    }
+  ]
+}

@@ -1,0 +1,346 @@
+{
+  "measured_at": "2026-12-21T11:18:10.933Z",
+  "environment_label": "uji lokal",
+  "base_url": "http://127.0.0.1:8032",
+  "lighthouse_version": "13.9.1",
+  "runs_per_profile": 3,
+  "seo_excluded_note": "Kategori SEO tidak dilaporkan karena APP_ALLOW_INDEXING=false (noindex) memang disengaja.",
+  "results": [
+    {
+      "name": "Beranda",
+      "path": "/",
+      "profile": "mobile",
+      "runs": 3,
+      "performance_runs": [
+        100,
+        99,
+        100
+      ],
+      "performance_median": 100,
+      "accessibility_runs": [
+        100,
+        100,
+        100
+      ],
+      "accessibility_median": 100,
+      "best_practices_runs": [
+        100,
+        100,
+        100
+      ],
+      "best_practices_median": 100
+    },
+    {
+      "name": "Beranda",
+      "path": "/",
+      "profile": "desktop",
+      "runs": 3,
+      "performance_runs": [
+        98,
+        97,
+        98
+      ],
+      "performance_median": 98,
+      "accessibility_runs": [
+        100,
+        100,
+        100
+      ],
+      "accessibility_median": 100,
+      "best_practices_runs": [
+        100,
+        100,
+        100
+      ],
+      "best_practices_median": 100
+    },
+    {
+      "name": "Direktori Kantor",
+      "path": "/kantor",
+      "profile": "mobile",
+      "runs": 3,
+      "performance_runs": [
+        100,
+        92,
+        100
+      ],
+      "performance_median": 100,
+      "accessibility_runs": [
+        100,
+        100,
+        100
+      ],
+      "accessibility_median": 100,
+      "best_practices_runs": [
+        100,
+        100,
+        100
+      ],
+      "best_practices_median": 100
+    },
+    {
+      "name": "Direktori Kantor",
+      "path": "/kantor",
+      "profile": "desktop",
+      "runs": 3,
+      "performance_runs": [
+        70,
+        70,
+        71
+      ],
+      "performance_median": 70,
+      "accessibility_runs": [
+        97,
+        97,
+        97
+      ],
+      "accessibility_median": 97,
+      "best_practices_runs": [
+        100,
+        100,
+        100
+      ],
+      "best_practices_median": 100
+    },
+    {
+      "name": "Profil Kantor Demo",
+      "path": "/kantor/demo-cabang-palembang",
+      "profile": "mobile",
+      "runs": 3,
+      "performance_runs": [
+        100,
+        99,
+        100
+      ],
+      "performance_median": 100,
+      "accessibility_runs": [
+        100,
+        100,
+        100
+      ],
+      "accessibility_median": 100,
+      "best_practices_runs": [
+        100,
+        100,
+        100
+      ],
+      "best_practices_median": 100
+    },
+    {
+      "name": "Profil Kantor Demo",
+      "path": "/kantor/demo-cabang-palembang",
+      "profile": "desktop",
+      "runs": 3,
+      "performance_runs": [
+        98,
+        98,
+        98
+      ],
+      "performance_median": 98,
+      "accessibility_runs": [
+        100,
+        100,
+        100
+      ],
+      "accessibility_median": 100,
+      "best_practices_runs": [
+        100,
+        100,
+        100
+      ],
+      "best_practices_median": 100
+    },
+    {
+      "name": "Wizard Santunan",
+      "path": "/panduan-santunan",
+      "profile": "mobile",
+      "runs": 3,
+      "performance_runs": [
+        100,
+        100,
+        100
+      ],
+      "performance_median": 100,
+      "accessibility_runs": [
+        100,
+        100,
+        100
+      ],
+      "accessibility_median": 100,
+      "best_practices_runs": [
+        100,
+        100,
+        100
+      ],
+      "best_practices_median": 100
+    },
+    {
+      "name": "Wizard Santunan",
+      "path": "/panduan-santunan",
+      "profile": "desktop",
+      "runs": 3,
+      "performance_runs": [
+        73,
+        98,
+        72
+      ],
+      "performance_median": 73,
+      "accessibility_runs": [
+        100,
+        100,
+        100
+      ],
+      "accessibility_median": 100,
+      "best_practices_runs": [
+        100,
+        100,
+        100
+      ],
+      "best_practices_median": 100
+    },
+    {
+      "name": "Formulir Konsultasi",
+      "path": "/konsultasi",
+      "profile": "mobile",
+      "runs": 3,
+      "performance_runs": [
+        100,
+        100,
+        100
+      ],
+      "performance_median": 100,
+      "accessibility_runs": [
+        100,
+        100,
+        100
+      ],
+      "accessibility_median": 100,
+      "best_practices_runs": [
+        100,
+        100,
+        100
+      ],
+      "best_practices_median": 100
+    },
+    {
+      "name": "Formulir Konsultasi",
+      "path": "/konsultasi",
+      "profile": "desktop",
+      "runs": 3,
+      "performance_runs": [
+        96,
+        97,
+        96
+      ],
+      "performance_median": 96,
+      "accessibility_runs": [
+        100,
+        100,
+        100
+      ],
+      "accessibility_median": 100,
+      "best_practices_runs": [
+        100,
+        100,
+        100
+      ],
+      "best_practices_median": 100
+    },
+    {
+      "name": "Lacak Konsultasi",
+      "path": "/konsultasi/lacak",
+      "profile": "mobile",
+      "runs": 3,
+      "performance_runs": [
+        94,
+        94,
+        100
+      ],
+      "performance_median": 94,
+      "accessibility_runs": [
+        100,
+        100,
+        100
+      ],
+      "accessibility_median": 100,
+      "best_practices_runs": [
+        100,
+        100,
+        100
+      ],
+      "best_practices_median": 100
+    },
+    {
+      "name": "Lacak Konsultasi",
+      "path": "/konsultasi/lacak",
+      "profile": "desktop",
+      "runs": 3,
+      "performance_runs": [
+        72,
+        73,
+        73
+      ],
+      "performance_median": 73,
+      "accessibility_runs": [
+        100,
+        100,
+        100
+      ],
+      "accessibility_median": 100,
+      "best_practices_runs": [
+        100,
+        100,
+        100
+      ],
+      "best_practices_median": 100
+    },
+    {
+      "name": "Dasar Hukum",
+      "path": "/dasar-hukum",
+      "profile": "mobile",
+      "runs": 3,
+      "performance_runs": [
+        100,
+        100,
+        100
+      ],
+      "performance_median": 100,
+      "accessibility_runs": [
+        100,
+        100,
+        100
+      ],
+      "accessibility_median": 100,
+      "best_practices_runs": [
+        100,
+        100,
+        100
+      ],
+      "best_practices_median": 100
+    },
+    {
+      "name": "Dasar Hukum",
+      "path": "/dasar-hukum",
+      "profile": "desktop",
+      "runs": 3,
+      "performance_runs": [
+        98,
+        98,
+        98
+      ],
+      "performance_median": 98,
+      "accessibility_runs": [
+        100,
+        100,
+        100
+      ],
+      "accessibility_median": 100,
+      "best_practices_runs": [
+        100,
+        100,
+        100
+      ],
+      "best_practices_median": 100
+    }
+  ]
+}

@@ -51,12 +51,7 @@ class AdminPanelProvider extends PanelProvider
                 return $branding['show_official_logo'] ? $branding['logo_url'] : null;
             })
             ->brandLogoHeight('2.5rem')
-            ->favicon(static function (): string {
-                $branding = Branding::resolve();
-                $logoUrl = $branding['show_official_logo'] ? $branding['logo_url'] : null;
-
-                return $logoUrl ?? asset('favicon.svg');
-            })
+            ->favicon(asset('favicon.svg'))
             ->font('Public Sans', provider: LocalFontProvider::class)
             ->defaultAvatarProvider(LocalSvgAvatarProvider::class)
             ->colors([
