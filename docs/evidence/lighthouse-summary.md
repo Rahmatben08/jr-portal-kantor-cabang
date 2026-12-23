@@ -39,4 +39,4 @@
 | `/dasar-hukum` | Mobile / Desktop | | | |
 
 ## Berkas Mentah
-Seluruh 42 berkas JSON mentah (`01-beranda-mobile-run1.json` s.d. `07-dasar-hukum-desktop-run3.json`, ukuran maksimal `765 KB`) dan ringkasan `summary.json` tersimpan di `docs/evidence/lighthouse/`.
+Ringkasan angka terverifikasi dilacak di repositori pada `docs/evidence/lighthouse/summary.json`, sedangkan 42 berkas JSON mentah (`01-beranda-mobile-run1.json` s.d. `07-dasar-hukum-desktop-run3.json`, total `25,56 MB` > batas 10 MB) dikecualikan melalui `.gitignore` dan diarsipkan di luar repositori (`backups-jr-portal/lighthouse-raw-20261221/`).

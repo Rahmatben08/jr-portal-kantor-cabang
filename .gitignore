@@ -1,4 +1,5 @@
 *.log
+*.sql
 .DS_Store
 .env
 .env.*
@@ -38,6 +39,7 @@
 /vendor
 /docs/sumber-regulasi/
 /docs/evidence/screenshots/*.png
+/docs/evidence/lighthouse/*-run*.json
 _ide_helper.php
 Homestead.json
 Homestead.yaml

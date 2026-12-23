@@ -1,6 +1,6 @@
 {
-  "measured_at": "2026-12-21T11:13:11.720Z",
-  "base_url": "http://127.0.0.1:8032",
+  "measured_at": "2026-12-23T00:04:06.063Z",
+  "base_url": "http://127.0.0.1:8040",
   "axe_playwright_version": "4.14.1",
   "axe_core_version": "4.14.1",
   "dev_dependency": "^4.14.1",
