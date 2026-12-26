@@ -76,12 +76,13 @@ Pengujian Penerimaan Pengguna (*User Acceptance Testing* - UAT) dan pengukuran t
 5. Seeder Data Uji Simulasi (`UatScenarioSeeder.php`): Menyediakan data dummy fiktif tiket baru (`KS-UAT-BARU01`), tiket proses (`KS-UAT-PROS01`), dan tiket selesai (`KS-UAT-TUTUP1`) dengan PIN `123456`.
 
 *Status Data Pengujian Responden Lapangan:*
-- **Tingkat Keberhasilan Tugas (*Completion Rate*):** `[BELUM ADA DATA: menunggu sesi pengujian responden riil]`
-- **Rata-rata Waktu Tugas (*Mean Time on Task*):** `[BELUM ADA DATA: menunggu sesi pengujian responden riil]`
-- **Rata-rata Skor SUS Keseluruhan:** `[BELUM ADA DATA: menunggu sesi pengujian responden riil]`
-- **Kategori Adjective Rating SUS:** `[BELUM ADA DATA: menunggu sesi pengujian responden riil]`
+- **Tingkat Keberhasilan Tugas (*Completion Rate*):** belum dilaksanakan
+- **Rata-rata Waktu Tugas (*Mean Time on Task*):** belum dilaksanakan
+- **Rata-rata Skor SUS Keseluruhan:** belum dilaksanakan
+- **Kategori Adjective Rating SUS:** belum dilaksanakan
+- **Uji Server Produksi (VPS Nginx + PHP-FPM):** belum dilakukan (pengujian saat ini dilaksanakan pada lingkungan lokal Windows; demo sementara dapat dijalankan melalui Cloudflare Quick Tunnel dari laptop).
 
-*Catatan Integritas Akademik: Sesuai pedoman etika penelitian dan instruksi baku, seluruh kolom skor responden riil sengaja dikosongkan dan tidak direkayasa, untuk diisi secara empiris saat sesi uji coba lapangan bersama masyarakat dan petugas kantor cabang dilaksanakan.*
+*Catatan Integritas Akademik: Sesuai pedoman etika penelitian dan instruksi baku, seluruh kolom skor responden riil sengaja tidak diisi angka dan tidak direkayasa karena sesi pengujian lapangan bersama masyarakat dan petugas kantor cabang belum dilaksanakan.*
 
 ---
 
