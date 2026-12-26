@@ -1,7 +1,7 @@
-# Rujukan Angka Final untuk Laporan Tugas Akhir (`v1.0-sidang`)
+# Rujukan Angka Final untuk Laporan Tugas Akhir (`v1.0.1-sidang`)
 
-- **Tanggal Pembekuan:** 2026-12-23
-- **Cabang / Tag Rilis:** `revisi-sidang` / `v1.0-sidang`
+- **Tanggal Pembekuan:** 2026-12-26 (pembekuan awal `v1.0-sidang`: `2026-12-23`)
+- **Cabang / Tag Rilis:** `revisi-sidang` / `v1.0.1-sidang` (tag `v1.0-sidang` tetap utuh pada `46bc61f`)
 - **Aturan Keterlacakan:** Setiap angka dan status di bawah ini mencantumkan sumber berkas atau perintah verifikasi beserta tanggal pengukurannya.
 
 ---
@@ -35,15 +35,15 @@
 
 | Pemeriksaan | Hasil / Angka Terukur | Sumber (Perintah) | Tanggal |
 | :--- | :--- | :--- | :--- |
-| Jumlah Berkas Uji (`*Test.php`) | `38` berkas | `(Get-ChildItem tests -Recurse -Filter "*Test.php").Count` | 2026-12-23 |
-| Total Kasus Uji Pest (`composer test`) | `245` tes lulus, `0` gagal (`100%` lulus) | `composer test` (`jr_portal_testing`) | 2026-12-23 |
-| Total Asersi Pest (`composer test`) | `2.512` asersi | `composer test` (`jr_portal_testing`) | 2026-12-23 |
-| Durasi Eksekusi Rangkaian Tes | `52.100 ms` (`52,10` detik pada run verifikasi akhir Tahap 9) | `composer test` | 2026-12-23 |
-| Gaya Kode PSR-12/Laravel (`composer lint`) | `passed` (`0` pelanggaran gaya kode) | `composer lint` (`vendor/bin/pint --test`) | 2026-12-23 |
-| Analisis Statis (`composer analyse`) | `passed`, `0` error pada Level `5` | `composer analyse` (`phpstan.neon`) | 2026-12-23 |
-| Kompilasi Aset Produksi (`npm run build`) | Berhasil dalam `1,18` detik (CSS `80,18 kB` / gzip `15,44 kB`; JS `1,21 kB` / gzip `0,53 kB`) | `npm run build` | 2026-12-23 |
-| Pemeriksaan Pra-Terbang (`portal:preflight`) | Exit code `0` (`21` `PASS`, `2` `WARN` informatif, `0` `FAIL` pada simulasi env produksi) | `php -d opcache.enable_cli=1 artisan portal:preflight` | 2026-12-23 |
-| Uji Asap HTTP (`scripts/smoke.sh`) | `LULUS` (`8` rute publik & `/up` = `200`, header keamanan + `noindex` aktif, `/admin` = `302` ke `/admin/login`) | `bash scripts/smoke.sh http://127.0.0.1:8039` | 2026-12-23 |
+| Jumlah Berkas Uji (`*Test.php`) | `39` berkas | `(Get-ChildItem tests -Recurse -Filter "*Test.php").Count` | 2026-12-26 |
+| Total Kasus Uji Pest (`composer test`) | `246` tes lulus, `0` gagal (`100%` lulus) | `composer test` (`jr_portal_testing`) | 2026-12-26 |
+| Total Asersi Pest (`composer test`) | `2.537` asersi | `composer test` (`jr_portal_testing`) | 2026-12-26 |
+| Durasi Eksekusi Rangkaian Tes | `131.289 ms` (`131,29` detik pada run verifikasi akhir Tahap 9b) | `composer test` | 2026-12-26 |
+| Gaya Kode PSR-12/Laravel (`composer lint`) | `passed` (`0` pelanggaran gaya kode) | `composer lint` (`vendor/bin/pint --test`) | 2026-12-26 |
+| Analisis Statis (`composer analyse`) | `passed`, `0` error pada Level `5` | `composer analyse` (`phpstan.neon`) | 2026-12-26 |
+| Kompilasi Aset Produksi (`npm run build`) | Berhasil dalam `444 ms` (CSS `80,13 kB` / gzip `15,41 kB`; JS `1,21 kB` / gzip `0,53 kB`) | `npm run build` | 2026-12-26 |
+| Pemeriksaan Pra-Terbang (`portal:preflight`) | Exit code `0` (`21` `PASS`, `2` `WARN` informatif, `0` `FAIL` pada simulasi env produksi) | `php -d opcache.enable_cli=1 artisan portal:preflight` | 2026-12-26 |
+| Uji Asap HTTP (`scripts/smoke.sh`) | `LULUS` (`8` rute publik & `/up` = `200`, header keamanan + `noindex` aktif, `/admin` = `302` ke `/admin/login`) | `bash scripts/smoke.sh http://127.0.0.1:8040` | 2026-12-26 |
 | Jumlah Migrasi & Tabel PostgreSQL | `14` berkas migrasi -> `27` tabel (`18` tabel domain + `users` + `7` tabel infrastruktur Laravel + `migrations`) | `database/migrations/*.php`, `pg_tables` (`jr_portal`) | 2026-12-23 |
 
 ---
@@ -98,12 +98,12 @@ Sumber jadwal: `routes/console.php` (baris `19–30`), `database/data/settings.j
 ## (e) Hasil Audit Aksesibilitas `axe-core` (`@axe-core/playwright` v`4.14.1`)
 
 - **Sumber:** `docs/evidence/axe-before.json`, `docs/evidence/axe-after.json`, `docs/evidence/axe-summary.md`
-- **Tanggal Pengukuran:** `2026-12-21`
+- **Tanggal Pengukuran:** `2026-12-21` (diverifikasi ulang pascaperbaikan terjemahan Bahasa Indonesia pada **Tahap 6d**, `2026-12-23`)
 
 ### 1. Cakupan 7 Halaman Publik (Mode Terang & Mode Gelap)
 - **Daftar Halaman:** `/`, `/kantor`, `/kantor/demo-cabang-palembang`, `/panduan-santunan` (sampai layar hasil wizard), `/konsultasi`, `/konsultasi/lacak`, `/dasar-hukum`.
 - **Sebelum Perbaikan:** `critical = 0`, `serious = 1` (`aria-prohibited-attr` pada `span[aria-label="pagination.previous"]` di `/kantor`), `moderate = 0`, `minor = 0`.
-- **Sesudah Perbaikan (`resources/views/vendor/livewire/tailwind.blade.php`):** **`critical = 0`, `serious = 0`, `moderate = 0`, `minor = 0`** pada seluruh 7 halaman publik (serta **`0` pelanggaran `color-contrast`** saat diuji dengan emulasi `colorScheme: 'dark'`).
+- **Sesudah Perbaikan (`resources/views/vendor/livewire/tailwind.blade.php` + `lang/id/` & `lang/id.json`):** **`critical = 0`, `serious = 0`, `moderate = 0`, `minor = 0`** pada seluruh 7 halaman publik, `0` kunci terjemahan bocor (`PublicTranslationLeakTest`), serta **`0` pelanggaran `color-contrast`** saat diuji dengan emulasi `colorScheme: 'dark'`.
 
 ### 2. Halaman Admin Ubah Kantor (`/admin/offices/{id}/edit`, Dicatat Terpisah — Mode Terang)
 - **Hasil `axe-core`:** `critical = 1` (`button-name`: `4` tombol ikon bawaan Filament), `serious = 2` (`list`: `1`, `listitem`: `4` pada struktur grup navigasi topbar bawaan Filament), `moderate = 0`, `minor = 1` (`empty-table-header`: `1` header kolom aksi/checkbox relation manager Filament), serta **`0` pelanggaran `color-contrast`**.
@@ -112,7 +112,7 @@ Sumber jadwal: `routes/console.php` (baris `19–30`), `database/data/settings.j
 
 ## (f) Nilai Median Google Lighthouse v`13.9.1` (**Uji Lokal**)
 
-- **Sumber:** `docs/evidence/lighthouse-summary.md` & `docs/evidence/lighthouse/summary.json` (`3` run per halaman per profil, `APP_SHOW_OFFICIAL_LOGO=true`; kategori SEO sengaja tidak dilaporkan karena `APP_ALLOW_INDEXING=false` / `noindex`).
+- **Sumber:** `docs/evidence/lighthouse-summary.md` & `docs/evidence/lighthouse/summary.json` (`3` run per halaman per profil, `APP_SHOW_OFFICIAL_LOGO=true`; kategori SEO sengaja tidak dilaporkan karena `APP_ALLOW_INDEXING=false` / `noindex`). Berkas mentah `*-run*.json` (`25,56 MB`) diarsipkan di luar repo (`backups-jr-portal/lighthouse-raw-20261221/`) sejak **Tahap 6d** agar arsip kode tetap ramping.
 - **Tanggal Pengukuran:** `2026-12-21`
 
 | Halaman | Profil Mobile (Perf / A11y / BP) | Profil Desktop (Perf / A11y / BP) | Rincian 3 Run Performance (Mobile / Desktop) |
@@ -171,8 +171,8 @@ Sumber jadwal: `routes/console.php` (baris `19–30`), `database/data/settings.j
 
 ## (i) Ringkasan Rute Terdaftar (`php artisan route:list`)
 
-- **Sumber:** `php artisan route:list --json` & `routes/web.php` (Tanggal: `2026-12-23`)
-- **Total Rute Terdaftar:** **`63` rute** (`19` rute aplikasi di `routes/web.php`, `1` rute health `/up`, `32` rute panel Filament `/admin/*` & `/filament/*`, `9` rute internal Livewire, `2` rute storage lokal).
+- **Sumber:** `php artisan route:list --json` & `php artisan route:list --except-vendor --json` (Tanggal: `2026-12-26`)
+- **Total Rute Terdaftar:** **`63` rute** (tanpa flag `--except-vendor`), terdiri atas `45` rute aplikasi (`--except-vendor`, selaras dengan `45` rute / `46` baris pada `docs/evidence/routes.txt` Tahap 0) ditambah **`18` rute vendor** (`9` Livewire, `2` Filament export/import, `3` Filament auth/MFA/profil, `1` `/admin` dashboard vendor, `1` `/up` health check, `2` storage lokal). `45 + 18 = 63` rute.
 
 | Metode | URI | Nama Rute | Middleware Utama |
 | :--- | :--- | :--- | :--- |
@@ -195,10 +195,12 @@ Sumber jadwal: `routes/console.php` (baris `19–30`), `database/data/settings.j
 
 ---
 
-## (j) Status Pengujian Black-Box Manual & UAT (Tahap 7)
+## (j) Hasil Pengujian Black-Box & Status UAT (Tahap 7)
 
-- **Sumber:** Pemeriksaan direktori `docs/uat/` dan `docs/laporan/04-bab-4-hasil-dan-pembahasan.md` (Tanggal: `2026-12-23`)
-- **Status Aktual:**
+- **Sumber:** `docs/testing/black-box.csv`, `docs/testing/black-box.md`, direktori `docs/uat/`, dan `docs/laporan/04-bab-4-hasil-dan-pembahasan.md` (Tanggal: `2026-12-26`)
+- **Hasil Black-Box (`20` Kasus, `TC-01` s.d. `TC-20`):**
+  - **20 dari 20 kasus Lulus** (`19` Lulus penuh, `1` Lulus dengan catatan perilaku pada `TC-03`: koordinat tersimpan di DB tetapi tidak dicetak sebagai teks publik saat `maps_url` kosong, `0` Gagal).
+  - Kasus dieksekusi langsung melalui Playwright (`http://127.0.0.1:8040`) serta/atau diverifikasi melalui **tes otomatis Pest** (`7` berkas terkait: `72` tes, `577` asersi lulus; ditandai eksplisit `"diuji lewat tes otomatis"`, bukan `"manual"`).
+- **Status UAT Responden Nyata:**
   - Sesi UAT dengan responden masyarakat/petugas nyata **belum dilaksanakan** (empat penanda `[BELUM ADA DATA: menunggu sesi pengujian responden riil]` pada Bab IV tetap dipertahankan jujur tanpa angka karangan).
-  - Berkas tabel black-box terpisah `docs/testing/black-box.csv` belum dibuat (Tahap 7 dilewati pada iterasi ini); verifikasi fungsional, batas masukan, otorisasi lintas kantor, dan alur UI saat ini dibuktikan melalui `245` tes otomatis Pest (`38` berkas uji) serta `23` tangkapan layar Playwright (`scripts/evidence/screenshots.mjs`).
-  - Instrumen UAT (`docs/uat/01` s.d. `06`), templat kosong (`docs/uat/templat-jawaban-sus.csv`, `docs/uat/templat-observasi-tugas.csv`), serta perintah penghitung `php artisan uat:calculate-sus` sudah siap dipakai begitu responden nyata mengisi kuesioner.
+  - Instrumen UAT (`docs/uat/01` s.d. `07-google-form-dan-petunjuk-penguji.md`), templat kosong (`docs/uat/templat-jawaban-sus.csv`, `docs/uat/templat-observasi-tugas.csv`), serta perintah penghitung `php artisan uat:calculate-sus` sudah siap pakai. Berkas di `docs/uat/dummy/` berpenanda **contoh ilustrasi / DATA SIMULASI** dan tidak boleh dimasukkan ke hasil maupun laporan.
