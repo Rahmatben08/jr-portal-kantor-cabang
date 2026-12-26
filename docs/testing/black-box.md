@@ -3,14 +3,14 @@
 - **Tanggal Eksekusi:** 2026-12-26
 - **Lingkungan:** Uji lokal Windows (`http://127.0.0.1:8040`, `APP_ENV=production`, `APP_DEBUG=false`, OPcache CLI aktif) serta basis data uji terisolasi `jr_portal_testing` (Pest).
 - **Keterangan Verifikasi:** Kasus yang diverifikasi melalui Playwright dijalankan langsung pada browser Chromium; kasus yang hanya diverifikasi melalui rangkaian uji otomatis Pest ditandai secara eksplisit `"diuji lewat tes otomatis"` (bukan `"manual"`). Data lengkap 10 kolom tersedia pada [black-box.csv](black-box.csv).
-- **Hasil Ringkas:** **20 dari 20 kasus lulus** (`19` Lulus penuh, `1` Lulus dengan catatan perilaku `TC-03`, `0` Gagal). Rangkaian 7 berkas tes Pest terkait lulus seluruhnya (`72` tes, `577` asersi).
+- **Hasil Ringkas:** **20 dari 20 kasus lulus** (`18` Lulus penuh, `2` Lulus dengan catatan `TC-03` & `TC-04`, `0` Gagal). Rangkaian 7 berkas tes Pest terkait lulus seluruhnya (`72` tes, `577` asersi).
 
 | ID | Modul | Skenario | Hasil yang Diharapkan | Hasil Aktual | Status |
 | :--- | :--- | :--- | :--- | :--- | :---: |
 | **TC-01** | Direktori | Pencarian salah ketik (`palmbang`) | Menampilkan kantor di Palembang | 2 tautan profil kantor Palembang tampil tanpa pesan kosong (Playwright) | Lulus |
 | **TC-02** | Direktori | Filter provinsi & jenis kantor | Daftar tersaring & sinkron ke URL | 3 tautan kantor cabang Sumatera Selatan (`?province=...&type=branch`) | Lulus |
-| **TC-03** | Profil Kantor | Jadwal 7 hari, status & koordinat | HTTP 200, label fiktif, jadwal & status tampil | HTTP 200, 7/7 hari & lencana tampil; koordinat di DB tidak dicetak saat `maps_url` kosong | Lulus (catatan) |
-| **TC-04** | Wizard | Meninggal, lalu lintas jalan | Plafon Rp50 jt, 6 bulan, terverifikasi | Rp50 jt, 6 bulan, terverifikasi JDIH, UU 34/1964 & PP 18/1965 (PMK 16 lewat label JDIH Kemenkeu) | Lulus |
+| **TC-03** | Profil Kantor | Jadwal 7 hari, status & koordinat | HTTP 200, label fiktif, jadwal & status tampil | HTTP 200, 7/7 hari & lencana tampil; koordinat di DB tidak dicetak saat `maps_url` kosong | Lulus dengan catatan |
+| **TC-04** | Wizard | Meninggal, lalu lintas jalan | Plafon Rp50 jt, 6 bulan, terverifikasi, PMK 16 & PP 18 | Rp50 jt, 6 bulan, terverifikasi JDIH, UU 34/1964 & PP 18/1965 (PMK 16 hanya di label JDIH Kemenkeu) | Lulus dengan catatan |
 | **TC-05** | Wizard | Luka-luka, angkutan umum udara | Plafon perawatan Rp25 jt, 6 bulan | Rp25.000.000, batas 6 bulan, dan lencana terverifikasi JDIH tampil | Lulus |
 | **TC-06** | Wizard | Belum yakin (Skenario A vs B) | Perbandingan Skenario A & B + sitasi | Skenario A, B, UU No. 34/1964, dan PP No. 18/1965 tampil | Lulus |
 | **TC-07** | Konsultasi | Kirim valid & PIN sekali tampil | Tiket + PIN 1x, `no-store`, hilang saat reload | `KS-20261226-CEP7` dibuat, `no-store` aktif, reload menyembunyikan PIN | Lulus |
