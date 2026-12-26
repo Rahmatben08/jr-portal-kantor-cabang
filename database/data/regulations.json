@@ -9,8 +9,8 @@
     "effective_from": "1964-12-31",
     "effective_to": null,
     "status": "active",
-    "verified_at": "2026-12-14T00:00:00+00:00",
-    "needs_verification": false
+    "verified_at": null,
+    "needs_verification": true
   },
   {
     "code": "UU-34-1964",
@@ -22,8 +22,8 @@
     "effective_from": "1964-12-31",
     "effective_to": null,
     "status": "active",
-    "verified_at": "2026-12-14T00:00:00+00:00",
-    "needs_verification": false
+    "verified_at": null,
+    "needs_verification": true
   },
   {
     "code": "PP-17-1965",

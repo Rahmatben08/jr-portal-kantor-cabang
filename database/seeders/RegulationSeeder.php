@@ -49,7 +49,12 @@ class RegulationSeeder extends Seeder
             $isNewerSeedVerification = $seedVerifiedAt !== null
                 && ($existing->verified_at === null || $seedVerifiedAt->greaterThan($existing->verified_at));
 
-            if (($existing->verified_at === null && $existing->needs_verification) || $isNewerSeedVerification) {
+            $isLegacyUnverifiedSeed = $seedVerifiedAt === null
+                && ($data['needs_verification'] ?? true) === true
+                && $existing->verified_at !== null
+                && Carbon::parse($existing->verified_at)->utc()->format('Y-m-d H:i:s') === '2026-12-14 00:00:00';
+
+            if (($existing->verified_at === null && $existing->needs_verification) || $isNewerSeedVerification || $isLegacyUnverifiedSeed) {
                 $existing->update([
                     'title' => $data['title'],
                     'type' => $data['type'],

@@ -20,14 +20,22 @@
         ? $pubExpirationRule->value_number.' '.strtolower($pubExpirationRule->value_unit?->label() ?? 'bulan')
         : null;
 
-    $hasUnverified = $regulations->contains('needs_verification', true)
+    $evidencedCodes = ['PMK-15-2017', 'PMK-16-2017', 'PP-17-1965', 'PP-18-1965'];
+    $evidencedRegulations = $regulations->filter(static fn ($reg): bool => in_array($reg->code, $evidencedCodes, true));
+    $uu33 = $regulations->firstWhere('code', 'UU-33-1964');
+    $uu34 = $regulations->firstWhere('code', 'UU-34-1964');
+    $uu33Unverified = $uu33 === null || (bool) $uu33->needs_verification || blank($uu33->verified_at);
+    $uu34Unverified = $uu34 === null || (bool) $uu34->needs_verification || blank($uu34->verified_at);
+
+    $hasUnverified = $evidencedRegulations->contains('needs_verification', true)
+        || $evidencedRegulations->contains(static fn ($reg): bool => blank($reg->verified_at))
         || $allBenefits->contains('needs_verification', true)
         || $claimRulesCollection->contains('needs_verification', true);
-    $latestVerifiedAt = $regulations->pluck('verified_at')->filter()->max();
+    $latestVerifiedAt = $evidencedRegulations->pluck('verified_at')->filter()->max();
     $verifiedDateText = $latestVerifiedAt
         ? \Illuminate\Support\Carbon::parse($latestVerifiedAt)->timezone('Asia/Jakarta')->locale('id')->translatedFormat('j M Y')
         : null;
-    $sourceLabel = \App\Models\Regulation::sourceLabelsFromUrls($regulations->pluck('source_url')->all());
+    $sourceLabel = \App\Models\Regulation::sourceLabelsFromUrls($evidencedRegulations->pluck('source_url')->all());
     $pmk15Url = $regulations->firstWhere('code', 'PMK-15-2017')?->source_url;
     $jdihUrl = filled($pmk15Url)
         ? $pmk15Url
@@ -82,7 +90,7 @@
             @else
                 <div class="inline-flex items-center self-start bg-[#ECFDF5] border border-[#059669] rounded-[6px] px-3 py-1.5">
                     <p class="font-semibold text-[12px] leading-[18px] text-[#065F46]">
-                        Terverifikasi terhadap sumber resmi {{ $sourceLabel }}{{ $verifiedDateText ? ' (' . $verifiedDateText . ')' : '' }}
+                        Terverifikasi terhadap sumber resmi {{ $sourceLabel }}{{ $verifiedDateText ? ' (' . $verifiedDateText . ')' : '' }} untuk PMK 15/16 dan PP 17/18
                     </p>
                 </div>
             @endif
@@ -99,6 +107,11 @@
                     <p class="text-[14px] leading-[20px] text-[#334155]">
                         Melindungi penumpang sah angkutan umum darat, laut, danau, sungai, dan udara, sejak naik hingga tiba di tujuan yang sah.
                     </p>
+                    @if ($uu33Unverified)
+                        <p class="text-[12px] leading-[18px] text-[#64748B]">
+                            Rujukan dasar; belum dicocokkan dengan salinan resmi.
+                        </p>
+                    @endif
                 </div>
 
                 <div class="hidden lg:flex flex-col gap-3.5">
@@ -113,6 +126,11 @@
                     <p class="text-[16px] leading-[24px] text-[#475569]">
                         Mengatur jaminan bagi penumpang sah angkutan umum darat, laut, danau, sungai, dan udara, sejak naik hingga tiba di pelabuhan atau tujuan yang sah.
                     </p>
+                    @if ($uu33Unverified)
+                        <p class="text-[13px] leading-[20px] text-[#64748B]">
+                            Rujukan dasar; belum dicocokkan dengan salinan resmi.
+                        </p>
+                    @endif
                     <ul class="flex flex-col gap-2 text-[16px] leading-[24px]">
                         <li class="flex items-start gap-2.5">
                             <span class="font-bold text-[#0B4F8A]" aria-hidden="true">•</span>
@@ -144,6 +162,11 @@
                     <p class="text-[14px] leading-[20px] text-[#334155]">
                         Memberikan santunan bagi pihak ketiga yang menjadi korban kecelakaan akibat kendaraan bermotor lain. Tidak mencakup kecelakaan tunggal kendaraan pribadi.
                     </p>
+                    @if ($uu34Unverified)
+                        <p class="text-[12px] leading-[18px] text-[#64748B]">
+                            Rujukan dasar; belum dicocokkan dengan salinan resmi.
+                        </p>
+                    @endif
                 </div>
 
                 <div class="hidden lg:flex flex-col gap-3.5">
@@ -158,6 +181,11 @@
                     <p class="text-[16px] leading-[24px] text-[#475569]">
                         Mengatur jaminan bagi pihak ketiga di luar kendaraan bermotor penyebab kecelakaan lalu lintas ganda, termasuk pejalan kaki dan pengendara lain yang tertabrak.
                     </p>
+                    @if ($uu34Unverified)
+                        <p class="text-[13px] leading-[20px] text-[#64748B]">
+                            Rujukan dasar; belum dicocokkan dengan salinan resmi.
+                        </p>
+                    @endif
                     <ul class="flex flex-col gap-2 text-[16px] leading-[24px]">
                         <li class="flex items-start gap-2.5">
                             <span class="font-bold text-[#0B4F8A]" aria-hidden="true">•</span>
