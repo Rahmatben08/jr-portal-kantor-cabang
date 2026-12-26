@@ -46,8 +46,11 @@ test('seeder database berjalan idempoten tanpa menghasilkan duplikasi data', fun
 test('seluruh data aturan hukum dan santunan awal telah terverifikasi terhadap teks primer dan seeder melindungi ubahan admin', function (): void {
     $this->seed(DatabaseSeeder::class);
 
-    expect(Regulation::where('needs_verification', true)->count())->toBe(0)
-        ->and(Regulation::whereNull('verified_at')->count())->toBe(0)
+    $evidencedCodes = ['PMK-15-2017', 'PMK-16-2017', 'PP-17-1965', 'PP-18-1965'];
+    expect(Regulation::whereIn('code', $evidencedCodes)->where('needs_verification', true)->count())->toBe(0)
+        ->and(Regulation::whereIn('code', $evidencedCodes)->whereNull('verified_at')->count())->toBe(0)
+        ->and(Regulation::whereIn('code', ['UU-33-1964', 'UU-34-1964'])->where('needs_verification', true)->count())->toBe(2)
+        ->and(Regulation::whereIn('code', ['UU-33-1964', 'UU-34-1964'])->whereNull('verified_at')->count())->toBe(2)
         ->and(BenefitRule::where('needs_verification', true)->count())->toBe(0)
         ->and(BenefitRule::whereNull('verified_at')->count())->toBe(0)
         ->and(ClaimRule::where('needs_verification', true)->count())->toBe(0)

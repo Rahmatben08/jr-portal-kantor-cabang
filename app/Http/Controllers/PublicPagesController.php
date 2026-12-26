@@ -156,7 +156,12 @@ class PublicPagesController extends Controller
         }
 
         $faqItems = $query->orderBy('sort')->orderBy('id')->get();
-        $hasUnverified = Regulation::query()->where('needs_verification', true)->exists()
+        $hasUnverified = Regulation::query()
+            ->whereIn('code', ['PMK-15-2017', 'PMK-16-2017', 'PP-17-1965', 'PP-18-1965'])
+            ->where(static function ($q): void {
+                $q->where('needs_verification', true)->orWhereNull('verified_at');
+            })
+            ->exists()
             || BenefitRule::query()->where('needs_verification', true)->exists()
             || ClaimRule::query()->where('needs_verification', true)->exists();
 

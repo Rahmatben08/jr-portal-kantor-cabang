@@ -1,7 +1,7 @@
-# Rujukan Angka Final untuk Laporan Tugas Akhir (`v1.0.1-sidang`)
+# Rujukan Angka Final untuk Laporan Tugas Akhir (`v1.0.2-sidang`)
 
-- **Tanggal Pembekuan:** 2026-12-26 (pembekuan awal `v1.0-sidang`: `2026-12-23`)
-- **Cabang / Tag Rilis:** `revisi-sidang` / `v1.0.1-sidang` (tag `v1.0-sidang` tetap utuh pada `46bc61f`)
+- **Tanggal Pembekuan:** 2026-12-26 (pembekuan sebelumnya: `v1.0-sidang` `46bc61f`, `v1.0.1-sidang` `571ccd6`)
+- **Cabang / Tag Rilis:** `revisi-sidang` / `v1.0.2-sidang` (tag `v1.0-sidang` dan `v1.0.1-sidang` tetap utuh)
 - **Aturan Keterlacakan:** Setiap angka dan status di bawah ini mencantumkan sumber berkas atau perintah verifikasi beserta tanggal pengukurannya.
 
 ---
@@ -37,13 +37,13 @@
 | :--- | :--- | :--- | :--- |
 | Jumlah Berkas Uji (`*Test.php`) | `39` berkas | `(Get-ChildItem tests -Recurse -Filter "*Test.php").Count` | 2026-12-26 |
 | Total Kasus Uji Pest (`composer test`) | `246` tes lulus, `0` gagal (`100%` lulus) | `composer test` (`jr_portal_testing`) | 2026-12-26 |
-| Total Asersi Pest (`composer test`) | `2.537` asersi | `composer test` (`jr_portal_testing`) | 2026-12-26 |
-| Durasi Eksekusi Rangkaian Tes | `131.289 ms` (`131,29` detik pada run verifikasi akhir Tahap 9b) | `composer test` | 2026-12-26 |
+| Total Asersi Pest (`composer test`) | `2.549` asersi | `composer test` (`jr_portal_testing`) | 2026-12-26 |
+| Durasi Eksekusi Rangkaian Tes | `62.032 ms` (`62,03` detik pada run verifikasi akhir Tahap 9c) | `composer test` | 2026-12-26 |
 | Gaya Kode PSR-12/Laravel (`composer lint`) | `passed` (`0` pelanggaran gaya kode) | `composer lint` (`vendor/bin/pint --test`) | 2026-12-26 |
 | Analisis Statis (`composer analyse`) | `passed`, `0` error pada Level `5` | `composer analyse` (`phpstan.neon`) | 2026-12-26 |
-| Kompilasi Aset Produksi (`npm run build`) | Berhasil dalam `444 ms` (CSS `80,13 kB` / gzip `15,41 kB`; JS `1,21 kB` / gzip `0,53 kB`) | `npm run build` | 2026-12-26 |
+| Kompilasi Aset Produksi (`npm run build`) | Berhasil dalam `375 ms` (CSS `80,13 kB` / gzip `15,41 kB`; JS `1,21 kB` / gzip `0,53 kB`) | `npm run build` | 2026-12-26 |
 | Pemeriksaan Pra-Terbang (`portal:preflight`) | Exit code `0` (`21` `PASS`, `2` `WARN` informatif, `0` `FAIL` pada simulasi env produksi) | `php -d opcache.enable_cli=1 artisan portal:preflight` | 2026-12-26 |
-| Uji Asap HTTP (`scripts/smoke.sh`) | `LULUS` (`8` rute publik & `/up` = `200`, header keamanan + `noindex` aktif, `/admin` = `302` ke `/admin/login`) | `bash scripts/smoke.sh http://127.0.0.1:8040` | 2026-12-26 |
+| Uji Asap HTTP (`scripts/smoke.sh`) | `LULUS` (`8` rute publik & `/up` = `200`, header keamanan termasuk `Referrer-Policy: strict-origin-when-cross-origin` & `noindex` aktif, `/admin` = `302` ke `/admin/login`) | `bash scripts/smoke.sh http://127.0.0.1:8041` | 2026-12-26 |
 | Jumlah Migrasi & Tabel PostgreSQL | `14` berkas migrasi -> `27` tabel (`18` tabel domain + `users` + `7` tabel infrastruktur Laravel + `migrations`) | `database/migrations/*.php`, `pg_tables` (`jr_portal`) | 2026-12-23 |
 
 ---
@@ -113,12 +113,12 @@ Sumber jadwal: `routes/console.php` (baris `19–30`), `database/data/settings.j
 ## (f) Nilai Median Google Lighthouse v`13.9.1` (**Uji Lokal**)
 
 - **Sumber:** `docs/evidence/lighthouse-summary.md` & `docs/evidence/lighthouse/summary.json` (`3` run per halaman per profil, `APP_SHOW_OFFICIAL_LOGO=true`; kategori SEO sengaja tidak dilaporkan karena `APP_ALLOW_INDEXING=false` / `noindex`). Berkas mentah `*-run*.json` (`25,56 MB`) diarsipkan di luar repo (`backups-jr-portal/lighthouse-raw-20261221/`) sejak **Tahap 6d** agar arsip kode tetap ramping.
-- **Tanggal Pengukuran:** `2026-12-21`
+- **Tanggal Pengukuran:** `2026-12-21` (`/kantor` diukur ulang pada **Tahap 9c**, `2026-12-26`)
 
 | Halaman | Profil Mobile (Perf / A11y / BP) | Profil Desktop (Perf / A11y / BP) | Rincian 3 Run Performance (Mobile / Desktop) |
 | :--- | :---: | :---: | :--- |
 | `/` (Beranda) | `100 / 100 / 100` | `98 / 100 / 100` | `100,99,100` / `98,97,98` |
-| `/kantor` (Direktori Kantor) | `100 / 100 / 100` | `70 / 97 / 100` | `100,92,100` / `70,70,71` |
+| `/kantor` (Direktori Kantor) | `93 / 100 / 100` | `72 / 100 / 100` | `98,93,93` / `72,74,72` |
 | `/kantor/demo-cabang-palembang` | `100 / 100 / 100` | `98 / 100 / 100` | `100,99,100` / `98,98,98` |
 | `/panduan-santunan` (Wizard) | `100 / 100 / 100` | `73 / 100 / 100` | `100,100,100` / `73,98,72` |
 | `/konsultasi` (Formulir) | `100 / 100 / 100` | `96 / 100 / 100` | `100,100,100` / `96,97,96` |
@@ -131,7 +131,7 @@ Sumber jadwal: `routes/console.php` (baris `19–30`), `database/data/settings.j
 
 - **Sumber:** `docs/evidence/regulasi-verifikasi.md`, `database/data/benefit_rules.json`, `database/data/claim_rules.json`
 - **Tanggal Verifikasi Visual:** `2026-12-20`
-- **Total Aturan Terverifikasi:** **`27` baris** (`24` baris `benefit_rules` + `3` baris `claim_rules`), seluruhnya `needs_verification = false`, `verified_at = 2026-12-20`, metode bukti `visual` dari halaman PDF resmi:
+- **Total Aturan Terverifikasi:** **`27` baris** (`24` baris `benefit_rules` + `3` baris `claim_rules`) dan **`4` regulasi berbukti visual** (`PMK-15-2017`, `PMK-16-2017`, `PP-17-1965`, `PP-18-1965`), seluruhnya `needs_verification = false`, `verified_at = 2026-12-20`, metode bukti `visual` dari halaman PDF resmi. Adapun `UU-33-1964` dan `UU-34-1964` ditandai netral (`needs_verification = true`, `verified_at = null`, teks `"Rujukan dasar; belum dicocokkan dengan salinan resmi."`) sejak **Tahap 9c-1**.
 
 | Kelompok Aturan | Jumlah Baris | Nilai Pokok Terverifikasi | Sumber Resmi & Pasal |
 | :--- | ---: | :--- | :--- |
@@ -199,7 +199,7 @@ Sumber jadwal: `routes/console.php` (baris `19–30`), `database/data/settings.j
 
 - **Sumber:** `docs/testing/black-box.csv`, `docs/testing/black-box.md`, direktori `docs/uat/`, dan `docs/laporan/04-bab-4-hasil-dan-pembahasan.md` (Tanggal: `2026-12-26`)
 - **Hasil Black-Box (`20` Kasus, `TC-01` s.d. `TC-20`):**
-  - **20 dari 20 kasus Lulus** (`19` Lulus penuh, `1` Lulus dengan catatan perilaku pada `TC-03`: koordinat tersimpan di DB tetapi tidak dicetak sebagai teks publik saat `maps_url` kosong, `0` Gagal).
+  - **20 dari 20 kasus Lulus** (`18` Lulus penuh, `2` Lulus dengan catatan pada `TC-03` dan `TC-04`, `0` Gagal).
   - Kasus dieksekusi langsung melalui Playwright (`http://127.0.0.1:8040`) serta/atau diverifikasi melalui **tes otomatis Pest** (`7` berkas terkait: `72` tes, `577` asersi lulus; ditandai eksplisit `"diuji lewat tes otomatis"`, bukan `"manual"`).
 - **Status UAT Responden Nyata:**
   - Sesi UAT dengan responden masyarakat/petugas nyata **belum dilaksanakan** (empat penanda `[BELUM ADA DATA: menunggu sesi pengujian responden riil]` pada Bab IV tetap dipertahankan jujur tanpa angka karangan).

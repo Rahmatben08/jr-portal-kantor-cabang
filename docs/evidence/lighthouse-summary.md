@@ -1,6 +1,6 @@
 # Ringkasan Audit Lighthouse (Tahap 6 — Uji Lokal)
 
-- **Tanggal Pengukuran:** 2026-12-21
+- **Tanggal Pengukuran:** 2026-12-21 (`/kantor` diukur ulang pada **Tahap 9c**, 2026-12-26 pascaperbaikan terjemahan & `role="link"` paginasi)
 - **Lingkungan:** **Uji lokal** (Windows 11, `php -d opcache.enable_cli=1 artisan serve`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_SHOW_OFFICIAL_LOGO=true`, aset `npm run build`).
 - **Perkakas:** `lighthouse` v`13.9.1`, `3` kali pengulangan per halaman per profil (`mobile` & `desktop`), dilaporkan **nilai median**.
 - **Catatan Penting:**
@@ -13,8 +13,8 @@
 | :--- | :--- | ---: | ---: | ---: | :--- |
 | `/` (Beranda) | Mobile | **100** | **100** | **100** | `100,99,100` / `100,100,100` / `100,100,100` |
 | `/` (Beranda) | Desktop | **98** | **100** | **100** | `98,97,98` / `100,100,100` / `100,100,100` |
-| `/kantor` (Direktori Kantor) | Mobile | **100** | **100** | **100** | `100,92,100` / `100,100,100` / `100,100,100` |
-| `/kantor` (Direktori Kantor) | Desktop | **70** | **97** | **100** | `70,70,71` / `97,97,97` / `100,100,100` |
+| `/kantor` (Direktori Kantor) | Mobile | **93** | **100** | **100** | `98,93,93` / `100,100,100` / `100,100,100` |
+| `/kantor` (Direktori Kantor) | Desktop | **72** | **100** | **100** | `72,74,72` / `100,100,100` / `100,100,100` |
 | `/kantor/demo-cabang-palembang` | Mobile | **100** | **100** | **100** | `100,99,100` / `100,100,100` / `100,100,100` |
 | `/kantor/demo-cabang-palembang` | Desktop | **98** | **100** | **100** | `98,98,98` / `100,100,100` / `100,100,100` |
 | `/panduan-santunan` (Wizard) | Mobile | **100** | **100** | **100** | `100,100,100` / `100,100,100` / `100,100,100` |
@@ -39,4 +39,4 @@
 | `/dasar-hukum` | Mobile / Desktop | | | |
 
 ## Berkas Mentah
-Ringkasan angka terverifikasi dilacak di repositori pada `docs/evidence/lighthouse/summary.json`, sedangkan 42 berkas JSON mentah (`01-beranda-mobile-run1.json` s.d. `07-dasar-hukum-desktop-run3.json`, total `25,56 MB` > batas 10 MB) dikecualikan melalui `.gitignore` dan diarsipkan di luar repositori (`backups-jr-portal/lighthouse-raw-20261221/`).
+Ringkasan angka terverifikasi dilacak di repositori pada `docs/evidence/lighthouse/summary.json`, sedangkan 42 berkas JSON mentah (`01-beranda-mobile-run1.json` s.d. `07-dasar-hukum-desktop-run3.json`, total `25,56 MB` > batas 10 MB) dikecualikan melalui `.gitignore` dan diarsipkan di luar repositori (`backups-jr-portal/lighthouse-raw-20261221/`). Hasil ulang `/kantor` (6 berkas mentah) diarsipkan di `backups-jr-portal/lighthouse-raw-9c-20261226/`.

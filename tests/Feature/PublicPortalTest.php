@@ -210,7 +210,8 @@ test('halaman dasar hukum, faq, berita, kanal resmi, privasi, dan penafian dapat
     $resRegulations->assertSee('Rp20.000.000');
     $resRegulations->assertSee('Berkas santunan diajukan paling lambat 6 bulan setelah kecelakaan');
     $resRegulations->assertDontSee('Sedang diverifikasi ke sumber resmi (JDIH)');
-    $resRegulations->assertSee('Terverifikasi terhadap sumber resmi JDIH Kemenkeu &amp; JDIH BPK (20 Des 2026)', false);
+    $resRegulations->assertSee('Terverifikasi terhadap sumber resmi JDIH Kemenkeu &amp; JDIH BPK (20 Des 2026) untuk PMK 15/16 dan PP 17/18', false);
+    $resRegulations->assertSee('Rujukan dasar; belum dicocokkan dengan salinan resmi.');
 
     // 2. FAQ (07b) + filter kategori + lencana kondisional saat ada aturan belum terverifikasi
     $resFaq = $this->get('/faq');

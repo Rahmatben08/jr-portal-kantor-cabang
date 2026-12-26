@@ -31,11 +31,11 @@ check_url() {
     if [ "${path}" = "/" ]; then
         local hdrs
         hdrs=$(tr -d '\r' < "${headers_file}")
-        for required in "X-Content-Type-Options: nosniff" "X-Frame-Options: SAMEORIGIN" "Referrer-Policy:"; do
-            if grep -qi "^${required}" <<< "${hdrs}"; then
+        for required in "X-Content-Type-Options: nosniff" "X-Frame-Options: SAMEORIGIN" "Referrer-Policy: strict-origin-when-cross-origin"; do
+            if grep -qi "^${required}[[:space:]]*$" <<< "${hdrs}"; then
                 echo "  [PASS] Header ${required}"
             else
-                echo "  [FAIL] Header ${required} tidak ditemukan"
+                echo "  [FAIL] Header ${required} tidak ditemukan atau nilainya tidak sesuai"
                 FAILURES=$((FAILURES + 1))
             fi
         done

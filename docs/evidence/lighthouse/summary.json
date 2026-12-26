@@ -60,11 +60,11 @@
       "profile": "mobile",
       "runs": 3,
       "performance_runs": [
-        100,
-        92,
-        100
+        98,
+        93,
+        93
       ],
-      "performance_median": 100,
+      "performance_median": 93,
       "accessibility_runs": [
         100,
         100,
@@ -76,7 +76,8 @@
         100,
         100
       ],
-      "best_practices_median": 100
+      "best_practices_median": 100,
+      "remeasured_at": "2026-12-26"
     },
     {
       "name": "Direktori Kantor",
@@ -84,23 +85,24 @@
       "profile": "desktop",
       "runs": 3,
       "performance_runs": [
-        70,
-        70,
-        71
+        72,
+        74,
+        72
       ],
-      "performance_median": 70,
+      "performance_median": 72,
       "accessibility_runs": [
-        97,
-        97,
-        97
+        100,
+        100,
+        100
       ],
-      "accessibility_median": 97,
+      "accessibility_median": 100,
       "best_practices_runs": [
         100,
         100,
         100
       ],
-      "best_practices_median": 100
+      "best_practices_median": 100,
+      "remeasured_at": "2026-12-26"
     },
     {
       "name": "Profil Kantor Demo",
